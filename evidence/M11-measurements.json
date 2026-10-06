@@ -1,0 +1,61 @@
+{
+  "task_files": 5,
+  "preview_ms": 74.6,
+  "write_ms": [
+    25.8,
+    22.7,
+    22.9,
+    23.9,
+    22.0
+  ],
+  "backup_id": "81b9aff3-f816-4058-a3f8-ac2d4781a0cd",
+  "restore": {
+    "restored": 0,
+    "skipped": 2,
+    "scope": "Content only; current controls were not replaced."
+  },
+  "health": {
+    "version": "0.7-local-preview",
+    "python": "3.13.15",
+    "sqlite": "3.50.4",
+    "platform": "Windows",
+    "database": "ok",
+    "free_bytes": 177768804352,
+    "minimum_free_bytes": 67108864,
+    "authority": "eligible",
+    "control": {
+      "policy": "synthetic-policy-v2",
+      "mode": "synthetic_qualification_only",
+      "epoch": 2,
+      "stopped": false,
+      "real_authentication": "not_implemented",
+      "production_grants": "disabled",
+      "operations": [
+        "artifact.create",
+        "artifact.revise",
+        "fixture.output",
+        "fixture.read",
+        "intelligence.deliver",
+        "intelligence.process",
+        "memory.admit",
+        "memory.cleanup",
+        "memory.correct",
+        "memory.exclude",
+        "memory.inspect",
+        "memory.restore",
+        "memory.review",
+        "memory.search",
+        "memory.snapshot",
+        "memory.status"
+      ],
+      "permit_count": 20,
+      "consumed_action_count": 20
+    },
+    "ready": true,
+    "model": "not configured",
+    "voice": "operator microphone/speaker acceptance pending",
+    "alexa": "not connected",
+    "observed_at": 1790834816.2943406
+  },
+  "scope": "Synthetic local workload only; not sustained-load or power-loss qualification"
+}

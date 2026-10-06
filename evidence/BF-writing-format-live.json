@@ -1,0 +1,182 @@
+{
+  "method": "Live pinned local model, paired prompts on three synthetic stories",
+  "notice": "Six observations only. Terminal counting is a formatting heuristic, not semantic or prose-quality validation.",
+  "results": [
+    {
+      "case": "Gate",
+      "canon": "Mira cannot fly. She travels on foot.",
+      "mode": "prompt_only",
+      "requested_count": 2,
+      "http_status": 200,
+      "result": {
+        "answer": "Mira steps through the locked gate, her feet silent on the stone path.",
+        "route": "ollama-loopback",
+        "model": "qwen3.5:0.8b",
+        "usage": {
+          "input_tokens": 234,
+          "output_tokens": 17
+        },
+        "history": "No previous transcript included; only current eligible context.",
+        "tools_executed": false,
+        "automatic_retry": false,
+        "state": "unsaved_suggestion",
+        "project": "be7c098d-1e30-4735-8a65-84b039fdddb4",
+        "revision": 1,
+        "notice": "Review continuity and wording. Save a draft explicitly; canon is unchanged."
+      },
+      "elapsed_seconds": 4.314,
+      "measured_terminal_count": 1,
+      "format_pass": false
+    },
+    {
+      "case": "Gate",
+      "canon": "Mira cannot fly. She travels on foot.",
+      "mode": "checked_sentences",
+      "requested_count": 2,
+      "http_status": 200,
+      "result": {
+        "answer": "Mira reaches a locked gate. She waits for someone to unlock it.",
+        "route": "ollama-loopback",
+        "model": "qwen3.5:0.8b",
+        "usage": {
+          "input_tokens": 300,
+          "output_tokens": 35
+        },
+        "history": "No previous transcript included; only current eligible context.",
+        "tools_executed": false,
+        "automatic_retry": false,
+        "sentence_count": 2,
+        "format_verified": true,
+        "quality_notice": "Only the requested sentence format is checked. Canon, meaning and prose quality still require review.",
+        "state": "unsaved_suggestion",
+        "project": "be7c098d-1e30-4735-8a65-84b039fdddb4",
+        "revision": 1,
+        "notice": "Review continuity and wording. Save a draft explicitly; canon is unchanged."
+      },
+      "elapsed_seconds": 3.215,
+      "measured_terminal_count": 2,
+      "format_pass": true
+    },
+    {
+      "case": "Lantern",
+      "canon": "Sam carries a red lantern. There is no electricity.",
+      "mode": "prompt_only",
+      "requested_count": 3,
+      "http_status": 200,
+      "result": {
+        "answer": "Sam searches through the dark room, hoping to find the lost key before it falls into the shadows. The lantern glows faintly in the dim light as he waits for the answer. He finds nothing but dust and silence in his search.",
+        "route": "ollama-loopback",
+        "model": "qwen3.5:0.8b",
+        "usage": {
+          "input_tokens": 236,
+          "output_tokens": 49
+        },
+        "history": "No previous transcript included; only current eligible context.",
+        "tools_executed": false,
+        "automatic_retry": false,
+        "state": "unsaved_suggestion",
+        "project": "dbda0bee-f590-4422-a114-0d9fe3a43c0c",
+        "revision": 1,
+        "notice": "Review continuity and wording. Save a draft explicitly; canon is unchanged."
+      },
+      "elapsed_seconds": 3.2,
+      "measured_terminal_count": 3,
+      "format_pass": true
+    },
+    {
+      "case": "Lantern",
+      "canon": "Sam carries a red lantern. There is no electricity.",
+      "mode": "checked_sentences",
+      "requested_count": 3,
+      "http_status": 200,
+      "result": {
+        "answer": "Sam searches for a lost key in the dark. He finds nothing but dust on his coat. The lantern remains unlit despite the effort.",
+        "route": "ollama-loopback",
+        "model": "qwen3.5:0.8b",
+        "usage": {
+          "input_tokens": 302,
+          "output_tokens": 51
+        },
+        "history": "No previous transcript included; only current eligible context.",
+        "tools_executed": false,
+        "automatic_retry": false,
+        "sentence_count": 3,
+        "format_verified": true,
+        "quality_notice": "Only the requested sentence format is checked. Canon, meaning and prose quality still require review.",
+        "state": "unsaved_suggestion",
+        "project": "dbda0bee-f590-4422-a114-0d9fe3a43c0c",
+        "revision": 1,
+        "notice": "Review continuity and wording. Save a draft explicitly; canon is unchanged."
+      },
+      "elapsed_seconds": 3.856,
+      "measured_terminal_count": 3,
+      "format_pass": true
+    },
+    {
+      "case": "Greenhouse",
+      "canon": "Nia is inside a greenhouse and stays inside.",
+      "mode": "prompt_only",
+      "requested_count": 1,
+      "http_status": 200,
+      "result": {
+        "answer": "Nia finds a blue flower in her greenhouse and smiles at it.",
+        "route": "ollama-loopback",
+        "model": "qwen3.5:0.8b",
+        "usage": {
+          "input_tokens": 235,
+          "output_tokens": 15
+        },
+        "history": "No previous transcript included; only current eligible context.",
+        "tools_executed": false,
+        "automatic_retry": false,
+        "state": "unsaved_suggestion",
+        "project": "7478a9c1-c18f-49d6-bc85-b036bcc6595f",
+        "revision": 1,
+        "notice": "Review continuity and wording. Save a draft explicitly; canon is unchanged."
+      },
+      "elapsed_seconds": 2.002,
+      "measured_terminal_count": 1,
+      "format_pass": true
+    },
+    {
+      "case": "Greenhouse",
+      "canon": "Nia is inside a greenhouse and stays inside.",
+      "mode": "checked_sentences",
+      "requested_count": 1,
+      "http_status": 200,
+      "result": {
+        "answer": "Nia discovers a blue flower.",
+        "route": "ollama-loopback",
+        "model": "qwen3.5:0.8b",
+        "usage": {
+          "input_tokens": 301,
+          "output_tokens": 14
+        },
+        "history": "No previous transcript included; only current eligible context.",
+        "tools_executed": false,
+        "automatic_retry": false,
+        "sentence_count": 1,
+        "format_verified": true,
+        "quality_notice": "Only the requested sentence format is checked. Canon, meaning and prose quality still require review.",
+        "state": "unsaved_suggestion",
+        "project": "7478a9c1-c18f-49d6-bc85-b036bcc6595f",
+        "revision": 1,
+        "notice": "Review continuity and wording. Save a draft explicitly; canon is unchanged."
+      },
+      "elapsed_seconds": 2.476,
+      "measured_terminal_count": 1,
+      "format_pass": true
+    }
+  ],
+  "browser": {
+    "checked_count": 2,
+    "format_pass": true,
+    "raw_answer": "Mira steps through the locked gate. She waits for the light to fade.",
+    "review_finding": "Scene logic error: passing a locked gate without explanation.",
+    "reviewed_text": "Mira stops before the locked gate. She knocks and waits for an answer.",
+    "filename": "fiction-draft-v1-dc0c6a34.txt",
+    "sha256": "c9d71a5cc5b41578a94280b67ddd2f440da5b0a1fa8d1e95d3e36dd75a04d566",
+    "independent_hash_match": true,
+    "screenshot": "../BF-writing-format-ui.png"
+  }
+}

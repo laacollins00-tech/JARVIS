@@ -1,0 +1,24 @@
+{
+  "provider": "wikipedia-en-v1",
+  "query": "solar energy",
+  "sources": [
+    {
+      "title": "Solar energy",
+      "url": "https://en.wikipedia.org/w/index.php?oldid=1377777139",
+      "revision": 1377777139
+    },
+    {
+      "title": "Solar power",
+      "url": "https://en.wikipedia.org/w/index.php?oldid=1377689699",
+      "revision": 1377689699
+    },
+    {
+      "title": "Solar power in the United States",
+      "url": "https://en.wikipedia.org/w/index.php?oldid=1377718375",
+      "revision": 1377718375
+    }
+  ],
+  "result": "verified",
+  "sha256": "79d89ed4c931f4100c7c162f9bdcfd01a267bbc9132351ad35be57903c4e6d52",
+  "test_root": ".runtime\\research-live-72ad649965844585a30eb1f2426a091f"
+}

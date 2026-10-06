@@ -1,0 +1,28 @@
+{
+  "state": "passed",
+  "scope": "Section 4 bounded autonomous workflow supervision over the existing ExecutionEngine",
+  "recorded_at": "2026-10-03T12:35:24.045055+00:00",
+  "acceptance": {
+    "safe_multistep_then_confirmation_pause": true,
+    "restart_then_explicit_confirmation_and_verified_receipt": true,
+    "paused_checkpoint_restart_resume": true,
+    "uncertain_checkpoint_blind_resume_refused": true,
+    "persistent_stop_prevents_execution": true
+  },
+  "workflow": {
+    "state_before_confirmation": "AWAITING_CONFIRMATION",
+    "completed_before_confirmation": 3,
+    "write_existed_before_confirmation": false,
+    "state_after_confirmation": "COMPLETED",
+    "receipts_persisted": 2,
+    "artifact_observation": "matching_content",
+    "authority_restored_from_checkpoint": false
+  },
+  "limitations": [
+    "Budget counters are conservatively preflighted because the existing ExecutionEngine has no per-step budget hook.",
+    "Runtime cancellation is checked at existing executor cancellation boundaries; a blocking adapter remains bounded by its own timeout.",
+    "Replanning is budgeted and supervised but no automatic replanner is enabled.",
+    "The research step used a deterministic local transport fixture and made no network request.",
+    "The uncertain-result rehearsal used a non-consequential synthetic fixture and performed no effect."
+  ]
+}

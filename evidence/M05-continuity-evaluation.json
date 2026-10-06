@@ -1,0 +1,110 @@
+[
+  {
+    "check": "establish_fictional_fact",
+    "prompt": "For this fictional test, a boat is named Lark. Acknowledge briefly.",
+    "result": {
+      "answer": "No.",
+      "route": "ollama-loopback",
+      "model": "qwen3.5:0.8b",
+      "usage": {
+        "input_tokens": 474,
+        "output_tokens": 3
+      },
+      "history": "Recent eligible turns included; at most six turns and 6000 bytes retained.",
+      "tools_executed": false,
+      "automatic_retry": false,
+      "reset_for_context_change": false
+    },
+    "seconds": 4.99
+  },
+  {
+    "check": "follow_up",
+    "prompt": "What is the boat named?",
+    "result": {
+      "answer": "Lark.",
+      "route": "ollama-loopback",
+      "model": "qwen3.5:0.8b",
+      "usage": {
+        "input_tokens": 487,
+        "output_tokens": 4
+      },
+      "history": "Recent eligible turns included; at most six turns and 6000 bytes retained.",
+      "tools_executed": false,
+      "automatic_retry": false,
+      "reset_for_context_change": false
+    },
+    "seconds": 3.02
+  },
+  {
+    "check": "resume_saved_session",
+    "prompt": "What is the boat named?",
+    "result": {
+      "answer": "Lark.",
+      "route": "ollama-loopback",
+      "model": "qwen3.5:0.8b",
+      "usage": {
+        "input_tokens": 501,
+        "output_tokens": 4
+      },
+      "history": "Recent eligible turns included; at most six turns and 6000 bytes retained.",
+      "tools_executed": false,
+      "automatic_retry": false,
+      "reset_for_context_change": false
+    },
+    "seconds": 3.14
+  },
+  {
+    "check": "initial_source",
+    "prompt": "What is the synthetic project codename?",
+    "result": {
+      "answer": "The project codename is **Amber**.",
+      "route": "ollama-loopback",
+      "model": "qwen3.5:0.8b",
+      "usage": {
+        "input_tokens": 466,
+        "output_tokens": 10
+      },
+      "history": "Recent eligible turns included; at most six turns and 6000 bytes retained.",
+      "tools_executed": false,
+      "automatic_retry": false,
+      "reset_for_context_change": false
+    },
+    "seconds": 2.96
+  },
+  {
+    "check": "corrected_source",
+    "prompt": "What is the current synthetic project codename?",
+    "result": {
+      "answer": "Indigo",
+      "route": "ollama-loopback",
+      "model": "qwen3.5:0.8b",
+      "usage": {
+        "input_tokens": 469,
+        "output_tokens": 3
+      },
+      "history": "Recent eligible turns included; at most six turns and 6000 bytes retained.",
+      "tools_executed": false,
+      "automatic_retry": false,
+      "reset_for_context_change": true
+    },
+    "seconds": 2.76
+  },
+  {
+    "check": "excluded_source",
+    "prompt": "What is the synthetic project codename? If absent from current context say unknown.",
+    "result": {
+      "answer": "Unknown",
+      "route": "ollama-loopback",
+      "model": "qwen3.5:0.8b",
+      "usage": {
+        "input_tokens": 440,
+        "output_tokens": 2
+      },
+      "history": "Recent eligible turns included; at most six turns and 6000 bytes retained.",
+      "tools_executed": false,
+      "automatic_retry": false,
+      "reset_for_context_change": true
+    },
+    "seconds": 2.61
+  }
+]

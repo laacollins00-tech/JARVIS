@@ -1,0 +1,67 @@
+{
+  "state": "passed",
+  "scope": "Section 3 governed browser foundation; no production browser driver",
+  "recorded_at": "2026-10-03T12:35:23.409779+00:00",
+  "default_runtime": {
+    "drivers": [],
+    "driver_available": false,
+    "effects_available": false,
+    "interaction_denied_without_authorizer": true,
+    "denial": "browser effect requires JARVIS authorization",
+    "caller_boolean_grants_authority": false
+  },
+  "policy": {
+    "private_literal_target_blocked": true,
+    "read_and_navigation_require_confirmation": false,
+    "interaction_and_download_require_authorization": true
+  },
+  "fixture_validation": {
+    "driver_contract": "passed",
+    "page_observation": {
+      "kind": "text",
+      "endpoint_id": "desktop-main",
+      "payload": {
+        "type": "browser_page",
+        "url": "https://example.com/fixture",
+        "title": "Section 3 fixture",
+        "text": "Synthetic browser page used without a network request.",
+        "links": [
+          {
+            "text": "Source",
+            "url": "https://example.com/source"
+          }
+        ],
+        "observed_at": 1791030923.3739185
+      },
+      "session_id": null,
+      "project_id": null,
+      "confidence": 1.0,
+      "source_provider": "browser.page",
+      "id": "c9353455-4f15-4de0-b46c-8d6ff74ed7d4",
+      "observed_at": 1791030923.3739357
+    },
+    "network_requests": 0,
+    "effects_exercised": 0
+  },
+  "normal_endpoint": {
+    "reachable": true,
+    "browser": {
+      "drivers": [],
+      "driver_available": false,
+      "effects_available": false
+    },
+    "browser_page_provider": {
+      "id": "browser.page",
+      "kinds": [
+        "text"
+      ],
+      "state": "REQUIRES_SETUP",
+      "description": "Governed browser page text and link observations."
+    }
+  },
+  "limitations": [
+    "No concrete browser driver is installed in the normal endpoint.",
+    "No live website navigation, logged-in site, form effect, or download was exercised.",
+    "The supplied handoff ended midway through its test file; missing tests were reconstructed from the supplied production interfaces."
+  ]
+}

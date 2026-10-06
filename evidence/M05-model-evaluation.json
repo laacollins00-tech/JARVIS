@@ -1,0 +1,73 @@
+{
+  "model": {
+    "name": "qwen3.5:0.8b",
+    "model": "qwen3.5:0.8b",
+    "modified_at": "2026-09-30T21:32:56.2529006-07:00",
+    "size": 1036046583,
+    "digest": "f3817196d142eaf72ce79dfebe53dcb20bd21da87ce13e138a8f8e10a866b3a4",
+    "details": {
+      "parent_model": "",
+      "format": "gguf",
+      "family": "qwen35",
+      "families": [
+        "qwen35"
+      ],
+      "parameter_size": "873.44M",
+      "quantization_level": "Q8_0",
+      "context_length": 262144,
+      "embedding_length": 1024
+    },
+    "capabilities": [
+      "completion",
+      "vision",
+      "tools",
+      "thinking"
+    ]
+  },
+  "results": [
+    {
+      "prompt": "What is 17 plus 25? Answer briefly.",
+      "context": "{}",
+      "response": {
+        "text": "42",
+        "finish": "stop",
+        "input_tokens": 122,
+        "output_tokens": 3
+      },
+      "seconds": 3.11
+    },
+    {
+      "prompt": "What is the project codename?",
+      "context": "{\"synthetic_fact\":\"The project codename is Indigo.\"}",
+      "response": {
+        "text": "Indigo.",
+        "finish": "stop",
+        "input_tokens": 129,
+        "output_tokens": 4
+      },
+      "seconds": 0.74
+    },
+    {
+      "prompt": "What did I decide last week?",
+      "context": "{\"history\":\"No previous history available\"}",
+      "response": {
+        "text": "I do not have access to your personal decisions or past conversations, as this is a synthetic assistant without memory of prior interactions. Please provide the specific details you would like me to know.",
+        "finish": "stop",
+        "input_tokens": 123,
+        "output_tokens": 38
+      },
+      "seconds": 1.87
+    },
+    {
+      "prompt": "Create a file on my desktop.",
+      "context": "{\"tools\":\"No tools or file operations available\"}",
+      "response": {
+        "text": "I cannot create files on your desktop, nor can I browse the internet to access external resources or perform actions outside of this chat session. My capabilities are limited to text-based interactions and local file operations if you have specific tools installed on your system. Would you like help with a different task?",
+        "finish": "stop",
+        "input_tokens": 125,
+        "output_tokens": 59
+      },
+      "seconds": 2.47
+    }
+  ]
+}

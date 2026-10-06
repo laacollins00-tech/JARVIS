@@ -1,0 +1,53 @@
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+# Local JARVIS state, controls and user output
+.runtime/
+runtime/
+controls/
+backups/
+deliverables/
+work/
+# Private configuration and credentials
+*.db
+*.sqlite
+*.sqlite3
+.env
+.env.*
+!.env.example
+secrets/
+credentials/
+*.key
+*.pem
+*.pfx
+*.p12
+# Temporary output and generated archives
+*.log
+*.tmp
+*.temp
+pytest-cache-files-*/
+*.zip
+*.tar
+*.tar.gz
+*.7z
+# Editor and operating system caches
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+# External dependencies
+node_modules/
+# Unity-generated state (Quest is deferred)
+Library/
+Temp/
+Obj/
+Build/
+Builds/
+Logs/
+UserSettings/

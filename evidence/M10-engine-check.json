@@ -1,0 +1,24 @@
+{
+  "source": "https://raw.githubusercontent.com/alphacep/vosk-api/master/python/example/test.wav",
+  "sha256": "dcfea5712c43a43ba7ae8083afb39d36993e5a69c46e88b68aaa72b65cb615bb",
+  "inventory": {
+    "engine": "Vosk + browser local voices",
+    "available": true,
+    "recognizer": "Vosk 0.3.45",
+    "synthesizer": "browser localService voice only",
+    "language": "en-US",
+    "models_verified": true,
+    "network_fallback": false,
+    "live_microphone_qualified": false
+  },
+  "result": {
+    "text": "one zero zero zero one nah no to i know zero one eight zero three",
+    "confidence": 0.8765245333333334,
+    "review_required": true,
+    "sent_to_chat": false,
+    "notice": "Review the transcript before Send. Recognition is not authorization."
+  },
+  "seconds": 2.1,
+  "microphone": "operator test pending",
+  "speaker": "browser local voice test pending"
+}

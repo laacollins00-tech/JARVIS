@@ -1,0 +1,36 @@
+{
+  "observed_on": "2026-10-02",
+  "launcher": ".venv\\Scripts\\python.exe -m jarvis.windows_endpoint --app",
+  "engine": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+  "mode": "standalone Edge app window",
+  "url": "http://127.0.0.1:8765/",
+  "title": "JARVIS · Build console",
+  "connected": true,
+  "home_shortcuts": [
+    "Chat",
+    "Files",
+    "Voice",
+    "Research",
+    "Tasks",
+    "Projects",
+    "Memory",
+    "System"
+  ],
+  "verified_in_window": [
+    "overview",
+    "chat",
+    "files",
+    "voice",
+    "research",
+    "tasks",
+    "projects and writing",
+    "memory",
+    "operations",
+    "evidence"
+  ],
+  "navigation_check": "The Chat home shortcut opened only the Chat workspace in the same app window; Home restored the shortcut grid",
+  "responsive_check": "Compact top navigation and desktop scrollable sidebar rendered without the previous footer overlap",
+  "server_check": "Exactly one healthy listener remained on 127.0.0.1:8765; a second server bind was refused with WinError 10048",
+  "dashboard_started_for_check": false,
+  "reason": "The existing dashboard was already online; duplicate startup was correctly avoided"
+}

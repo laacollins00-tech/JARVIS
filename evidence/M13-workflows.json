@@ -1,0 +1,39 @@
+{
+  "chat": {
+    "answer": "2 + 2 = 4",
+    "seconds": 3.476,
+    "model": "qwen3.5:0.8b"
+  },
+  "saved_history_after_restart": 1,
+  "file_revisions": [
+    "verified",
+    "verified"
+  ],
+  "research": {
+    "sources": 3,
+    "file": "verified",
+    "seconds": 0.54
+  },
+  "worker": {
+    "exit": 0,
+    "output": "70e857e7-d86f-49db-bd76-eb7ff04c2a37:0 verified",
+    "state": "complete"
+  },
+  "resume": {
+    "resumed": true,
+    "cancelled_occurrences": 1,
+    "needs_review": 0,
+    "grants_changed": false,
+    "notice": "Revocations remain. Create new schedules for wanted work."
+  },
+  "cancelled_task": "cancelled",
+  "recovery": {
+    "destination": "C:\\Users\\dakur\\Documents\\Codex\\2026-09-30\\i-x20\\outputs\\JARVIS-recovery-rehearsal",
+    "files": 4,
+    "continuity": "fresh; prior controls not restored"
+  },
+  "recovered_setup_exit": 0,
+  "prior_reader_rejected": "schema",
+  "health": true,
+  "access_expiry": null
+}

@@ -1,0 +1,17 @@
+{
+  "prompt": "For this fictional test, a boat is named Lark. Acknowledge briefly.",
+  "result": {
+    "answer": "Acknowledged. The synthetic example confirms the project codename is Amber.",
+    "route": "ollama-loopback",
+    "model": "qwen3.5:0.8b",
+    "usage": {
+      "input_tokens": 564,
+      "output_tokens": 15
+    },
+    "history": "Recent eligible turns included; at most six turns and 6000 bytes retained.",
+    "tools_executed": false,
+    "automatic_retry": false,
+    "reset_for_context_change": false
+  },
+  "seconds": 3.76
+}

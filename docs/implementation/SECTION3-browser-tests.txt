@@ -1,0 +1,45 @@
+JARVIS Section 3 browser-foundation verification
+Date: 2026-10-03
+
+Command:
+  .venv\Scripts\python.exe -m compileall -q jarvis tests
+Result:
+  PASSED
+
+Command:
+  .venv\Scripts\python.exe -m pytest tests\test_section3_browser.py tests\test_section2_computer_use.py tests\test_batch3_expansion.py -q -p no:cacheprovider
+Result:
+  35 passed in 0.16s
+
+Command:
+  .venv\Scripts\python.exe -m pytest -q -p no:cacheprovider
+Result outside the restricted test sandbox:
+  401 passed, 55 subtests passed in 42.24s
+Note:
+  The first sandboxed run completed 399 tests and 55 subtests but two existing
+  source-verification tests could not write to Python's Windows temp directory.
+  The same suite passed completely with normal filesystem access. The locked
+  temporary directories produced by the failed attempt were removed.
+
+Command:
+  .venv\Scripts\python.exe tools\check_authority_boundaries.py
+Result:
+  PASSED; 21 files scanned; zero violations
+
+Command:
+  .venv\Scripts\python.exe -m jarvis.qualification_manifest
+Result:
+  PASSED; Section 3 components present
+
+Command:
+  .venv\Scripts\python.exe tools\qualify_section3.py
+Result:
+  PASSED; default driver/effects unavailable, caller Boolean denied, literal
+  private target blocked, fixture driver contract and page observation passed,
+  normal endpoint reachable and reporting browser.page REQUIRES_SETUP.
+  External network requests: 0. Browser effects: 0.
+
+Command:
+  .venv\Scripts\python.exe -m pytest tests\test_section3_browser.py tests\test_dashboard.py -q -p no:cacheprovider
+Result:
+  35 passed in 2.04s

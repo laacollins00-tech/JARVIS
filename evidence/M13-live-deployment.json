@@ -1,0 +1,61 @@
+{
+  "health": {
+    "version": "0.8.0-pc-rc1",
+    "python": "3.13.15",
+    "sqlite": "3.50.4",
+    "platform": "Windows",
+    "database": "ok",
+    "free_bytes": 177526734848,
+    "minimum_free_bytes": 67108864,
+    "authority": "eligible",
+    "control": {
+      "policy": "synthetic-policy-v2",
+      "mode": "synthetic_qualification_only",
+      "epoch": 4,
+      "stopped": false,
+      "real_authentication": "not_implemented",
+      "production_grants": "disabled",
+      "operations": [
+        "artifact.create",
+        "artifact.revise",
+        "fixture.output",
+        "fixture.read",
+        "intelligence.deliver",
+        "intelligence.process",
+        "memory.admit",
+        "memory.cleanup",
+        "memory.correct",
+        "memory.exclude",
+        "memory.inspect",
+        "memory.restore",
+        "memory.review",
+        "memory.search",
+        "memory.snapshot",
+        "memory.status"
+      ],
+      "permit_count": 1821,
+      "consumed_action_count": 1820
+    },
+    "ready": true,
+    "model": "configured; not probed",
+    "voice": {
+      "microphone": "operator_confirmed",
+      "audible_reply": "operator_confirmed",
+      "stop": "operator_confirmed",
+      "private_mode": "operator_check_pending",
+      "tab_hide": "operator_check_pending",
+      "scope": "Operator confirmations on this PC, not a live hardware probe."
+    },
+    "alexa": "not connected",
+    "observed_at": 1790839185.794623
+  },
+  "schema": 4,
+  "access": {
+    "expires": null
+  },
+  "checkpoint": {
+    "directory": "C:\\Users\\dakur\\Documents\\Codex\\2026-09-30\\i-x20\\outputs\\JARVIS\\backups\\recovery\\f1d81321-24b7-4908-819b-336cfba92c26",
+    "verified_files": 5,
+    "scope": "verified_files_into_fresh_install_only"
+  }
+}

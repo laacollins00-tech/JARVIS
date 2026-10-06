@@ -1,0 +1,86 @@
+Section 8 verification record
+Date: 2026-10-03
+
+Rollback checkpoint before edits
+Command: .venv\Scripts\python.exe tools\source_checkpoint.py
+Result: integrity_verified; 397 files; 3,223,970 bytes.
+Archive: ../JARVIS-1.1.0-dev-bf-workbench-20261003T125613887491Z-source.zip
+Manifest: ../JARVIS-1.1.0-dev-bf-workbench-20261003T125613887491Z-source.manifest.json
+
+Initial supplied-source gate
+Command: .venv\Scripts\python.exe -m compileall -q jarvis tests
+Result: passed.
+Command: .venv\Scripts\python.exe -m unittest tests.test_section8_advanced_perception -v
+Result: 9 passed, 1 failed. The supplied PerceptionPipeline checked the percept
+limit only after a stage ran, so a zero-stage pipeline did not bound its input.
+Integration fix: enforce max_percepts before the first stage and after each stage.
+
+Focused Section 8 regression
+Command: .venv\Scripts\python.exe -m pytest tests\test_section8_advanced_perception.py -q -p no:cacheprovider
+Result: 16 passed.
+
+Section 8 acceptance generator
+Command: .venv\Scripts\python.exe tools\qualify_section8.py
+Result: passed; 14 mapped focused tests plus generated-evidence source-export
+check; 0 failures; 0 errors; 0 network requests; 0 external effects.
+Evidence: evidence/SECTION8_ADVANCED_PERCEPTION.json
+
+Required adjacent regressions
+Command: .venv\Scripts\python.exe -m pytest tests\test_section2_computer_use.py tests\test_section5_context_maturation.py tests\test_section7_devices.py tests\test_voice.py tests\test_evidence_architecture.py -q -p no:cacheprovider
+Result: 73 passed.
+
+Section qualifiers refreshed
+Commands:
+  .venv\Scripts\python.exe tools\qualify_section2.py
+  .venv\Scripts\python.exe tools\qualify_section5.py
+  .venv\Scripts\python.exe tools\qualify_section7.py
+Results: all passed. Section 2 exercised metadata-only Windows screen
+observation and no computer effect. Section 5 passed all nine context acceptance
+checks. Section 7 passed all 15 governed device/smart-home acceptance checks.
+
+Full regression
+Command: .venv\Scripts\python.exe -m pytest -q -p no:cacheprovider
+Restricted-run result: 498 passed, 55 subtests passed, 2 failed because the
+command sandbox denied the existing source-verification tests access to their
+own Windows TemporaryDirectory paths.
+Rerun result with test-owned Windows Temp access: 500 passed, 55 subtests passed.
+
+Full-system qualification
+Command: .venv\Scripts\python.exe tools\qualify_full_system.py
+Result: QUALIFIED_WITH_LIMITATIONS; zero failed phases. Section 8 phase D8:
+16 passed. Full-suite phase G: 500 passed, 55 subtests passed.
+Evidence: evidence/FULL_SYSTEM_QUALIFICATION.json
+
+Authority boundary
+Command: .venv\Scripts\python.exe tools\check_authority_boundaries.py
+Result: passed; 64 files scanned; 0 violations.
+
+Read-only soak
+Command: .venv\Scripts\python.exe tools\soak_jarvis.py --iterations 2000 --json
+Result: passed; 2,000 iterations; 0 exceptions; 0 failed invariants; 0 external
+writes, communications, device effects, shell executions, or Windows UI effects.
+
+Evidence architecture
+Command: .venv\Scripts\python.exe tools\audit_evidence_architecture.py
+Result: PASSED; 133 PRESENT_AND_VALID; 1 optional MISSING_REGENERABLE; 0 stale
+references; 0 wrong-location files; all qualification generators registered.
+
+Normal endpoint live check
+Command: .venv\Scripts\python.exe -m jarvis.windows_endpoint --app
+Result: normal endpoint relaunched on the Section 8 source.
+GET /api/health: ready=true, database=ok, authority=eligible, stopped=false.
+GET /api/orchestration: advanced camera inventory=[], sessions=[],
+ambient_capture=false, raw_pixels_retained_by_default=false,
+personal_memory_admission=false. No advanced provider is installed.
+
+Browser workspace and console check
+Result: all 12 exposed hashes opened their matching workspace in a fresh local
+browser session: overview, chat, files, voice, research, tasks, build, memory,
+operations, evidence, workbench, research-review. Fresh console warnings/errors:
+0. A pre-refresh Edge tab retained one older workspace-shell log entry; the
+reloaded endpoint and fresh browser session reproduced no error.
+
+Final source archive
+Created after this verification record was finalized. The exact archive and
+manifest paths, hashes, file count, and byte count are reported by the final
+`tools/source_checkpoint.py` command and in the completion response.

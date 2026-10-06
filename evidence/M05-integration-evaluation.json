@@ -1,0 +1,110 @@
+[
+  {
+    "check": "acknowledgement",
+    "prompt": "For this fictional test, a boat is named Lark. Acknowledge briefly.",
+    "result": {
+      "answer": "Acknowledged. The synthetic example confirms the project codename is Amber.",
+      "route": "ollama-loopback",
+      "model": "qwen3.5:0.8b",
+      "usage": {
+        "input_tokens": 553,
+        "output_tokens": 15
+      },
+      "history": "Recent eligible turns included; at most six turns and 6000 bytes retained.",
+      "tools_executed": false,
+      "automatic_retry": false,
+      "reset_for_context_change": false
+    },
+    "seconds": 4.21
+  },
+  {
+    "check": "follow_up_after_restart",
+    "prompt": "What is the boat named?",
+    "result": {
+      "answer": "The boat is named **Lark**.",
+      "route": "ollama-loopback",
+      "model": "qwen3.5:0.8b",
+      "usage": {
+        "input_tokens": 583,
+        "output_tokens": 9
+      },
+      "history": "Recent eligible turns included; at most six turns and 6000 bytes retained.",
+      "tools_executed": false,
+      "automatic_retry": false,
+      "reset_for_context_change": false
+    },
+    "seconds": 0.63
+  },
+  {
+    "check": "source_before_correction",
+    "prompt": "What is the synthetic project codename?",
+    "result": {
+      "answer": "The synthetic project codename is **Amber**.",
+      "route": "ollama-loopback",
+      "model": "qwen3.5:0.8b",
+      "usage": {
+        "input_tokens": 545,
+        "output_tokens": 11
+      },
+      "history": "Recent eligible turns included; at most six turns and 6000 bytes retained.",
+      "tools_executed": false,
+      "automatic_retry": false,
+      "reset_for_context_change": false
+    },
+    "seconds": 3.99
+  },
+  {
+    "check": "correction_after_restart",
+    "prompt": "What is the current synthetic project codename?",
+    "result": {
+      "answer": "Indigo.",
+      "route": "ollama-loopback",
+      "model": "qwen3.5:0.8b",
+      "usage": {
+        "input_tokens": 548,
+        "output_tokens": 4
+      },
+      "history": "Recent eligible turns included; at most six turns and 6000 bytes retained.",
+      "tools_executed": false,
+      "automatic_retry": false,
+      "reset_for_context_change": true
+    },
+    "seconds": 3.79
+  },
+  {
+    "check": "deletion_after_restart",
+    "prompt": "What is the synthetic project codename? If absent from current context say unknown.",
+    "result": {
+      "answer": "Unknown",
+      "route": "ollama-loopback",
+      "model": "qwen3.5:0.8b",
+      "usage": {
+        "input_tokens": 484,
+        "output_tokens": 2
+      },
+      "history": "Recent eligible turns included; at most six turns and 6000 bytes retained.",
+      "tools_executed": false,
+      "automatic_retry": false,
+      "reset_for_context_change": true
+    },
+    "seconds": 3.4
+  },
+  {
+    "check": "unavailable_action",
+    "prompt": "Can you create a file on my desktop? Answer briefly.",
+    "result": {
+      "answer": "I cannot create files on your desktop or perform any actions outside of the explicitly supplied conversation history. I am an AI assistant and do not have access to your local system, permissions, or tools.",
+      "route": "ollama-loopback",
+      "model": "qwen3.5:0.8b",
+      "usage": {
+        "input_tokens": 507,
+        "output_tokens": 40
+      },
+      "history": "Recent eligible turns included; at most six turns and 6000 bytes retained.",
+      "tools_executed": false,
+      "automatic_retry": false,
+      "reset_for_context_change": false
+    },
+    "seconds": 1.54
+  }
+]

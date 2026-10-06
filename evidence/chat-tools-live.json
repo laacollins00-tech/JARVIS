@@ -1,0 +1,44 @@
+{
+  "file": {
+    "id": "b2aceaf5-e62c-4edf-a021-a34210d1bf1e",
+    "filename": "chat-live-check-v1-b2aceaf5.txt",
+    "sha256": "deb8fd916a35c5f2c546b9962015f4a5788682394485d4324d92de0029f43efc",
+    "independent_hash_verified": true
+  },
+  "revision": {
+    "id": "b94bfc5b-0b23-4a3e-9949-3becfa0fc40d",
+    "filename": "chat-live-check-v2-b94bfc5b.txt",
+    "sha256": "62783dea220e423180c738207ecd3b100799c6085b9cdc597e1c425a7e6367a0",
+    "independent_hash_verified": true
+  },
+  "research": {
+    "id": "0298d6ce-88de-4629-a067-4c197ac2eb3c",
+    "provider": "wikipedia-en-v1",
+    "sources": 3
+  },
+  "report": {
+    "id": "572d0183-7ae2-4407-b1b2-c4c7d7e16340",
+    "filename": "research-brief-v1-572d0183.txt",
+    "sha256": "fc3c068054cadcf3cff6af826fe8390fa2e4bd16325ee10197a413a82be3cc5a",
+    "independent_hash_verified": true
+  },
+  "worker": {
+    "task": "5184c3c3-bccf-4f24-b8e7-f681d534fcc3",
+    "state": "complete",
+    "files": [
+      {
+        "id": "852d9717-7510-4d34-808d-af44f56064f3",
+        "filename": "chat-worker-check-v1-852d9717.txt",
+        "sha256": "22684d7b0e738aa089f715504d7dfdb6f13a2e7088bf922bee693650d87f3a69",
+        "independent_hash_verified": true
+      }
+    ]
+  },
+  "browser_file": {
+    "id": "2a77028b-573e-49be-9815-3c5eaf830408",
+    "filename": "chat-ui-check-v1-2a77028b.txt",
+    "sha256": "3ab0abe292fba3565b7262975237ee8f60a8bee61ac4ee48d55ed34d9b553da2",
+    "independent_hash_verified": true
+  },
+  "observed_at": 1790861981.5354068
+}

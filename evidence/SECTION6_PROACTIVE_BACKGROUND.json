@@ -1,0 +1,36 @@
+{
+  "state": "passed",
+  "scope": "Section 6 bounded proactive presentation, explicit monitoring, and read-only background workflow execution",
+  "recorded_at": "2026-10-03T12:35:26.067879+00:00",
+  "acceptance": {
+    "low_relevance_suppressed": true,
+    "pending_confirmation_surfaced_not_confirmed": true,
+    "safe_read_only_background_completed": true,
+    "effect_workflow_rejected_from_background": true,
+    "persistent_stop_prevents_background_work": true,
+    "restart_restores_no_authority": true,
+    "monitor_minimum_cadence_enforced": true,
+    "monitor_failure_surfaces_without_retry": true,
+    "completion_references_verified_run_result": true,
+    "proactive_event_creates_no_personal_memory": true
+  },
+  "observed": {
+    "background_workflow_id": "78476f7f-9bda-4fdf-9bf2-c2183bc133ff",
+    "background_run_state": "COMPLETED",
+    "verified_execution_result_id": "9f28218c-0752-4b48-ba93-e56be5a3e542",
+    "proactive_items": 6,
+    "monitor_checks": 2,
+    "monitor_failure_checks": 1,
+    "personal_memory_before": 0,
+    "personal_memory_after": 0
+  },
+  "network_requests": 0,
+  "external_notifications": 0,
+  "consequential_effects": 0,
+  "limitations": [
+    "Notifications are queued only for connected local endpoints; no email, SMS, post, or direct message transport exists.",
+    "Explicit monitor definitions and proactive items are process-local. Workflow continuity remains in the existing bounded Section 4 checkpoint store.",
+    "Mixed read/effect plans are rejected as a whole because the existing executor does not expose a separate background-prefix contract.",
+    "The existing durable artifact scheduler keeps its established executor, claims, receipts, deadlines, and no-replay behavior; Section 6 observes its lifecycle events and does not add general scheduled autonomous requests."
+  ]
+}

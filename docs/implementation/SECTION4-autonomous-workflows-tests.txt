@@ -1,0 +1,54 @@
+JARVIS Section 4 autonomous-workflow verification
+Date: 2026-10-03
+
+Command:
+  .venv\Scripts\python.exe -m py_compile jarvis\autonomous_workflows.py jarvis\workflow_models.py jarvis\workflow_budget.py jarvis\workflow_checkpoint.py jarvis\workflow_resume.py jarvis\workflow_supervisor.py tests\test_section4_autonomous_workflows.py
+Result:
+  PASSED
+
+Command:
+  .venv\Scripts\python.exe -m pytest -q tests\test_section4_autonomous_workflows.py -p no:cacheprovider
+Result:
+  12 passed
+
+Command:
+  .venv\Scripts\python.exe tools\qualify_section4.py
+Result:
+  PASSED
+  - safe multi-step workflow paused at explicit artifact confirmation
+  - write absent before confirmation
+  - restart plus current confirmation completed through existing executor
+  - verified artifact receipt and matching bytes
+  - final durable checkpoint completed with two receipts
+  - PAUSED checkpoint reopened and resumed
+  - UNCERTAIN checkpoint refused blind resume and was not replayed
+  - persistent Stop prevented execution
+
+Command:
+  .venv\Scripts\python.exe tools\qualify_full_system.py
+Result outside the restricted test sandbox:
+  QUALIFIED_WITH_LIMITATIONS; no failed phase
+  Full regression: 413 passed, 55 subtests passed
+  Section 4 focused phase: 12 passed
+  Dashboard and Windows endpoint regression: 29 passed
+  Section 2 computer-use regression: 8 passed
+  Section 3 browser regression: 12 passed
+  Node voice/UI checks: passed
+  Authority scan: 25 files, zero violations
+  Read-only soak: 2,000 iterations, zero failed invariants
+
+Normal endpoint and browser check:
+  - endpoint restarted on current source; health ready
+  - /api/orchestration exposed autonomous_workflows with authority_restored false
+  - all 12 workspace hashes opened connected with a main view and no error panel
+  - browser console contained zero warnings and zero errors
+  - 700x800 viewport had no horizontal overflow
+  - reduced-motion CSS rule was present
+  - live keyboard injection timed out in the browser-control bridge; automated UI
+    keyboard coverage passed, so no new live keyboard claim is made
+
+Environment note:
+  The first restricted run failed only because an inaccessible pytest cache
+  directory had been generated and two existing source-verification tests use
+  Python's global Windows temporary directory. The generated cache was removed,
+  and the same qualification passed with normal filesystem access.

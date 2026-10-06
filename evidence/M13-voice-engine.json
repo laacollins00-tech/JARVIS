@@ -1,0 +1,22 @@
+{
+  "engine": {
+    "engine": "Vosk + browser local voices",
+    "available": true,
+    "recognizer": "Vosk 0.3.45",
+    "synthesizer": "browser localService voice only",
+    "language": "en-US",
+    "models_verified": true,
+    "network_fallback": false,
+    "live_microphone_qualified": false
+  },
+  "recognition": {
+    "text": "one zero zero zero one nah no to i know zero one eight zero three",
+    "confidence": 0.8765245333333334,
+    "review_required": true,
+    "sent_to_chat": false,
+    "notice": "Review the transcript before Send. Recognition is not authorization."
+  },
+  "seconds": 2.162,
+  "scope": "Published sample through freshly installed Vosk, not a physical microphone test",
+  "installation": "Pinned packages freshly installed; cached srt wheel used after sandbox temp ACL blocked source build; archive hash checked before model extraction."
+}

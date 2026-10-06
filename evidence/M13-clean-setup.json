@@ -1,0 +1,7 @@
+{
+  "directory": "C:\\Users\\dakur\\Documents\\Codex\\2026-09-30\\i-x20\\outputs\\JARVIS-release-rehearsal",
+  "exit": 0,
+  "scope": "New source copy and new Python environment; core startup. External model service and voice qualification recorded separately.",
+  "stdout": "{'version': '0.8.0-pc-rc1', 'python': '3.13.15', 'sqlite': '3.50.4', 'platform': 'Windows', 'database': 'ok', 'free_bytes': 177733337088, 'minimum_free_bytes': 67108864, 'authority': 'eligible', 'control': {'policy': 'synthetic-policy-v2', 'mode': 'synthetic_qualification_only', 'epoch': 4, 'stopped': False, 'real_authentication': 'not_implemented', 'production_grants': 'disabled', 'operations': ['artifact.create', 'artifact.revise', 'fixture.output', 'fixture.read', 'intelligence.deliver', 'intelligence.process', 'memory.admit', 'memory.cleanup', 'memory.correct', 'memory.exclude', 'memory.inspect', 'memory.restore', 'memory.review', 'memory.search', 'memory.snapshot', 'memory.status'], 'permit_count': 4, 'consumed_action_count': 4}, 'ready': True, 'model': 'configured; not probed', 'voice': 'See acceptance record in project status; hardware is not probed by health.', 'alexa': 'not connected', 'observed_at': 1790838761.8183}\nCore ready. Model and voice were explicitly excluded.\n",
+  "stderr": ""
+}

@@ -1,0 +1,23 @@
+{
+  "method": "Live localhost export, verified file read and API import; separate fresh Dashboard database and reopen",
+  "source_project": "4c869ebf-8cc2-497d-b16f-0c71e86a06c8",
+  "live_imported_project": "4578d918-f749-4d37-b907-18f8fc19615b",
+  "destination_directory": "C:\\Users\\dakur\\Documents\\Codex\\2026-09-30\\i-x20\\outputs\\JARVIS\\.runtime\\portable-qualification-011be4a7-50e1-47c1-aa7e-ddee554105fc",
+  "destination_project": "e83b3975-7ce7-4b42-8f99-be3aa7d4b258",
+  "different_resource_and_ids": true,
+  "planning_payload_round_trip_equal": true,
+  "source_preserved": true,
+  "destination_grant_unchanged": true,
+  "destination_reopen_equal": true,
+  "stopped_destination_import_denied": true,
+  "filename": "project-transfer-v1-b0bb683e.txt",
+  "sha256": "6635b34de4b05606bf44f76cfa4443da5c3aefeb5dc4fbfa6462fedfc257e309",
+  "independent_hash_match": true,
+  "scope": "Project planning content only. No deployment to a second PC, authentication restore or complete disaster recovery.",
+  "browser": {
+    "imported_project": "5a1357b1-bfeb-4af7-87e2-8538ae2d2f8f",
+    "preview_import_reopen_verified": true,
+    "hidden_preview_save_disabled": true,
+    "screenshot": "../BF-portability-ui.png"
+  }
+}

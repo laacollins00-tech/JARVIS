@@ -1,0 +1,15 @@
+{
+  "passed": 9,
+  "scope": "Simulated browser controls; not acoustic or permission-dialog hardware evidence",
+  "checks": [
+    "permission denial leaves text fallback",
+    "private mode releases microphone and cancels speech",
+    "hidden tab releases microphone",
+    "permission response after Stop cannot restart capture",
+    "audience withdrawal cancels playback",
+    "remote-only voices fail without fallback",
+    "Stop during stalled request suppresses late speech",
+    "recording does not overlap itself or busy reasoning",
+    "transcript review never auto submits to chat"
+  ]
+}

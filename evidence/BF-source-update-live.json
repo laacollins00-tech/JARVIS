@@ -1,0 +1,13 @@
+{
+  "method": "Live localhost HTTP API; no mocks or external calls",
+  "notebook": "6c45b628-6c34-4e6e-b4a6-4da42afab5ab",
+  "old_document": "30c23fa4-9abc-4605-ac12-f584d5df3075",
+  "replacement": "e40397ff-be33-480b-bdd4-2cdd7b0ee6d9",
+  "old_save_error": "document_changed_or_excluded",
+  "old_claim_withheld": true,
+  "reviewed_replacement_state": "verified",
+  "filename": "evidence-map-v1-6530967d.txt",
+  "sha256": "9e6314786acda13c9083524ccf025774b02e6182e6c3fb332296d3a6abbc4588",
+  "file_hash_independently_matched": true,
+  "scope": "Source correction and invalidation; no automated factual synthesis claimed"
+}

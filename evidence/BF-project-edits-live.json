@@ -1,0 +1,97 @@
+{
+  "method": "Real dashboard UI plus localhost HTTP and independent file hash; no mocks",
+  "scope": "Non-sensitive synthetic task correction rehearsal; not office/calendar qualification",
+  "project_before_restart": {
+    "id": "4c869ebf-8cc2-497d-b16f-0c71e86a06c8",
+    "objective": "Verify editable tasks, dependency reporting and preservation on this PC.",
+    "resource": "deaeff8b-2712-4d14-b1fa-d377614411c0",
+    "revision": 5,
+    "tasks": [
+      {
+        "depends_on": [],
+        "due": "2000-01-01",
+        "evidence": "Synthetic rehearsal: corrected task details inspected in the local UI.",
+        "id": "79d45952-ea48-4be1-94e2-3af2dff7e0ca",
+        "state": "done",
+        "title": "Build corrected sample",
+        "ready": true,
+        "overdue": false
+      },
+      {
+        "depends_on": [
+          "79d45952-ea48-4be1-94e2-3af2dff7e0ca"
+        ],
+        "due": "",
+        "evidence": "",
+        "id": "ad42e855-b2fb-4823-92f3-02880f204a52",
+        "state": "todo",
+        "title": "Review sample",
+        "ready": true,
+        "overdue": false
+      }
+    ],
+    "title": "Synthetic project correction rehearsal",
+    "updated_at": 1790844918.8008742,
+    "notice": "Local planning records. Completion evidence is operator supplied. No notifications, assignments to others, calendar writes or task execution."
+  },
+  "receipt": {
+    "automatic_retry": false,
+    "content": "JARVIS local project handoff\nProject: Synthetic project correction rehearsal\nObjective: Verify editable tasks, dependency reporting and preservation on this PC.\nRevision: 5\nCompletion is based on operator supplied evidence; external work is not independently verified.\n\nBuild corrected sample / done\nID: 79d45952-ea48-4be1-94e2-3af2dff7e0ca\nDue: 2000-01-01\nDependencies: \nEvidence: Synthetic rehearsal: corrected task details inspected in the local UI.\n\nReview sample / todo\nID: ad42e855-b2fb-4823-92f3-02880f204a52\nDue: unscheduled\nDependencies: 79d45952-ea48-4be1-94e2-3af2dff7e0ca\nEvidence: none recorded",
+    "expires": 1790845519.107401,
+    "filename": "project-handoff-v1-12c6e0f7.txt",
+    "id": "12c6e0f7-6381-4fea-a158-7211fad053c4",
+    "name": "project-handoff",
+    "previous": null,
+    "project_guard": {
+      "digest": "6cd2b82f391f72b42c32e26ab0e6b8825ee3c46d7819f9547630cb92755caecf",
+      "id": "4c869ebf-8cc2-497d-b16f-0c71e86a06c8"
+    },
+    "revision": 1,
+    "sha256": "41e381ceba67bd8fe58a1aa826cf441a252a322426199f53196e26d87e9fe4ba",
+    "state": "verified"
+  },
+  "independent_hash_match": true,
+  "completed_edit_denied": "project_reopen_before_edit",
+  "server_restart_verified": true,
+  "ui_observations": [
+    "Corrected task title and overdue date displayed",
+    "Dependent task initially waiting",
+    "Cycle refused with understandable error",
+    "Page reload preserved corrected details",
+    "Completion made dependent task ready",
+    "Reviewed handoff saved with verified receipt"
+  ],
+  "project_after_restart": {
+    "id": "4c869ebf-8cc2-497d-b16f-0c71e86a06c8",
+    "objective": "Verify editable tasks, dependency reporting and preservation on this PC.",
+    "resource": "deaeff8b-2712-4d14-b1fa-d377614411c0",
+    "revision": 5,
+    "tasks": [
+      {
+        "depends_on": [],
+        "due": "2000-01-01",
+        "evidence": "Synthetic rehearsal: corrected task details inspected in the local UI.",
+        "id": "79d45952-ea48-4be1-94e2-3af2dff7e0ca",
+        "state": "done",
+        "title": "Build corrected sample",
+        "ready": true,
+        "overdue": false
+      },
+      {
+        "depends_on": [
+          "79d45952-ea48-4be1-94e2-3af2dff7e0ca"
+        ],
+        "due": "",
+        "evidence": "",
+        "id": "ad42e855-b2fb-4823-92f3-02880f204a52",
+        "state": "todo",
+        "title": "Review sample",
+        "ready": true,
+        "overdue": false
+      }
+    ],
+    "title": "Synthetic project correction rehearsal",
+    "updated_at": 1790844918.8008742,
+    "notice": "Local planning records. Completion evidence is operator supplied. No notifications, assignments to others, calendar writes or task execution."
+  }
+}

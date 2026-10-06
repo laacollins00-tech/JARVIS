@@ -1,0 +1,26 @@
+{
+  "state": "passed",
+  "recorded_at": "2026-10-03T13:04:35.797004+00:00",
+  "screen": {
+    "provider": "windows.screen",
+    "kind": "screen",
+    "width": 1280,
+    "height": 720,
+    "visible_window_count": 0,
+    "foreground_present": false,
+    "titles_recorded_in_evidence": false,
+    "pixel_capture": "not_exercised_opt_in_required",
+    "internal_pixel_bytes_present": false
+  },
+  "computer": {
+    "driver": "WindowsComputerDriver",
+    "driver_available": true,
+    "effect_available": false,
+    "unauthorized_effect_denied_before_driver": true,
+    "denial": "computer effects require verified external authorization",
+    "computer_interact_availability": "REQUIRES_SETUP",
+    "confirmation": "REQUIRED",
+    "forbidden_execution_surfaces": [],
+    "effects_exercised": 0
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "state": "verified",
+  "captured_at": "2026-10-01T10:14:36.246249+00:00",
+  "project": "C:\\Users\\dakur\\Documents\\Codex\\2026-09-30\\i-x20\\outputs\\JARVIS",
+  "checkout": "C:\\Users\\dakur\\Documents\\Codex\\2026-09-30\\i-x20\\outputs\\jv-019d6871\\src",
+  "command": [
+    "C:\\Users\\dakur\\Documents\\Codex\\2026-09-30\\i-x20\\outputs\\JARVIS\\.venv\\Scripts\\python.exe",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests",
+    "-v"
+  ],
+  "tests": {
+    "state": "passed",
+    "exit_code": 0,
+    "tests_run": 315,
+    "skips_or_expected_failures": false
+  },
+  "files": 231,
+  "source_bytes": 2255478,
+  "snapshot_changes": [],
+  "working_source_changes": [],
+  "archive": "C:\\Users\\dakur\\Documents\\Codex\\2026-09-30\\i-x20\\outputs\\jv-019d6871\\source.zip",
+  "archive_sha256": "70e35bfef1731ee3d6ef9fefedbfba60b69a1695355b42dc1dcf3f1a832464e4",
+  "manifest_sha256": "108738b0b48101f162f9b7947d64021e060789e0f6512196428f3878ca2714a8",
+  "log_sha256": "6b9650474c7b3ecc309a5a1aa4efe2843d181a90d75cff1099ece0ae47e45465",
+  "notice": "Tests executed from a separate source copy using the installed Python environment. Not an OS sandbox or dependency-clean installation; trusted local source only. No merge, deployment, live runtime copy, or off-device backup."
+}

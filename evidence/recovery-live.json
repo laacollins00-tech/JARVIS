@@ -1,0 +1,22 @@
+{
+  "state": "verified",
+  "scope": "supported_content_into_fresh_controls_v2",
+  "counts": {
+    "verified_files": 23,
+    "personal_memory": 1,
+    "persistent_chats": 0,
+    "work_projects": 4
+  },
+  "new_resource": "67d14f9c-afef-48c0-ad29-06a6c5f6d2e5",
+  "old_authority_ids_restored": 0,
+  "effect_records": {
+    "schedule": 0,
+    "occurrence": 0,
+    "artifact_plan": 0,
+    "confirmation": 0,
+    "revocation_event": 0
+  },
+  "old_actions_replayed": 0,
+  "control_stopped": false,
+  "notice": "Content matched the checkpoint under fresh controls. No old authority or effect record was activated."
+}

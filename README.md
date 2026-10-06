@@ -1,0 +1,34 @@
+# JARVIS
+
+JARVIS is a Windows local assistant with an Edge app window and loopback dashboard.
+It combines governed chat/tools, files, research, projects, explicit personal memory,
+finite tasks, optional voice and bounded orchestration foundations.
+
+The permanent development location is `C:\Users\dakur\Documents\GitHub\JARVIS`.
+Migration validation is pending. Current feature status and limits are in
+[PROJECT_STATUS.md](PROJECT_STATUS.md); earlier qualification records remain historical.
+
+Python 3.13, Microsoft Edge and Ollama are external prerequisites. Conversation uses
+the pinned `qwen3.5:0.8b` on loopback port 11435. Run `Setup Jarvis.cmd`, then
+`Jarvis Windows Endpoint.cmd` or `Start Dashboard.cmd` (dashboard port 8765).
+See [setup](docs/SETUP.md), [layout](docs/REPOSITORY_LAYOUT.md),
+[local data](docs/LOCAL_DATA.md) and [operator guide](OPERATOR_GUIDE.md).
+
+Application modules and UI live in `jarvis/`; `tests/` and `tools/` provide verification.
+Generated JSON stays in `evidence/`; human records stay in `docs/implementation/`.
+The evidence registry restricts public routes. Source exports include both stores.
+
+Install `requirements-dev.txt` into the fresh `.venv/`, then run
+`.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider`.
+Full qualification is `tools/qualify_full_system.py`, using that interpreter.
+Optional voice dependencies remain in `requirements-voice.txt`.
+
+Runtime, private databases, controls, models, chats and logs live under ignored
+`.runtime/`; user files and backups live in ignored `deliverables/` and `backups/`.
+This repository contains no migrated private data and restores no old authority.
+
+Sections 2–8 are qualified only for their documented bounded or synthetic scope.
+Real browser/device/camera providers and physical effects still require separate
+setup and qualification. Section 9 is deferred; Section 10 has not started.
+Production model limitations and the failed test-only v2 bake-off remain recorded.
+No GitHub remote is configured or approved by this migration.

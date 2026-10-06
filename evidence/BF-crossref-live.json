@@ -1,0 +1,18 @@
+{
+  "method": "Real localhost API and live anonymous api.crossref.org requests",
+  "query": "solar energy",
+  "provider_faults": "Injected tests only; no real provider outage induced",
+  "initial_enabled": true,
+  "state": "verified",
+  "old_run": "2c6fcb32-acb6-4667-8c41-f4233c535d27",
+  "fresh_run": "8b5d2727-ab77-46ef-98eb-298222bc1c66",
+  "source_count": 3,
+  "pending_query_denied_after_disconnect": true,
+  "old_report_denied": true,
+  "reconnect_did_not_revive_old_work": true,
+  "wikipedia_connection_unchanged": true,
+  "filename": "literature-discovery-v1-315c9cf5.txt",
+  "sha256": "5e4791655a7c1a54033c9a76ee701194df260f9de6c6942e39bbeeb865f99684",
+  "independent_hash_match": true,
+  "final_enabled": true
+}

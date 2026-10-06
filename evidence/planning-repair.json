@@ -1,0 +1,10 @@
+{
+  "source_archive": "C:\\Users\\dakur\\Documents\\Codex\\2026-09-30\\i-x20\\outputs\\JARVIS-1.1.0-dev-bf-workbench-20261001T092830810657Z-source.zip",
+  "archive_sha256": "063b0502901d5fae87229173eea24b6dad0dbeae50a80c6e9ab0cb1871f28d50",
+  "recovered_records": {
+    "CODEX_HANDOFF.md": "721a0ff20523ba00c8ca2d0dd01e1c5f24b961c8ea834738cf816313a87e4a44",
+    "docs/implementation/BF-build-queue.md": "4900fecd26f06d61a817c5ce46284f452dc754a2b25d7c14b0252c973d5ffc92"
+  },
+  "verification": "Both decoded archived records preserved exactly within an explicitly superseded historical document; live handoff and queue contain only six authorized items. No feature source restored.",
+  "next_item": 2
+}

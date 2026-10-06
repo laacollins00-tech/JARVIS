@@ -1,0 +1,52 @@
+JARVIS GLOBAL EVIDENCE ARCHITECTURE REPAIR — VERIFICATION LOG
+Recorded: 2026-10-03
+
+Focused regression
+Command: .venv\Scripts\python.exe -m pytest tests\test_evidence_architecture.py tests\test_dashboard.py -q -p no:cacheprovider
+Result: PASSED — 52 passed in 3.21s
+
+Full regression
+Command: .venv\Scripts\python.exe -m pytest -q -p no:cacheprovider
+Result: PASSED — 484 passed, 55 subtests passed in 50.24s
+
+Section qualification regeneration
+Command: .venv\Scripts\python.exe tools\qualify_section2.py
+Result: PASSED — metadata-only Windows observation; no pixels or input effects exercised.
+Command: .venv\Scripts\python.exe tools\qualify_section3.py
+Result: PASSED — governed local fixture; zero network requests and zero effects.
+Command: .venv\Scripts\python.exe tools\qualify_section4.py
+Result: PASSED — bounded workflow, confirmation, restart, uncertainty, and Stop acceptance.
+Command: .venv\Scripts\python.exe tools\qualify_section5.py
+Result: PASSED — context maturation acceptance; zero network requests and zero effects.
+Command: .venv\Scripts\python.exe tools\qualify_section6.py
+Result: PASSED — proactive/background acceptance; zero external notifications and consequential effects.
+Command: .venv\Scripts\python.exe tools\qualify_section7.py
+Result: PASSED — 15 tests; zero failures/errors, network requests, or physical effects.
+
+Global evidence audit
+Command: .venv\Scripts\python.exe tools\audit_evidence_architecture.py
+Result: PASSED — 130 PRESENT_AND_VALID, 1 MISSING_REGENERABLE, 0 STALE_REFERENCE, 6 NOT_APPLICABLE.
+The one missing regenerable file is evidence/local-reliability-installed-2b.json. Its optional already-installed qwen3.5:2b prerequisite was not established, so it was not fabricated or treated as current release evidence.
+
+Full-system qualification
+Command: .venv\Scripts\python.exe tools\qualify_full_system.py
+Result: QUALIFIED_WITH_LIMITATIONS — no failed phases.
+Full-suite phase: 484 tests and 55 subtests passed.
+Authority phase: PASSED — 55 files scanned, zero violations.
+Soak phase: PASSED — 2,000 iterations, zero failed invariants, zero prohibited effects.
+
+Normal endpoint and live HTTP checks
+Command: .venv\Scripts\python.exe -m jarvis.windows_endpoint --app
+Result: PASSED — normal Edge app endpoint launched and loopback health returned HTTP 200.
+GET /evidence/FULL_SYSTEM_QUALIFICATION.json: HTTP 200; application/json; charset=utf-8.
+GET /implementation/GLOBAL-evidence-architecture.md: HTTP 200; text/plain; charset=utf-8.
+Category crossover: both tested paths returned HTTP 404.
+Unknown generated filename: HTTP 404.
+Encoded traversal and absolute Windows path: HTTP 404.
+Host and Origin rejection: HTTP 403 for both tested hostile headers.
+
+Browser checks
+The normal Edge endpoint loaded overview, chat, files, voice, research, tasks, build, memory, operations, evidence, and workbench hashes. Each reached document readyState complete and rendered non-empty main text. Evidence links resolved to /evidence/<basename> for generated JSON and /implementation/<basename> for implementation records. Browser console warnings/errors after navigation: 0.
+
+Source export regression
+The automated in-memory ZIP round-trip included evidence/FULL_SYSTEM_QUALIFICATION.json and docs/implementation/FULL_SYSTEM_QUALIFICATION.md and excluded .runtime/. Source collection tests verified every existing registered file is present in export inputs and runtime, virtual environment, backups, deliverables, and artifact stores are excluded.

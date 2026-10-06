@@ -1,0 +1,8 @@
+{
+  "initial_answer": "The paint color for the fictional boat project is cobalt blue.",
+  "restart_saved_chat": true,
+  "corrected_answer": "The paint color for the fictional boat project is forest green.",
+  "deleted_after_restart": true,
+  "after_deletion_answer": "The paint color for the fictional boat project is not specified in the provided context. The available information includes a \"Literal relevance filter\" and mentions that historical governing gaps remain for excluded capabilities, but no specific color details are present.",
+  "scope": "Synthetic explicit project memory through the actual pinned local model; same installation reopened. No personal information used."
+}

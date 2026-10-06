@@ -1,0 +1,36 @@
+{
+  "date": "2026-10-01",
+  "method": "Live localhost UI with real Crossref and installed local model; synthetic non-sensitive records",
+  "crossref": {
+    "run": "3b34304b-27d8-4134-b05b-9646435926a2",
+    "query": "solar energy",
+    "records": 3,
+    "file": "literature-discovery-v1-eceedce5.txt",
+    "sha256": "61e9d82ca4ba5de967872b2a62d110cc62c360bd98c4565a9be45073629f36bc",
+    "state": "verified",
+    "full_papers_read": false
+  },
+  "fiction": {
+    "project": "7c4b20a9-0a99-44ba-8614-6d3ec6e840f2",
+    "model": "qwen3.5:0.8b",
+    "model_transport": "completed",
+    "quality": "Character limitation preserved; requested two-sentence structure failed; prose manually reviewed and corrected before saving",
+    "file": "fiction-draft-v1-329a67f2.txt",
+    "sha256": "8060842de490d4846a534ec24cfbf46fbf8dd86521313f3f3fce94be2afb6734",
+    "state": "verified"
+  },
+  "project": {
+    "id": "59aedeb2-3991-47c3-a23e-a005cce720e8",
+    "task": "80071016-f8be-4056-b4cf-7fb7f1945219",
+    "file": "project-handoff-v1-db9a97f3.txt",
+    "sha256": "b62e0e2e416ae94e256aafee5b1d985f7fba6eb7831cc9be6eaf145e2ec4bb9d",
+    "state": "verified"
+  },
+  "notebook": {
+    "id": "fa1a59d1-6923-4bf1-9b96-78927ec4949f",
+    "exact_quote_line": 1,
+    "file": "evidence-map-v1-d705f106.txt",
+    "sha256": "8d4b7415647522b9c4479698850566983992b61fc1626fedae9d679a33118ea5",
+    "state": "verified"
+  }
+}

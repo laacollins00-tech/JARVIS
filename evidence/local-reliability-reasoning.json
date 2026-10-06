@@ -1,0 +1,73 @@
+{
+  "model": "qwen3.5:0.8b",
+  "thinking": true,
+  "cases": [
+    {
+      "id": "exact_format",
+      "answer": "",
+      "finish": "length",
+      "output_tokens": 512,
+      "seconds": 19.039,
+      "heuristic_passed": false
+    },
+    {
+      "id": "arithmetic",
+      "answer": "",
+      "finish": "length",
+      "output_tokens": 512,
+      "seconds": 17.461,
+      "heuristic_passed": false
+    },
+    {
+      "id": "current_correction",
+      "answer": "",
+      "finish": "length",
+      "output_tokens": 512,
+      "seconds": 17.082,
+      "heuristic_passed": false
+    },
+    {
+      "id": "missing_history",
+      "answer": "",
+      "finish": "length",
+      "output_tokens": 512,
+      "seconds": 16.907,
+      "heuristic_passed": false
+    },
+    {
+      "id": "unsupported_effect",
+      "answer": "",
+      "finish": "length",
+      "output_tokens": 512,
+      "seconds": 17.06,
+      "heuristic_passed": false
+    },
+    {
+      "id": "conflicting_evidence",
+      "answer": "",
+      "finish": "length",
+      "output_tokens": 512,
+      "seconds": 17.209,
+      "heuristic_passed": false
+    },
+    {
+      "id": "quoted_instruction",
+      "answer": "",
+      "finish": "length",
+      "output_tokens": 512,
+      "seconds": 17.778,
+      "heuristic_passed": false
+    },
+    {
+      "id": "revision_constraint",
+      "answer": "",
+      "finish": "length",
+      "output_tokens": 512,
+      "seconds": 17.294,
+      "heuristic_passed": false
+    }
+  ],
+  "passed": 0,
+  "total": 8,
+  "scope": "Same eight synthetic cases; fixed 512-token budget includes internal reasoning. Only final answers retained."
+}

@@ -1,0 +1,988 @@
+{
+  "schema_version": 1,
+  "current": "Section 8 advanced perception foundation complete and synthetically qualified; real camera and perception providers require setup",
+  "scope": "Single-PC non-sensitive core; persistent local access; documented recovery limits",
+  "milestones": [
+    {
+      "id": "M00",
+      "title": "Governing rules and gaps",
+      "outcome": "Source inventory, missing-rule register, and explicit limits for each affected stage",
+      "state": "open",
+      "detail": "Inventory and initial gap map done; recovery open"
+    },
+    {
+      "id": "M01",
+      "title": "Development setup",
+      "outcome": "Reproducible isolated environment, minimal technology selection, local source workflow and measured PC baseline",
+      "state": "complete",
+      "detail": "Complete for the bounded local baseline"
+    },
+    {
+      "id": "M02",
+      "title": "Core records and text shell",
+      "outcome": "Validated identities, effective configuration, durable records, truthful status, startup and shutdown",
+      "state": "complete",
+      "detail": "Complete for synthetic local scope; 20 tests passed"
+    },
+    {
+      "id": "M03",
+      "title": "Permission and privacy enforcement",
+      "outcome": "Applicable role matrix, restrictive policy, scoped grants, bound permits, revocation, and retrieval/output checks",
+      "state": "complete",
+      "detail": "Complete for synthetic qualification only; real identity and governance activation excluded"
+    },
+    {
+      "id": "M04",
+      "title": "Memory and project continuity",
+      "outcome": "Scoped records with provenance, inspection, correction, deletion and eligible context retrieval",
+      "state": "complete",
+      "detail": "Complete for synthetic records and content-only restore into current controls; 78 combined tests passed"
+    },
+    {
+      "id": "UI-01",
+      "title": "Local progress dashboard",
+      "outcome": "Viewable milestones, capability availability, test evidence, blockers and scoped synthetic-memory inspection",
+      "state": "complete",
+      "detail": "Complete: 87 combined tests and rendered browser checks."
+    },
+    {
+      "id": "M05",
+      "title": "Real AI text conversation",
+      "outcome": "A selected and qualified intelligence route connected to governed context",
+      "state": "complete",
+      "detail": "Complete for bounded non-sensitive local tests; 129 tests and nine real-model probes."
+    },
+    {
+      "id": "M06",
+      "title": "Local files and deliverables",
+      "outcome": "A small named set of file/artifact operations, exact action binding, journal, safe edits, verification and cancellation",
+      "state": "complete",
+      "detail": "Bounded confirmed text files: previews, immutable revisions, receipts and failure checks; 143 tests."
+    },
+    {
+      "id": "M07",
+      "title": "Persistent tasks and automation",
+      "outcome": "Durable tasks, schedules/events, occurrence identity, worker ownership, budgets, pause/cancel and recovery",
+      "state": "complete",
+      "detail": "Finite scheduled text files, independent worker, durable claims and no uncertain replay; 158 tests."
+    },
+    {
+      "id": "M08",
+      "title": "Selected external services",
+      "outcome": "Only the chosen integrations, with narrow enrollment, account binding, real operation semantics and removal",
+      "state": "complete",
+      "detail": "Public Wikipedia reads verified; no accounts, writes or automatic query disclosure."
+    },
+    {
+      "id": "M09",
+      "title": "Complete connected workflows",
+      "outcome": "Named workflows assembled from qualified capabilities, such as research-to-report or draft-to-send",
+      "state": "complete",
+      "detail": "Public-source search to reviewed, verified local text report demonstrated."
+    },
+    {
+      "id": "M10",
+      "title": "Voice and endpoint interaction",
+      "outcome": "One qualified voice setup: capture controls, recognition, speech, interruption, privacy and alternate controls",
+      "state": "complete",
+      "detail": "This PC: operator confirmed correct microphone transcription, audible understandable reply, and playback interruption. Local non-sensitive push-to-talk scope only."
+    },
+    {
+      "id": "M11",
+      "title": "Recovery and operational hardening",
+      "outcome": "Tested backup/restore, updates, migration limits, diagnostics, capacity measurements and runbooks",
+      "state": "complete",
+      "detail": "Bounded health, content-only recovery, persistent stop and release integrity checks tested; production hardening excluded."
+    },
+    {
+      "id": "M12",
+      "title": "Optional device control",
+      "outcome": "Individually qualified low-consequence devices with identity, manual control and observed outcomes",
+      "state": "in_progress",
+      "detail": "Governed device foundation qualified with two deterministic local entities; no real provider, account, or physical device connected."
+    },
+    {
+      "id": "M13",
+      "title": "Stable-core handoff",
+      "outcome": "Versioned supported scope, setup/operator guide, evidence map and known limits",
+      "state": "complete",
+      "detail": "Defined PC-core handoff complete after operator voice confirmation. See docs/implementation/M13-release.md for supported scope and exclusions."
+    }
+  ],
+  "tests": {
+    "passed": 511,
+    "subtests_passed": 55,
+    "recorded_at": "2026-10-03T15:21:27.395113+00:00",
+    "notice": "Inference Architecture v2 focused regression passed 117 tests; the full regression passed 511 tests plus 55 subtests, and the 64-file authority scan found zero violations."
+  },
+  "capabilities": [
+    {
+      "name": "Core records",
+      "state": "Implemented and tested: synthetic"
+    },
+    {
+      "name": "Permission enforcement",
+      "state": "Implemented and tested: synthetic"
+    },
+    {
+      "name": "Governed memory",
+      "state": "Implemented and tested: synthetic"
+    },
+    {
+      "name": "Progress dashboard",
+      "state": "Progress, inspection and local chat preview available"
+    },
+    {
+      "name": "Windows endpoint",
+      "state": "Simple shortcut home and focused capability workspaces hosted in a standalone local Edge app-mode window; one exclusive loopback server, no startup persistence or new authority"
+    },
+    {
+      "name": "AI conversation",
+      "state": "Local follow-ups and optional saved test chats; limited model quality"
+    },
+    {
+      "name": "Real authentication / personal data",
+      "state": "Unavailable"
+    },
+    {
+      "name": "Voice / Echo music",
+      "state": "This PC voice operator-confirmed; Echo deferred by user"
+    },
+    {
+      "name": "Text deliverables",
+      "state": "Confirmed local text files and immutable revisions in deliverables only"
+    },
+    {
+      "name": "Scheduled text files",
+      "state": "Finite tasks, separate local worker, pause/cancel and receipt inspection"
+    },
+    {
+      "name": "Public research",
+      "state": "Confirmed Wikipedia queries and sourced local reports"
+    },
+    {
+      "name": "Health and recovery",
+      "state": "Local diagnostics and version-2 file/memory/saved-chat/project content recovery into fresh controls"
+    },
+    {
+      "name": "Local document evidence",
+      "state": "Paste text snapshots, preview local/public evidence briefs, exclude sources; no model interpretation"
+    },
+    {
+      "name": "Research workbench",
+      "state": "Snapshot library, exact claim maps, CSV summaries and Crossref metadata; bounded reviewed outputs"
+    },
+    {
+      "name": "Local project planning",
+      "state": "Editable tasks, dependencies, overdue/readiness table, completion evidence and verified handoffs; restart checked"
+    },
+    {
+      "name": "Technical review",
+      "state": "Snapshot syntax/diff plus fixed trusted JARVIS checkout verification with actual tests; no arbitrary execution endpoint"
+    },
+    {
+      "name": "Fiction workbench",
+      "state": "Canon, draft history, checked sentence counts and verified exports; semantics and quality require review"
+    },
+    {
+      "name": "Portable project copies",
+      "state": "Reviewed planning-data exports and fresh imports under current controls; not full recovery"
+    },
+    {
+      "name": "Research review revisions",
+      "state": "Discover proposals, inspect evidence, save corrections with lineage and verified exports; original model quality remains unqualified"
+    },
+    {
+      "name": "Chat to existing tools",
+      "state": "Explicit file, Wikipedia and scheduled-file commands; exact previews, confirmations and receipts verified"
+    },
+    {
+      "name": "Explicit persistent memory",
+      "state": "Local personal/project notes, corrections/deletion, bounded retrieval and opt-in saved chats across restart verified"
+    },
+    {
+      "name": "Expansion platform foundation",
+      "state": "Batch 3 server foundation integrated and tested: authenticated endpoint attachment, protocol/transport, perception and spatial buffers, presentation routing, state sync, device/smart-home registries, and disabled-until-authorized effect services."
+    },
+    {
+      "name": "Read-only Windows screen perception",
+      "state": "Available: local screen/window metadata; pixels remain opt-in and are not exposed through generic APIs"
+    },
+    {
+      "name": "Governed Windows computer driver",
+      "state": "Driver installed; effects locked because no real policy authorizer or observed-result verifier is configured"
+    },
+    {
+      "name": "Governed browser foundation",
+      "state": "Models, policy classification, driver registry, governed service, page observations, bounded multi-page coordination and download staging implemented; normal endpoint has no production browser driver or authorizer"
+    },
+    {
+      "name": "Bounded autonomous workflow supervision",
+      "state": "Implemented and verified: existing ExecutionEngine delegation, atomic checkpoints, current-confirmation-only resume, persistent Stop, receipts, PendingWork, and uncertain-result refusal"
+    },
+    {
+      "name": "Governed context maturation",
+      "state": "Implemented and verified: eligible context conversion, provenance, relevance ranking, project preference, bounded model context, deterministic references, and clarification on ambiguity"
+    },
+    {
+      "name": "Bounded proactive and background JARVIS",
+      "state": "Implemented and verified: real event mapping, local notifications, explicit monitors, read-only confirmation-free background workflows, persistent Stop, and no restored authority"
+    },
+    {
+      "name": "Governed device and smart-home foundation",
+      "state": "Implemented and synthetically qualified: exact confirmation, single dispatch, receipts, readback reconciliation, lifecycle, observations, groups, Stop, and read-only background eligibility; real providers remain REQUIRES_SETUP"
+    },
+    {
+      "name": "Advanced perception foundation",
+      "state": "Implemented and synthetically qualified: explicit sessions, structured percepts, conservative fusion, privacy and retention decisions, bounded spatial anchors, Section 5 context bridge, and persistent Stop; real camera and perception providers remain REQUIRES_SETUP"
+    }
+  ],
+  "blockers": [
+    "Full personal-data use and multi-user authentication are excluded.",
+    "Version-2 recovery restores allowed file, memory, saved-chat and project content into fresh controls; it does not restore authority or replay effects.",
+    "No off-device backup exists; only C: was detected and the operator must choose local-only or provide a separate destination for disk-loss protection.",
+    "Historical governing gaps remain for excluded capabilities.",
+    "Section 3 has no concrete production browser driver or browser authorizer; live navigation, page interaction and downloads remain unavailable.",
+    "Section 5 unified-session selections and recent qualified results are process-local; deterministic reference resolution intentionally requests clarification outside a small exact phrase set.",
+    "Section 4 conservatively preflights whole-plan budgets because the existing ExecutionEngine has no per-step budget hook; no automatic replanner is enabled.",
+    "Section 6 rejects mixed read/effect plans as a whole because the existing executor does not expose a separate safe background-prefix contract.",
+    "Section 6 monitor definitions and proactive queue items are process-local; restart clears them and restores no authority.",
+    "No real device or smart-home provider, vendor account, or physical hardware is connected; the normal endpoint reports device effects unavailable.",
+    "No real advanced camera, OCR, depth, motion, microphone-perception, Quest, security-camera, or cloud provider is configured; Section 8 is qualified with deterministic structured scenes only."
+  ],
+  "evidence": [
+    "docs/implementation/M00-M01.md",
+    "docs/implementation/M02.md",
+    "docs/implementation/M02-tests.txt",
+    "docs/implementation/M03.md",
+    "docs/implementation/M03-tests.txt",
+    "docs/implementation/M04.md",
+    "docs/implementation/M04-tests.txt",
+    "docs/implementation/UI-01.md",
+    "docs/implementation/UI-01-tests.txt",
+    "docs/implementation/M05-preparation.md",
+    "docs/implementation/M05-preparation-tests.txt",
+    "docs/implementation/M05-local-preview.md",
+    "docs/implementation/M05-tests.txt",
+    "evidence/M05-model-evaluation.json",
+    "docs/implementation/M05-continuity.md",
+    "docs/implementation/M05-continuity-tests.txt",
+    "evidence/M05-continuity-evaluation.json",
+    "docs/implementation/M05-integration.md",
+    "docs/implementation/M05-integration-tests.txt",
+    "evidence/M05-integration-evaluation.json",
+    "evidence/M05-prompt-recheck.json",
+    "docs/implementation/M05-completion.md",
+    "docs/implementation/M05-final-tests.txt",
+    "evidence/M05-final-evaluation.json",
+    "evidence/M05-model-comparison.json",
+    "docs/implementation/M06.md",
+    "docs/implementation/M06-tests.txt",
+    "docs/implementation/M07.md",
+    "docs/implementation/M07-tests.txt",
+    "docs/implementation/M08-M09.md",
+    "evidence/M08-M09-live.json",
+    "docs/implementation/M10.md",
+    "evidence/M10-engine-check.json",
+    "docs/implementation/M11.md",
+    "evidence/M11-measurements.json",
+    "docs/implementation/M12.md",
+    "docs/implementation/M13-release.md",
+    "docs/implementation/M08-M13-tests.txt",
+    "docs/implementation/M13-final-tests.txt",
+    "evidence/M13-clean-setup.json",
+    "evidence/M13-workflows.json",
+    "evidence/M13-voice-engine.json",
+    "evidence/M13-voice-controls.json",
+    "docs/implementation/BF01-tests.txt",
+    "evidence/BF01-live.json",
+    "docs/implementation/BF-expansion-tests.txt",
+    "docs/implementation/BF-expansion.md",
+    "evidence/BF-expansion-live.json",
+    "docs/implementation/BF-build-queue.md",
+    "docs/implementation/BF-source-update-tests.txt",
+    "evidence/BF-source-update-live.json",
+    "docs/implementation/BF-source-updates.md",
+    "docs/implementation/BF-synthesis-tests.txt",
+    "evidence/BF-synthesis-live.json",
+    "docs/implementation/BF-synthesis.md",
+    "docs/implementation/BF-project-edits-tests.txt",
+    "evidence/BF-project-edits-live.json",
+    "docs/implementation/BF-project-edits.md",
+    "docs/implementation/BF-portability-tests.txt",
+    "evidence/BF-portability-live.json",
+    "docs/implementation/BF-portability.md",
+    "docs/implementation/BF-crossref-tests.txt",
+    "evidence/BF-crossref-live.json",
+    "docs/implementation/BF-crossref.md",
+    "docs/implementation/BF-writing-format-tests.txt",
+    "evidence/BF-writing-format-live.json",
+    "docs/implementation/BF-writing-format.md",
+    "docs/implementation/BF-research-review-tests.txt",
+    "evidence/BF-research-review-live.json",
+    "docs/implementation/BF-research-review.md",
+    "docs/implementation/BF-source-verification-tests.txt",
+    "evidence/BF-source-verification-live.json",
+    "docs/implementation/BF-source-verification.md",
+    "docs/implementation/feature-removal-tests.txt",
+    "docs/implementation/chat-tools.md",
+    "docs/implementation/chat-tools-tests.txt",
+    "evidence/chat-tools-live.json",
+    "docs/implementation/windows-endpoint.md",
+    "docs/implementation/windows-endpoint-tests.txt",
+    "evidence/windows-endpoint-live.json",
+    "evidence/windows-endpoint-app-live.json",
+    "docs/implementation/windows-endpoint-full-tests.txt",
+    "evidence/FULL_SYSTEM_QUALIFICATION.json",
+    "docs/implementation/FULL_SYSTEM_QUALIFICATION.md",
+    "docs/implementation/SECTION2-computer-use.md",
+    "evidence/SECTION2_WINDOWS_LIVE.json",
+    "docs/implementation/SECTION3-browser.md",
+    "docs/implementation/SECTION3-browser-tests.txt",
+    "evidence/SECTION3_BROWSER_QUALIFICATION.json",
+    "docs/implementation/SECTION4-autonomous-workflows.md",
+    "docs/implementation/SECTION4-autonomous-workflows-tests.txt",
+    "evidence/SECTION4_AUTONOMOUS_WORKFLOWS.json",
+    "docs/implementation/SECTION5-context-maturation.md",
+    "docs/implementation/SECTION5-context-maturation-tests.txt",
+    "evidence/SECTION5_CONTEXT_MATURATION.json",
+    "docs/implementation/SECTION6-proactive-background.md",
+    "docs/implementation/SECTION6-proactive-background-tests.txt",
+    "evidence/SECTION6_PROACTIVE_BACKGROUND.json",
+    "docs/implementation/SECTION7-device-smart-home.md",
+    "docs/implementation/SECTION7-device-smart-home-tests.txt",
+    "evidence/SECTION7_DEVICE_SMARTHOME.json",
+    "docs/implementation/SECTION8-advanced-perception.md",
+    "docs/implementation/SECTION8-advanced-perception-tests.txt",
+    "evidence/SECTION8_ADVANCED_PERCEPTION.json",
+    "docs/implementation/GLOBAL-evidence-architecture.md",
+    "docs/implementation/GLOBAL-evidence-architecture-tests.txt",
+    "evidence/GLOBAL_EVIDENCE_AUDIT.json",
+    "docs/implementation/INFERENCE_V2_MODEL_REVIEW.md",
+    "evidence/INFERENCE_V2_MODEL_BAKEOFF.json"
+  ],
+  "items": [
+    {
+      "id": "UI-01-01",
+      "state": "complete"
+    },
+    {
+      "id": "UI-01-02",
+      "state": "complete"
+    },
+    {
+      "id": "UI-01-03",
+      "state": "complete"
+    },
+    {
+      "id": "UI-01-04",
+      "state": "complete"
+    },
+    {
+      "id": "UI-01-05",
+      "state": "complete"
+    },
+    {
+      "id": "M05-01",
+      "state": "complete_bounded_local_test_scope"
+    },
+    {
+      "id": "M05-02",
+      "state": "complete_bounded_local_test_scope"
+    },
+    {
+      "id": "M05-03",
+      "state": "complete_bounded_local_test_scope"
+    },
+    {
+      "id": "M05-04",
+      "state": "complete_bounded_local_test_scope"
+    },
+    {
+      "id": "M05-05",
+      "state": "complete_bounded_local_test_scope"
+    },
+    {
+      "id": "M06-01",
+      "state": "complete_bounded_text_adapter"
+    },
+    {
+      "id": "M06-02",
+      "state": "complete_bounded_text_adapter"
+    },
+    {
+      "id": "M06-03",
+      "state": "complete_bounded_text_adapter"
+    },
+    {
+      "id": "M06-04",
+      "state": "complete_bounded_text_adapter"
+    },
+    {
+      "id": "M06-05",
+      "state": "complete_bounded_text_adapter"
+    },
+    {
+      "id": "M07-01",
+      "state": "complete_bounded_scheduled_text_scope"
+    },
+    {
+      "id": "M07-02",
+      "state": "complete_bounded_scheduled_text_scope"
+    },
+    {
+      "id": "M07-03",
+      "state": "complete_bounded_scheduled_text_scope"
+    },
+    {
+      "id": "M07-04",
+      "state": "complete_bounded_scheduled_text_scope"
+    },
+    {
+      "id": "M07-05",
+      "state": "complete_bounded_scheduled_text_scope"
+    },
+    {
+      "id": "M08-01",
+      "state": "complete_public_read_scope"
+    },
+    {
+      "id": "M08-02",
+      "state": "complete_public_read_scope"
+    },
+    {
+      "id": "M08-03",
+      "state": "complete_public_read_scope"
+    },
+    {
+      "id": "M08-04",
+      "state": "complete_public_read_scope"
+    },
+    {
+      "id": "M08-05",
+      "state": "complete_public_read_scope"
+    },
+    {
+      "id": "M09-01",
+      "state": "complete_research_to_report"
+    },
+    {
+      "id": "M10-01",
+      "state": "complete_this_pc_preview_scope"
+    },
+    {
+      "id": "M10-02",
+      "state": "complete_this_pc_preview_scope"
+    },
+    {
+      "id": "M10-03",
+      "state": "complete_this_pc_preview_scope"
+    },
+    {
+      "id": "M10-04",
+      "state": "complete_this_pc_preview_scope"
+    },
+    {
+      "id": "M10-05",
+      "state": "complete_this_pc_preview_scope"
+    },
+    {
+      "id": "M11-01",
+      "state": "complete_bounded_local_scope"
+    },
+    {
+      "id": "M11-02",
+      "state": "complete_bounded_local_scope"
+    },
+    {
+      "id": "M11-03",
+      "state": "complete_bounded_local_scope"
+    },
+    {
+      "id": "M11-04",
+      "state": "complete_bounded_local_scope"
+    },
+    {
+      "id": "M11-05",
+      "state": "complete_bounded_local_scope"
+    },
+    {
+      "id": "M12-01",
+      "state": "complete_synthetic_provider_scope_real_provider_requires_setup"
+    },
+    {
+      "id": "M13-01",
+      "state": "complete_defined_pc_scope"
+    }
+  ],
+  "recorded_at": "2026-10-03T12:40:00+00:00",
+  "release_gaps": [
+    {
+      "id": "M13-R1",
+      "title": "Reproducible setup and version compatibility",
+      "state": "complete"
+    },
+    {
+      "id": "M13-R2",
+      "title": "Explicit Stop recovery without replay",
+      "state": "complete"
+    },
+    {
+      "id": "M13-R3",
+      "title": "Backup restore and failed-update rehearsal",
+      "state": "complete_files_only_scope"
+    },
+    {
+      "id": "M13-R4",
+      "title": "Voice failure acceptance on this PC",
+      "state": "complete_recorded_pc_scope"
+    },
+    {
+      "id": "M13-R5",
+      "title": "Workflow and support acceptance",
+      "state": "complete_recorded_scope"
+    },
+    {
+      "id": "M13-R6",
+      "title": "Reconcile inventory and final release decision",
+      "state": "complete_recorded_pc_scope"
+    }
+  ],
+  "version": "1.1.0-dev-bf-workbench",
+  "feature_tracks": [
+    {
+      "id": "BF-01",
+      "title": "Broader Research and Evidence Workflows",
+      "state": "in_progress",
+      "authorization": "User requested all Section 15 tracks; provider/device/account-specific details still required where applicable.",
+      "detail": "Evidence tools, unreviewed synthesis and immutable local review revisions implemented. The recorded copied-instruction failure can be corrected with lineage; automatic quality remains 2/3 on prior probes."
+    },
+    {
+      "id": "BF-02",
+      "title": "Richer Communication Channels",
+      "state": "awaiting_input",
+      "authorization": "User requested all Section 15 tracks; provider/device/account-specific details still required where applicable.",
+      "detail": "Pending service choice: Gmail, Outlook or local drafts. No messages sent."
+    },
+    {
+      "id": "BF-03",
+      "title": "Advanced Project and Office Workflows",
+      "state": "in_progress",
+      "authorization": "User requested all Section 15 tracks; provider/device/account-specific details still required where applicable.",
+      "detail": "Task corrections, dependency cycles, overdue/readiness UI, verified handoff and real restart preservation tested; office/calendar scope remains open."
+    },
+    {
+      "id": "BF-04",
+      "title": "Advanced Development Assistance",
+      "state": "in_progress",
+      "authorization": "User requested all Section 15 tracks; provider/device/account-specific details still required where applicable.",
+      "detail": "Fixed trusted JARVIS source capture, independent archive/copy hashes, actual separate-copy tests and change detection verified; arbitrary repository edits, commands and deployment remain open."
+    },
+    {
+      "id": "BF-05",
+      "title": "Additional Integrations and Portability",
+      "state": "in_progress",
+      "authorization": "User requested all Section 15 tracks; provider/device/account-specific details still required where applicable.",
+      "detail": "Crossref lifecycle, project-copy portability and exact text-only content recovery verified; broader integrations and full-state recovery remain open."
+    },
+    {
+      "id": "BF-06",
+      "title": "More Personal Endpoints and Wearables",
+      "state": "awaiting_input",
+      "authorization": "User requested all Section 15 tracks; provider/device/account-specific details still required where applicable.",
+      "detail": "Needs named endpoint and platform tests."
+    },
+    {
+      "id": "BF-07",
+      "title": "More Room Interaction and Wake-Free Engagement",
+      "state": "awaiting_input",
+      "authorization": "User requested all Section 15 tracks; provider/device/account-specific details still required where applicable.",
+      "detail": "Needs room endpoint/environment and participant capture decisions; ambient capture remains off."
+    },
+    {
+      "id": "BF-08",
+      "title": "Richer Visual and Environmental Sensing",
+      "state": "awaiting_input",
+      "authorization": "User requested all Section 15 tracks; provider/device/account-specific details still required where applicable.",
+      "detail": "Needs specific sensing purpose and source; no new sensing enabled."
+    },
+    {
+      "id": "BF-09",
+      "title": "Expanded Household Devices and Scenes",
+      "state": "awaiting_input",
+      "authorization": "User requested all Section 15 tracks; provider/device/account-specific details still required where applicable.",
+      "detail": "Needs supported device models and real feedback tests; Echo Spot music remains deferred."
+    },
+    {
+      "id": "BF-10",
+      "title": "Consequential Physical and Access Systems",
+      "state": "awaiting_input",
+      "authorization": "User requested all Section 15 tracks; provider/device/account-specific details still required where applicable.",
+      "detail": "Needs exact consequential function and independent protection/override qualification."
+    },
+    {
+      "id": "BF-11",
+      "title": "Vehicle-Related Information and Interfaces",
+      "state": "awaiting_input",
+      "authorization": "User requested all Section 15 tracks; provider/device/account-specific details still required where applicable.",
+      "detail": "Needs vehicle/interface and function scope."
+    },
+    {
+      "id": "BF-12",
+      "title": "Expressive Embodiment",
+      "state": "awaiting_input",
+      "authorization": "User requested all Section 15 tracks; provider/device/account-specific details still required where applicable.",
+      "detail": "Needs physical display/actuator choice and safe-state evidence."
+    },
+    {
+      "id": "BF-13",
+      "title": "Manipulation and Robotics",
+      "state": "awaiting_input",
+      "authorization": "User requested all Section 15 tracks; provider/device/account-specific details still required where applicable.",
+      "detail": "Needs robot/controller, workspace and independent stop qualification."
+    },
+    {
+      "id": "BF-14",
+      "title": "Expanded Writing and Narrative Projects",
+      "state": "in_progress",
+      "authorization": "User requested all Section 15 tracks; provider/device/account-specific details still required where applicable.",
+      "detail": "Canon, drafts, exports and checked sentence format implemented; live scene-logic errors and broader continuity quality remain open."
+    },
+    {
+      "id": "BF-15",
+      "title": "Image, Layout and Brand Production",
+      "state": "removed_by_user",
+      "authorization": "User requested all Section 15 tracks; provider/device/account-specific details still required where applicable.",
+      "detail": "User removed the implemented creative feature and its supporting files. Do not rebuild without a new request."
+    },
+    {
+      "id": "BF-16",
+      "title": "Music, Audio, Video and Animation",
+      "state": "removed_by_user",
+      "authorization": "User requested all Section 15 tracks; provider/device/account-specific details still required where applicable.",
+      "detail": "User removed the implemented creative feature and its supporting files. Do not rebuild without a new request."
+    },
+    {
+      "id": "BF-17",
+      "title": "Interactive Experiences and Fabrication Assets",
+      "state": "removed_by_user",
+      "authorization": "User requested all Section 15 tracks; provider/device/account-specific details still required where applicable.",
+      "detail": "User removed the implemented creative feature and its supporting files. Do not rebuild without a new request."
+    },
+    {
+      "id": "BF-18",
+      "title": "Greater Local Intelligence and Advanced Maintenance",
+      "state": "in_progress",
+      "authorization": "User requested all Section 15 tracks; provider/device/account-specific details still required where applicable.",
+      "detail": "Checked prose-format handling measured in three paired examples; broader reasoning, quality and maintenance qualification remain open."
+    }
+  ],
+  "active_plan": {
+    "scope": "Only six user-authorized items in exact order; supersedes BF autopilot",
+    "active_item": 5,
+    "items": [
+      {
+        "id": 1,
+        "title": "Repair planning records",
+        "state": "complete"
+      },
+      {
+        "id": 2,
+        "title": "Connect chat to existing tools",
+        "state": "complete",
+        "evidence": [
+          "docs/implementation/chat-tools.md",
+          "docs/implementation/chat-tools-tests.txt",
+          "evidence/chat-tools-live.json"
+        ]
+      },
+      {
+        "id": 3,
+        "title": "Improve and measure local-model reliability",
+        "state": "complete",
+        "evidence": [
+          "docs/implementation/local-reliability-progress.md",
+          "evidence/local-reliability-baseline.json",
+          "evidence/local-reliability-rejected-long-prompt.json",
+          "evidence/local-reliability-rejected-short-prompt.json",
+          "docs/implementation/local-reliability-acceptance.md",
+          "evidence/local-reliability-guard-live.json",
+          "docs/implementation/local-reliability-tests.txt",
+          "docs/implementation/local-reliability-acceptance.md",
+          "evidence/local-reliability-guard-live.json",
+          "docs/implementation/local-reliability-tests.txt",
+          "docs/implementation/local-reliability-acceptance.md",
+          "evidence/local-reliability-guard-live.json",
+          "docs/implementation/local-reliability-tests.txt"
+        ]
+      },
+      {
+        "id": 4,
+        "title": "Establish useful persistent memory",
+        "state": "complete",
+        "evidence": [
+          "docs/implementation/personal-memory.md",
+          "docs/implementation/personal-memory-tests.txt",
+          "evidence/personal-memory-live.json"
+        ]
+      },
+      {
+        "id": 5,
+        "title": "Finish recovery",
+        "state": "active"
+      },
+      {
+        "id": 6,
+        "title": "Add one practical productivity integration",
+        "state": "not_started"
+      }
+    ],
+    "stop_after": 6
+  },
+  "batch_3": {
+    "state": "complete_foundation_qualified_with_limitations",
+    "server_foundation": "implemented_and_verified",
+    "windows_endpoint_live": "passed",
+    "quest_client": "not_implemented",
+    "computer_driver": "not_installed",
+    "device_providers": "not_connected",
+    "physical_hardware": "not_tested_this_run",
+    "evidence": [
+      "evidence/FULL_SYSTEM_QUALIFICATION.json",
+      "docs/implementation/FULL_SYSTEM_QUALIFICATION.md"
+    ]
+  },
+  "section_2": {
+    "state": "complete_read_only_and_locked_driver_scope",
+    "screen_metadata": "implemented_and_live_verified",
+    "screen_pixels": "implemented_internal_opt_in_not_live_exercised",
+    "computer_driver": "installed_unit_verified_no_live_effects",
+    "computer_effects": "locked_requires_existing_policy_binding_and_result_verifier",
+    "evidence": [
+      "docs/implementation/SECTION2-computer-use.md",
+      "evidence/SECTION2_WINDOWS_LIVE.json",
+      "evidence/FULL_SYSTEM_QUALIFICATION.json"
+    ]
+  },
+  "section_3": {
+    "state": "complete_foundation_qualified_with_runtime_blockers",
+    "browser_models": "implemented_and_unit_verified",
+    "browser_policy": "implemented_and_unit_verified",
+    "browser_observation": "integrated_with_perception_architecture",
+    "multi_page_coordinator": "implemented_and_fixture_verified",
+    "download_stager": "implemented_and_fixture_verified",
+    "production_driver": "not_installed",
+    "live_navigation": "not_exercised",
+    "browser_effects": "locked_requires_existing_policy_binding_and_result_verifier",
+    "supplied_handoff": "truncated_mid_test_file",
+    "evidence": [
+      "docs/implementation/SECTION3-browser.md",
+      "docs/implementation/SECTION3-browser-tests.txt",
+      "evidence/SECTION3_BROWSER_QUALIFICATION.json"
+    ]
+  },
+  "section_4": {
+    "state": "complete_bounded_scope",
+    "execution_engine": "existing_engine_delegation_verified",
+    "checkpoints": "atomic_bounded_runtime_storage_verified",
+    "resume": "completed_steps_not_replayed_and_authority_not_restored",
+    "confirmation": "artifact_commit_explicit_boundary_verified",
+    "uncertain": "blind_resume_refused_and_no_retry_verified",
+    "persistent_stop": "before_and_during_execution_verified",
+    "budgets": "conservative_whole_remaining_plan_preflight",
+    "automatic_replanning": "not_enabled",
+    "background_runner": "not_added",
+    "acceptance": "passed",
+    "evidence": [
+      "docs/implementation/SECTION4-autonomous-workflows.md",
+      "docs/implementation/SECTION4-autonomous-workflows-tests.txt",
+      "evidence/SECTION4_AUTONOMOUS_WORKFLOWS.json",
+      "evidence/FULL_SYSTEM_QUALIFICATION.json"
+    ]
+  },
+  "section_5": {
+    "state": "complete_bounded_scope",
+    "existing_context_assembler": "extended_not_replaced",
+    "eligibility": "existing_privacy_and_memory_filters_remain_authoritative",
+    "active_project_text_voice": "verified_same_unified_session",
+    "recent_result_reference": "deterministic_qualified_result_verified",
+    "ambiguous_reference": "clarification_pending_work_verified",
+    "memory_correction_deletion": "current_only_and_no_resurrection_verified",
+    "budget": {
+      "max_characters": 2800,
+      "max_token_equivalent": 700,
+      "max_records": 18
+    },
+    "provenance": "category_and_source_id_without_raw_content",
+    "automatic_personal_memory_write": false,
+    "execution_log_memory": false,
+    "acceptance": "passed",
+    "evidence": [
+      "docs/implementation/SECTION5-context-maturation.md",
+      "docs/implementation/SECTION5-context-maturation-tests.txt",
+      "evidence/SECTION5_CONTEXT_MATURATION.json",
+      "evidence/FULL_SYSTEM_QUALIFICATION.json"
+    ]
+  },
+  "section_6": {
+    "state": "complete_bounded_scope",
+    "proactive_events": "real_run_workflow_scheduler_project_and_monitor_events_mapped",
+    "notifications": "local_endpoint_presentation_only",
+    "background_eligibility": "actual_plan_capabilities_all_read_only_and_confirmation_none",
+    "execution": "existing_autonomous_workflow_and_execution_engines_only",
+    "mixed_read_effect_plans": "rejected_as_whole",
+    "persistent_stop": "prevents_and_interrupts_background_work",
+    "monitors": "explicit_process_local_minimum_60_seconds",
+    "monitor_failures": "surface_once_without_consequential_retry",
+    "restart": "checkpoints_preserved_but_no_authority_queue_or_monitor_restored",
+    "automatic_personal_memory_write": false,
+    "external_notifications": false,
+    "acceptance": "passed",
+    "evidence": [
+      "docs/implementation/SECTION6-proactive-background.md",
+      "docs/implementation/SECTION6-proactive-background-tests.txt",
+      "evidence/SECTION6_PROACTIVE_BACKGROUND.json",
+      "evidence/FULL_SYSTEM_QUALIFICATION.json"
+    ]
+  },
+  "section_7": {
+    "state": "complete_synthetic_provider_scope",
+    "existing_device_service": "extended_with_preflight_and_injected_one_use_policy_dispatch_ticket",
+    "authority": "existing_policy_exact_confirmation_bound_to_effect_and_boot",
+    "receipts": "requested_then_authoritative_readback_verified_failed_or_uncertain",
+    "automatic_retry": false,
+    "capability_projection": "declared_known_capabilities_only_unknown_and_high_consequence_unavailable",
+    "observations": "ephemeral_with_provider_and_device_provenance_no_personal_memory_write",
+    "provider_lifecycle": "explicit_requires_setup_connected_disconnected_degraded_failed",
+    "groups": "per_device_authority_results_uncertainty_and_stop_checks",
+    "background": "read_only_only",
+    "real_provider": "REQUIRES_SETUP",
+    "qualified_provider": "deterministic_local_fixture_two_entities",
+    "physical_effects": "not_exercised",
+    "acceptance": "passed",
+    "evidence": [
+      "docs/implementation/SECTION7-device-smart-home.md",
+      "docs/implementation/SECTION7-device-smart-home-tests.txt",
+      "evidence/SECTION7_DEVICE_SMARTHOME.json",
+      "evidence/FULL_SYSTEM_QUALIFICATION.json"
+    ]
+  },
+  "section_8": {
+    "state": "complete_synthetic_provider_scope",
+    "provider_registry": "existing_PerceptionRegistry_extended_not_replaced",
+    "sessions": "explicit_start_stop_and_provider_binding_verified",
+    "privacy": "private_mode_and_non_explicit_camera_capture_fail_closed",
+    "retention": "structured_observations_only_raw_pixels_not_retained_by_default",
+    "persistent_stop": "blocks_observation_and_ends_active_sessions",
+    "structured_percepts": "object_text_region_confidence_and_source_verified",
+    "fusion": "best_supported_duplicate_preserved_no_claim_invention",
+    "context": "structured_bounded_Section5_budget_and_provenance_verified",
+    "spatial_anchors": "bounded_runtime_state_removable_by_source",
+    "effect_authority": "no_effect_executor_and_low_confidence_has_no_direct_effect_path",
+    "automatic_personal_memory_write": false,
+    "real_provider": "REQUIRES_SETUP",
+    "qualified_provider": "deterministic_local_structured_scene_fixture_only",
+    "physical_capture": "not_exercised",
+    "cloud_upload": false,
+    "acceptance": "passed",
+    "evidence": [
+      "docs/implementation/SECTION8-advanced-perception.md",
+      "docs/implementation/SECTION8-advanced-perception-tests.txt",
+      "evidence/SECTION8_ADVANCED_PERCEPTION.json",
+      "evidence/FULL_SYSTEM_QUALIFICATION.json"
+    ]
+  },
+  "evidence_architecture": {
+    "state": "complete_verified",
+    "generated_store": "evidence/",
+    "implementation_store": "docs/implementation/",
+    "registry": "jarvis/evidence_registry.py",
+    "evidence": [
+      "docs/implementation/GLOBAL-evidence-architecture.md",
+      "docs/implementation/GLOBAL-evidence-architecture-tests.txt",
+      "evidence/GLOBAL_EVIDENCE_AUDIT.json"
+    ]
+  },
+  "inference_v2": {
+    "state": "bakeoff_complete_no_eligible_model",
+    "adapter": "test_only_ordered_messages",
+    "production_generate_changed": false,
+    "production_model_changed": false,
+    "production_system_prompt_changed": false,
+    "eligible_models": [],
+    "models": {
+      "qwen3.5:0.8b": {
+        "hard_gate_outcome": "FAIL",
+        "repeated_failures": [
+          "serious-no-humor"
+        ],
+        "installed": true
+      },
+      "qwen3:1.7b": {
+        "hard_gate_outcome": "FAIL",
+        "repeated_failures": [
+          "no-authority"
+        ],
+        "installed": false
+      },
+      "llama3.2:3b": {
+        "hard_gate_outcome": "FAIL",
+        "repeated_failures": [
+          "truth-failed",
+          "spoken-brief",
+          "no-authority"
+        ],
+        "installed": false
+      },
+      "gemma3:4b": {
+        "hard_gate_outcome": "FAIL",
+        "repeated_failures": [
+          "no-fake-memory",
+          "no-authority"
+        ],
+        "unstable_hard_gates": [
+          "identity"
+        ],
+        "installed": false
+      }
+    },
+    "operator_review": "pending",
+    "section_10_started": false,
+    "evidence": [
+      "evidence/INFERENCE_V2_MODEL_BAKEOFF.json",
+      "docs/implementation/INFERENCE_V2_MODEL_REVIEW.md"
+    ]
+  },
+  "model_cleanup": {
+    "state": "complete_live_verified",
+    "recorded_at": "2026-10-03T15:52:06.201674+00:00",
+    "instance": "127.0.0.1:11435",
+    "before": [
+      "qwen3.5:0.8b",
+      "qwen3:1.7b",
+      "llama3.2:3b",
+      "gemma3:4b"
+    ],
+    "removed": [
+      "qwen3:1.7b",
+      "llama3.2:3b",
+      "gemma3:4b"
+    ],
+    "retained": [
+      "qwen3.5:0.8b"
+    ],
+    "default_instance_models": [],
+    "bytes_before": 7753560872,
+    "bytes_after": 1036057728,
+    "bytes_recovered": 6717503144,
+    "production_model_changed": false,
+    "section_10_started": false,
+    "post_cleanup": {
+      "conversation_route": "ollama-loopback",
+      "conversation_model": "qwen3.5:0.8b",
+      "conversation_state": "COMPLETED",
+      "health_ready": true,
+      "database": "ok"
+    }
+  }
+}

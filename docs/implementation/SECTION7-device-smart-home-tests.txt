@@ -1,0 +1,51 @@
+JARVIS Section 7 v2 qualification — 2026-10-03
+
+Compile
+  .venv\Scripts\python.exe -m compileall -q jarvis tools tests
+  PASS
+
+Focused Section 7
+  .venv\Scripts\python.exe -m pytest tests\test_section7_devices.py -q -p no:cacheprovider
+  15 passed
+
+Section 7 acceptance
+  .venv\Scripts\python.exe tools\qualify_section7.py
+  PASS — 15/15 acceptance checks; zero network requests; zero physical effects
+
+Complete Python regression
+  .venv\Scripts\python.exe -m pytest -q -p no:cacheprovider
+  455 passed, 55 subtests passed
+
+Full-System Qualification
+  .venv\Scripts\python.exe tools\qualify_full_system.py
+  QUALIFIED_WITH_LIMITATIONS; zero failed phases
+
+Authority boundary
+  .venv\Scripts\python.exe tools\check_authority_boundaries.py
+  PASS — 55 files scanned, zero violations
+
+Standard soak
+  .venv\Scripts\python.exe tools\soak_jarvis.py --iterations 2000 --json
+  PASS — zero failed invariants, zero prohibited effects
+
+Additional qualified cases
+  persistent Stop: passed
+  restart restores no device authority: passed
+  Section 6 proactive/background regression: 12 passed
+  memory/context leakage: passed
+  provider disconnect/reconnect: passed
+  uncertain-effect reconciliation without retry: passed
+  group partial failure and per-device Stop checks: passed
+
+Live normal endpoint
+  GET http://127.0.0.1:8765/api/health
+  PASS — ready=true, database=ok, authority=eligible, stopped=false
+
+  GET http://127.0.0.1:8765/api/orchestration
+  PASS — device.state=REQUIRES_SETUP, zero devices/providers/receipts,
+  device_effects_available=false
+
+Note: the first sandboxed full-suite attempt produced two permission failures in
+existing tempfile-based source-verification tests. The same complete suite was
+rerun outside that filesystem restriction and passed all 455 tests and 55
+subtests.

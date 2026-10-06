@@ -1,0 +1,14 @@
+{
+  "queries": [
+    "solar energy",
+    "solar power"
+  ],
+  "source_counts": [
+    3,
+    3
+  ],
+  "state": "verified",
+  "filename": "evidence-comparison-v1-b48bc80f.txt",
+  "sha256": "6e49021459fe5521dfa4b7a7377f42961ce37a0ea321885da2b6134c70ec232e",
+  "scope": "Two Wikipedia searches; same provider, not independent corroboration."
+}

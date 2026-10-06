@@ -1,0 +1,67 @@
+{
+  "state": "passed",
+  "scope": "Section 8 provider-neutral advanced perception foundation using deterministic local structured scenes only",
+  "recorded_at": "2026-10-03T13:04:30.763787+00:00",
+  "acceptance": {
+    "explicit_session_start_stop": true,
+    "non_explicit_capture_denied": true,
+    "private_mode_blocks_camera": true,
+    "persistent_stop_blocks_and_ends_perception": true,
+    "structured_percepts_preserve_confidence_and_source": true,
+    "fusion_preserves_best_supported_duplicate_without_invention": true,
+    "raw_pixels_not_retained_by_default": true,
+    "visual_context_is_structured_bounded_and_provenance_labeled": true,
+    "spatial_anchors_bounded_and_removable": true,
+    "low_confidence_has_no_direct_effect_path": true,
+    "unavailable_provider_fails_closed": true,
+    "no_automatic_personal_memory_admission": true,
+    "provider_contract_complete": true,
+    "session_is_bound_to_declared_provider": true,
+    "qualification_evidence_survives_source_export": true
+  },
+  "tests_run": 14,
+  "failures": 0,
+  "errors": 0,
+  "qualified_providers": [
+    {
+      "id": "synthetic.local",
+      "qualification_scope": "deterministic local structured-scene fixture only",
+      "execution": "local_synthetic_fixture",
+      "percept_kinds": [
+        "object",
+        "text",
+        "region"
+      ],
+      "source_types": [
+        "synthetic_scene"
+      ],
+      "capture_trigger": "explicit_test_session",
+      "retention": "structured_observation_only",
+      "maximum_input_bytes": 1000000,
+      "timeout_seconds": 1.0,
+      "confidence_semantics": "fixture-provided evidence metadata, not truth or authority",
+      "degraded_state": "no degraded fixture mode; unavailable providers fail closed",
+      "raw_media_leaves_pc": false,
+      "stop_behavior": "persistent Stop is checked before every observation and ends active sessions"
+    }
+  ],
+  "normal_runtime": {
+    "advanced_camera_providers": [],
+    "camera_inventory": [],
+    "state": "REQUIRES_SETUP",
+    "ambient_capture": false,
+    "startup_capture": false,
+    "raw_pixels_retained_by_default": false,
+    "automatic_personal_memory_admission": false,
+    "cloud_upload": false,
+    "physical_camera_capture": false
+  },
+  "external_effects": 0,
+  "network_requests": 0,
+  "limitations": [
+    "No physical camera, microphone perception provider, Quest client, security camera, or cloud perception account is configured or qualified.",
+    "The deterministic provider exists only inside Section 8 tests and qualification.",
+    "No face identification, biometric enrollment, protected-trait inference, ambient capture, or effect authorization is implemented.",
+    "OCR is represented by synthetic structured text percepts only; no live image OCR engine is installed."
+  ]
+}

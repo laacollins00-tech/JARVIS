@@ -1,0 +1,25 @@
+test_altered_stored_identity_is_rejected (test_foundation.FoundationTests.test_altered_stored_identity_is_rejected) ... ok
+test_cli_can_inspect_historical_version_and_reject_bad_version (test_foundation.FoundationTests.test_cli_can_inspect_historical_version_and_reject_bad_version) ... ok
+test_configuration_duplicate_and_invalid_json_do_not_leak_values (test_foundation.FoundationTests.test_configuration_duplicate_and_invalid_json_do_not_leak_values) ... ok
+test_configuration_fingerprint_is_content_based_and_visible (test_foundation.FoundationTests.test_configuration_fingerprint_is_content_based_and_visible) ... ok
+test_configuration_rejects_unknown_fields_bad_types_and_escaping_path (test_foundation.FoundationTests.test_configuration_rejects_unknown_fields_bad_types_and_escaping_path) ... ok
+test_corrupt_database_is_not_replaced (test_foundation.FoundationTests.test_corrupt_database_is_not_replaced) ... ok
+test_eof_stops_instead_of_starting_background_work (test_foundation.FoundationTests.test_eof_stops_instead_of_starting_background_work) ... ok
+test_future_database_version_is_not_downgraded (test_foundation.FoundationTests.test_future_database_version_is_not_downgraded) ... ok
+test_identity_and_contract_validation (test_foundation.FoundationTests.test_identity_and_contract_validation) ... ok
+test_missing_configuration_exits_without_database (test_foundation.FoundationTests.test_missing_configuration_exits_without_database) ... ok
+test_missing_reference_rolls_back_whole_batch (test_foundation.FoundationTests.test_missing_reference_rolls_back_whole_batch) ... ok
+test_outcome_acknowledgement_does_not_imply_verified_effect (test_foundation.FoundationTests.test_outcome_acknowledgement_does_not_imply_verified_effect) ... ok
+test_outcome_cannot_be_silently_rewritten_after_restart (test_foundation.FoundationTests.test_outcome_cannot_be_silently_rewritten_after_restart) ... ok
+test_real_process_restart_preserves_records_without_replay (test_foundation.FoundationTests.test_real_process_restart_preserves_records_without_replay) ... ok
+test_resource_revision_keeps_identity_prior_content_and_action_binding (test_foundation.FoundationTests.test_resource_revision_keeps_identity_prior_content_and_action_binding) ... ok
+test_shell_unsupported_input_and_quit (test_foundation.FoundationTests.test_shell_unsupported_input_and_quit) ... ok
+test_task_session_principal_mismatch_is_rejected (test_foundation.FoundationTests.test_task_session_principal_mismatch_is_rejected) ... ok
+test_unavailable_sqlite_dependency_is_reported (test_foundation.FoundationTests.test_unavailable_sqlite_dependency_is_reported) ... ok
+test_unavailable_storage_reports_failure (test_foundation.FoundationTests.test_unavailable_storage_reports_failure) ... ok
+test_unknown_database_schema_is_preserved (test_foundation.FoundationTests.test_unknown_database_schema_is_preserved) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 2.588s
+
+OK

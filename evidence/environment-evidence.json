@@ -1,0 +1,19 @@
+{
+  "python": "3.13.15",
+  "executable": "C:\\Users\\dakur\\Documents\\Codex\\2026-09-30\\i-x20\\outputs\\JARVIS\\.venv\\Scripts\\python.exe",
+  "os": "Windows-11-10.0.26200-SP0",
+  "architecture": "AMD64",
+  "logical_processors": 8,
+  "physical_memory_bytes": 16531197952,
+  "disk_free_bytes": 179088904192,
+  "sqlite": "3.50.4",
+  "isolated_environment": true,
+  "checks": {
+    "source_hashes": 24,
+    "sqlite_reopen": "passed",
+    "transaction_rollback": "passed",
+    "unique_identity": "passed",
+    "database_integrity": "passed"
+  },
+  "limitations": "Compatibility evidence only; no application, auth, AI or authority implementation."
+}

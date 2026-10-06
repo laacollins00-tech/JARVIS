@@ -1,0 +1,44 @@
+{
+  "state": "passed",
+  "scope": "Section 5 governed context maturation over existing eligible memory, project, session, and execution state",
+  "recorded_at": "2026-10-03T13:04:37.251976+00:00",
+  "acceptance": {
+    "active_project_text_to_voice": true,
+    "recent_qualified_result_reference": true,
+    "ambiguous_reference_requests_clarification": true,
+    "corrected_memory_only": true,
+    "deleted_memory_absent": true,
+    "configured_budget_enforced": true,
+    "provenance_category_and_id": true,
+    "no_automatic_personal_memory_write": true,
+    "project_and_memory_governance_after_restart": true
+  },
+  "budget": {
+    "used_characters": 1031,
+    "character_budget": 2800,
+    "used_token_equivalent": 258,
+    "token_budget": 700,
+    "selected_records": 4,
+    "omitted_records": 0
+  },
+  "provenance": {
+    "entries_observed": 50,
+    "categories": [
+      "conversation",
+      "execution",
+      "memory",
+      "project",
+      "selection",
+      "system"
+    ],
+    "raw_context_copied_to_ledger": false
+  },
+  "network_requests": 0,
+  "effects": 0,
+  "limitations": [
+    "Unified session selection and recent-result references are process-local; explicit saved chats and governed project/memory records retain their existing persistence rules.",
+    "Reference resolution recognizes a small deterministic phrase set and requests clarification outside an exact eligible match.",
+    "Token-equivalent budgeting uses a conservative four-characters-per-token estimate before the existing provider boundary.",
+    "No automatic memory extraction, execution-log persistence, identity inference, or new authority was added."
+  ]
+}

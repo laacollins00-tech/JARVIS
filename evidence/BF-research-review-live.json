@@ -1,0 +1,26 @@
+{
+  "method": "Agent-operated synthetic browser correction rehearsal plus independent local HTTP/file verification. No user review or model-quality improvement claimed.",
+  "original": "21081b39-85e9-4d11-a285-d1615ba8b953",
+  "review": "323f3be4-b56d-4d9f-83a9-28ce89a9f2e8",
+  "review_revision": 2,
+  "original_failure_preserved": true,
+  "corrected_answer_and_uncertainties": {
+    "answer": "The selected synthetic note reports 12 units. This is a source claim, not an independently verified measurement.",
+    "citations": [
+      "E1"
+    ],
+    "uncertainties": [
+      "The source accuracy has not been independently checked.",
+      "Only one synthetic note is included; no corroborating measurement is available."
+    ]
+  },
+  "all_source_passages_preserved": true,
+  "original_and_review_in_history": true,
+  "unsaved_edits_export_blocked_in_ui": true,
+  "record_reopened_after_service_restart": true,
+  "receipt": "a6347257-3a94-473a-be73-40e38deacb2b",
+  "file": "research-proposal-v1-a6347257.txt",
+  "sha256": "b3f105816a348fab37b387350d747cc29a32b7ba3228a7d7d170387b0cba66c8",
+  "independent_hash_matches": true,
+  "limits": "Manual local revision workflow, not automatic factual validation or prompt-injection prevention. Earlier model quality failure remains open."
+}

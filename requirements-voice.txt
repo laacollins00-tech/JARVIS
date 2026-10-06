@@ -1,0 +1,12 @@
+vosk==0.3.45
+srt==3.5.3
+cffi==2.1.1
+pycparser==3.0
+requests==2.34.2
+urllib3==2.8.0
+charset-normalizer==3.5.2
+idna==3.20
+certifi==2026.7.22
+tqdm==4.70.1
+websockets==17.1
+colorama==0.4.6

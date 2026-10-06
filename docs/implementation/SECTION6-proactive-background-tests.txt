@@ -1,0 +1,24 @@
+JARVIS Section 6 verification — 2026-10-03
+
+New module compilation
+  .venv\Scripts\python.exe -m compileall -q jarvis\proactive_models.py jarvis\proactive_queue.py jarvis\background_runs.py jarvis\notification_router.py jarvis\proactive_supervisor.py jarvis\monitor_registry.py jarvis\background_supervisor.py
+  Result: passed
+
+Focused Section 6 tests
+  .venv\Scripts\python.exe -m pytest tests\test_section6_proactive_background.py -q -p no:cacheprovider
+  Result: 12 passed
+
+Section 4–6 integration regression
+  .venv\Scripts\python.exe -m pytest tests\test_section4_autonomous_workflows.py tests\test_section5_context_maturation.py tests\test_section6_proactive_background.py tests\test_unified_jarvis.py tests\test_batch2_integration.py tests\test_dashboard.py tests\test_scheduler.py -q -p no:cacheprovider
+  Result: 90 passed
+
+Section 6 acceptance
+  .venv\Scripts\python.exe tools\qualify_section6.py
+  Result: passed all 10 acceptance checks; 0 network requests; 0 external notifications; 0 consequential effects
+
+Full-system qualification
+  .venv\Scripts\python.exe tools\qualify_full_system.py
+  Result: QUALIFIED_WITH_LIMITATIONS; no failed phases
+  Complete suite: 440 passed, 55 subtests passed
+  Authority scan: 42 files, 0 violations
+  Read-only soak: 2,000 iterations, 0 failed invariants, 0 prohibited effects

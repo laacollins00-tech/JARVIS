@@ -1,0 +1,11 @@
+test_existing_dashboard_is_not_started_twice (test_windows_endpoint.WindowsEndpointTests.test_existing_dashboard_is_not_started_twice) ... ok
+test_full_app_uses_installed_edge_app_mode_and_fixed_loopback_url (test_windows_endpoint.WindowsEndpointTests.test_full_app_uses_installed_edge_app_mode_and_fixed_loopback_url) ... ok
+test_health_is_bounded_and_reports_offline (test_windows_endpoint.WindowsEndpointTests.test_health_is_bounded_and_reports_offline) ... ok
+test_opening_is_limited_to_fixed_loopback_views (test_windows_endpoint.WindowsEndpointTests.test_opening_is_limited_to_fixed_loopback_views) ... ok
+test_start_uses_fixed_module_port_and_project_directory (test_windows_endpoint.WindowsEndpointTests.test_start_uses_fixed_module_port_and_project_directory) ... ok
+test_unknown_command_line_argument_is_rejected (test_windows_endpoint.WindowsEndpointTests.test_unknown_command_line_argument_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.022s
+
+OK

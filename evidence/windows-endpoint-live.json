@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "title": "JARVIS Windows Endpoint",
+  "geometry": "820x610+52+52",
+  "views": {
+    "dashboard": "",
+    "chat": "#chat",
+    "voice": "#voice",
+    "projects": "#workbench",
+    "research": "#research"
+  },
+  "status": "ONLINE // READY",
+  "start_control": "JARVIS is running",
+  "pid": 17244
+}
