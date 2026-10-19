@@ -11,6 +11,8 @@ class ExecutionEngine:
                 if any(d not in done for d in s.dependencies):continue
                 if cancelled():s.state=StepState.CANCELLED;run.touch(RunState.CANCELLED);return run
                 cap=self.registry.require(s.capability_id)
+                s.confirmation_required=cap.confirmation==Confirmation.REQUIRED
+                s.confirmation_satisfied=s.confirmation_required and s.id in confirmed
                 if cap.confirmation==Confirmation.REQUIRED and s.id not in confirmed:
                     s.state=StepState.AWAITING_CONFIRMATION;run.touch(RunState.AWAITING_CONFIRMATION);return run
                 s.state=StepState.EXECUTING
@@ -24,6 +26,7 @@ class ExecutionEngine:
                 except Exception as error:
                     s.state=StepState.FAILED;s.error=error;run.errors.append(error);run.touch(RunState.FAILED);return run
                 s.result=result.value;s.receipt=result.receipt;s.error=result.error
+                s.verified=result.verified is True and not result.uncertain
                 if result.uncertain or result.state==StepState.UNCERTAIN:
                     s.state=StepState.UNCERTAIN;run.uncertain_effects.append({'step':s.id,'capability':s.capability_id});run.touch(RunState.UNCERTAIN);return run
                 s.state=StepState.COMPLETED;done.add(s.id);run.results.append(result.value)

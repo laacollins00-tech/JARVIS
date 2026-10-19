@@ -6,6 +6,7 @@ from .proactive_engine import ProactiveEngine
 from .response_model import JarvisResponse
 from .expansion_platform import ExpansionPlatform
 from inspect import signature
+from .semantic_response_contract import build_plan, contract_from_run, render, ResponseMode
 
 class UnifiedJarvis:
     """Batch-2 facade around Batch-1 Orchestrator. No authority is added here."""
@@ -46,17 +47,24 @@ class UnifiedJarvis:
         primary=None
         results=getattr(run,"results",None) or []
         if results and isinstance(results[-1],dict):primary=results[-1]
-        if state and state_name=='COMPLETED' and isinstance(primary,dict):
+        plan=build_plan(contract_from_run(run))
+        rendered=render(plan)
+        if plan.contract.mode == ResponseMode.CONVERSATION and primary and isinstance(primary.get('answer'),str):
+            # Revalidate alternate conversation adapters; metadata is not evidence.
+            candidate=primary['answer']
+            rendered=render(plan,candidate)
+        text=rendered.text
+        if primary and 'answer' in primary:
+            primary={**primary,'answer':text}
+        if state and state_name=='COMPLETED' and isinstance(primary,dict) and not plan.contradiction:
             steps=list(getattr(getattr(run,'plan',None),'steps',None) or [])
             capability=getattr(steps[-1],'capability_id','') if steps else ''
             kind='research' if capability.startswith('research.') else 'artifact' if capability.startswith('artifact.') else 'execution'
             self.sessions.record_result(session_id,run_id,primary,kind=kind,project_id=state.active_project)
-        if primary and isinstance(primary.get("answer"),str):text=primary["answer"]
-        elif isinstance(assembled,dict):text=assembled.get("answer") or str(assembled)
-        else:text=getattr(assembled,"response",None) or getattr(assembled,"text",None) or str(assembled)
         receipts=list(getattr(run,"receipts",None) or [])
         response=JarvisResponse(text=text,speech=text,primary_object=primary or (assembled if isinstance(assembled,dict) else None),receipts=receipts,target_endpoint=endpoint_id,run_id=run_id,state=state_name)
         response._execution_run=run
+        response.supporting_objects.append({'semantic_response':rendered.metadata()})
         event_type={
             "COMPLETED":"run.completed",
             "FAILED":"run.failed",
@@ -66,7 +74,7 @@ class UnifiedJarvis:
         }.get(state_name)
         if event_type:
             summaries={
-                "run.completed":"Run completed with a verified result.",
+                "run.completed":"Run finished; inspect the governed response and receipts for the operation outcome.",
                 "run.failed":"Run failed and requires review.",
                 "run.uncertain":"Run outcome is uncertain and requires reconciliation.",
                 "confirmation.required":"Run is waiting for an existing confirmation flow.",

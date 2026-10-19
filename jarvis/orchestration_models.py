@@ -23,6 +23,9 @@ class ContextSnapshot:
 @dataclass
 class PlanStep:
     capability_id:str; purpose:str; inputs:dict=field(default_factory=dict); dependencies:list=field(default_factory=list); id:str=field(default_factory=lambda:str(uuid4())); state:StepState=StepState.PENDING; result:object=None; receipt:object=None; error:object=None
+    verified:bool=False
+    confirmation_required:bool=False
+    confirmation_satisfied:bool=False
 @dataclass
 class Plan: goal:str; steps:list[PlanStep]; id:str=field(default_factory=lambda:str(uuid4()))
 @dataclass

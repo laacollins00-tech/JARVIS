@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current": "Section 8 advanced perception foundation complete and synthetically qualified; real camera and perception providers require setup",
+  "current": "Semantic Response Contract v1 implemented and bounded qualification passed; next is model bake-off v3, then production inference qualification and Section 10; Section 9 deferred",
   "scope": "Single-PC non-sensitive core; persistent local access; documented recovery limits",
   "milestones": [
     {
@@ -113,7 +113,7 @@
     "passed": 511,
     "subtests_passed": 55,
     "recorded_at": "2026-10-03T15:21:27.395113+00:00",
-    "notice": "Inference Architecture v2 focused regression passed 117 tests; the full regression passed 511 tests plus 55 subtests, and the 64-file authority scan found zero violations."
+    "notice": "Historical 2026-10-03 results only: Inference Architecture v2 focused regression passed 117 tests; the full regression passed 511 tests plus 55 subtests, and the 64-file authority scan found zero violations."
   },
   "capabilities": [
     {

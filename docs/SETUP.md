@@ -1,5 +1,10 @@
 # Windows setup and verification
 
+The canonical checkout is `C:\Users\dakur\Documents\GitHub\JARVIS`, linked to
+the private `laacollins00-tech/JARVIS` repository. Read `PROJECT_STATUS.md` for
+current milestones; dated implementation records describe their original runs.
+Pushing source to GitHub does not back up ignored local data or backups.
+
 Use Windows with Python 3.13 and Microsoft Edge installed. Ollama is required for
 local conversation. Core application code uses the Python standard library.
 

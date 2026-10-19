@@ -5,7 +5,7 @@ It combines governed chat/tools, files, research, projects, explicit personal me
 finite tasks, optional voice and bounded orchestration foundations.
 
 The permanent development location is `C:\Users\dakur\Documents\GitHub\JARVIS`.
-Migration validation is pending. Current feature status and limits are in
+This is the canonical GitHub-linked source checkout. Current feature status and limits are in
 [PROJECT_STATUS.md](PROJECT_STATUS.md); earlier qualification records remain historical.
 
 Python 3.13, Microsoft Edge and Ollama are external prerequisites. Conversation uses
@@ -31,4 +31,10 @@ Sections 2–8 are qualified only for their documented bounded or synthetic scop
 Real browser/device/camera providers and physical effects still require separate
 setup and qualification. Section 9 is deferred; Section 10 has not started.
 Production model limitations and the failed test-only v2 bake-off remain recorded.
-No GitHub remote is configured or approved by this migration.
+The private source remote is `https://github.com/laacollins00-tech/JARVIS.git`.
+GitHub backs up committed, pushed source only; ignored runtime, deliverables,
+environments and backups need a separate recovery plan.
+
+The development sequence is baseline repair, Semantic Response Contract v1,
+model bake-off v3, production inference integration and qualification, then
+Section 10 personality development. Section 9 remains deferred.

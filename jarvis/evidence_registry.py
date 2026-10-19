@@ -4,6 +4,9 @@ from urllib.parse import unquote
 
 
 GENERATED_EVIDENCE = frozenset({
+    "SEMANTIC_RESPONSE_CONTRACT_V1_2026-10-18.json",
+    "FULL_SYSTEM_QUALIFICATION_semantic_v1_2026-10-18.json",
+    "GLOBAL_EVIDENCE_AUDIT_semantic_v1_2026-10-18.json",
     "BF-crossref-live.json",
     "BF-expansion-live.json",
     "BF-portability-live.json",
@@ -59,6 +62,8 @@ GENERATED_EVIDENCE = frozenset({
 
 
 IMPLEMENTATION_EVIDENCE = frozenset({
+    "SEMANTIC_RESPONSE_CONTRACT_V1.md",
+    "FULL_SYSTEM_QUALIFICATION_semantic_v1_2026-10-18.md",
     "BF-build-queue.md",
     "BF-crossref-tests.txt", "BF-crossref.md",
     "BF-expansion-tests.txt", "BF-expansion.md",

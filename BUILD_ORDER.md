@@ -1,3 +1,20 @@
+# Current development sequence — 2026-10-18
+
+`PROJECT_STATUS.md` is the canonical current reference. The ordered next work is
+repository baseline repair, Semantic Response Contract v1, model bake-off v3,
+production inference integration and qualification, then Section 10 personality.
+Section 9 remains deferred. Production stays `qwen3.5:0.8b` on port 11435.
+
+The canonical GitHub-linked checkout is `C:\Users\dakur\Documents\GitHub\JARVIS`.
+`main` has an initial commit and an `origin` remote. Ignored local stores are not
+backed up by a source push.
+
+## Historical build checklist — revisions through September 30, 2026
+
+All checkpoint, CURRENT, next-item, test-count and Git-state statements below
+are preserved historical planning records. They do not override the sequence
+above or establish fresh qualification.
+
 CURRENT: M13 complete for the defined 1.0.0-pc core. All six closure items have scoped evidence and operator voice checks are confirmed. See docs/implementation/M13-release.md for the final decision. Next is Section 15 backlog selection. Earlier checkpoint descriptions below are historical.
 
 # JARVIS ordered build list

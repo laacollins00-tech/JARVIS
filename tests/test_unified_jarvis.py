@@ -42,5 +42,5 @@ def test_unified_facade():
         def handle(self,r):return SimpleNamespace(run_id="run1",state="COMPLETED",response="ok")
     u=UnifiedJarvis(O())
     req=SimpleNamespace(session_id="s",endpoint_id="desktop-main",interaction_source="text")
-    out=u.handle(req);assert out.text=="ok" and out.run_id=="run1"
+    out=u.handle(req);assert 'uncertain' in out.text and out.run_id=="run1"
     assert u.sessions.public("s")["recent_runs"]==["run1"]

@@ -1,0 +1,997 @@
+{
+  "qualification_status": "QUALIFIED_WITH_LIMITATIONS",
+  "recorded_at": "2026-10-19T01:04:41.228615+00:00",
+  "source": {
+    "root": "C:\\Users\\dakur\\Documents\\GitHub\\JARVIS",
+    "branch": "audit/baseline-semantic-contract",
+    "commit": "bd3f76502caa2f5e84bc44e4b309ee861a050a15",
+    "uncommitted": false
+  },
+  "environment": {
+    "python": "3.13.15",
+    "os": "Windows-11-10.0.26200-SP0"
+  },
+  "batch_completeness": {
+    "state": "complete",
+    "batches": {
+      "batch_1": {
+        "state": "complete",
+        "components": [
+          {
+            "id": "orchestration_models",
+            "module": "jarvis.orchestration_models",
+            "symbol": "RequestEnvelope",
+            "state": "present"
+          },
+          {
+            "id": "capability_registry",
+            "module": "jarvis.capability_registry",
+            "symbol": "CapabilityRegistry",
+            "state": "present"
+          },
+          {
+            "id": "capability_adapters",
+            "module": "jarvis.capability_adapters",
+            "symbol": "CapabilityAdapters",
+            "state": "present"
+          },
+          {
+            "id": "context_assembler",
+            "module": "jarvis.context_assembler",
+            "symbol": "ContextAssembler",
+            "state": "present"
+          },
+          {
+            "id": "intent_router",
+            "module": "jarvis.intent_router",
+            "symbol": "IntentRouter",
+            "state": "present"
+          },
+          {
+            "id": "planner",
+            "module": "jarvis.planner",
+            "symbol": "Planner",
+            "state": "present"
+          },
+          {
+            "id": "execution_engine",
+            "module": "jarvis.execution_engine",
+            "symbol": "ExecutionEngine",
+            "state": "present"
+          },
+          {
+            "id": "result_verifier",
+            "module": "jarvis.result_verifier",
+            "symbol": "ResultVerifier",
+            "state": "present"
+          },
+          {
+            "id": "response_assembler",
+            "module": "jarvis.response_assembler",
+            "symbol": "ResponseAssembler",
+            "state": "present"
+          },
+          {
+            "id": "orchestrator",
+            "module": "jarvis.orchestrator",
+            "symbol": "Orchestrator",
+            "state": "present"
+          }
+        ]
+      },
+      "batch_2": {
+        "state": "complete",
+        "components": [
+          {
+            "id": "unified_session",
+            "module": "jarvis.unified_session",
+            "symbol": "UnifiedSessionRegistry",
+            "state": "present"
+          },
+          {
+            "id": "endpoint_registry",
+            "module": "jarvis.endpoint_registry",
+            "symbol": "EndpointRegistry",
+            "state": "present"
+          },
+          {
+            "id": "response_model",
+            "module": "jarvis.response_model",
+            "symbol": "JarvisResponse",
+            "state": "present"
+          },
+          {
+            "id": "pending_work",
+            "module": "jarvis.pending_work",
+            "symbol": "PendingWorkRegistry",
+            "state": "present"
+          },
+          {
+            "id": "orchestration_events",
+            "module": "jarvis.orchestration_events",
+            "symbol": "OrchestrationEventBus",
+            "state": "present"
+          },
+          {
+            "id": "attention_policy",
+            "module": "jarvis.attention_policy",
+            "symbol": "AttentionPolicy",
+            "state": "present"
+          },
+          {
+            "id": "proactive_engine",
+            "module": "jarvis.proactive_engine",
+            "symbol": "ProactiveEngine",
+            "state": "present"
+          },
+          {
+            "id": "application_registry",
+            "module": "jarvis.application_registry",
+            "symbol": "ApplicationRegistry",
+            "state": "present"
+          },
+          {
+            "id": "windows_capabilities",
+            "module": "jarvis.windows_capabilities",
+            "symbol": "WindowsCapabilities",
+            "state": "present"
+          },
+          {
+            "id": "unified_jarvis",
+            "module": "jarvis.unified_jarvis",
+            "symbol": "UnifiedJarvis",
+            "state": "present"
+          }
+        ]
+      },
+      "batch_3": {
+        "state": "complete",
+        "components": [
+          {
+            "id": "expansion_models",
+            "module": "jarvis.expansion_models",
+            "symbol": "ObservationEnvelope",
+            "state": "present"
+          },
+          {
+            "id": "endpoint_protocol",
+            "module": "jarvis.endpoint_protocol",
+            "symbol": "EndpointProtocol",
+            "state": "present"
+          },
+          {
+            "id": "endpoint_transport",
+            "module": "jarvis.endpoint_transport",
+            "symbol": "EndpointTransportHub",
+            "state": "present"
+          },
+          {
+            "id": "endpoint_auth",
+            "module": "jarvis.endpoint_auth",
+            "symbol": "EndpointAuthenticator",
+            "state": "present"
+          },
+          {
+            "id": "perception_registry",
+            "module": "jarvis.perception_registry",
+            "symbol": "PerceptionRegistry",
+            "state": "present"
+          },
+          {
+            "id": "spatial_input",
+            "module": "jarvis.spatial_input",
+            "symbol": "SpatialInputBuffer",
+            "state": "present"
+          },
+          {
+            "id": "presentation_router",
+            "module": "jarvis.presentation_router",
+            "symbol": "PresentationRouter",
+            "state": "present"
+          },
+          {
+            "id": "state_sync",
+            "module": "jarvis.state_sync",
+            "symbol": "StateSynchronizer",
+            "state": "present"
+          },
+          {
+            "id": "device_registry",
+            "module": "jarvis.device_registry",
+            "symbol": "DeviceRegistry",
+            "state": "present"
+          },
+          {
+            "id": "device_service",
+            "module": "jarvis.device_service",
+            "symbol": "DeviceService",
+            "state": "present"
+          },
+          {
+            "id": "smart_home",
+            "module": "jarvis.smart_home",
+            "symbol": "SmartHomeRegistry",
+            "state": "present"
+          },
+          {
+            "id": "computer_interaction",
+            "module": "jarvis.computer_interaction",
+            "symbol": "ComputerInteractionService",
+            "state": "present"
+          },
+          {
+            "id": "quest_endpoint",
+            "module": "jarvis.quest_endpoint",
+            "symbol": "QuestEndpointProfile",
+            "state": "present"
+          },
+          {
+            "id": "expansion_platform",
+            "module": "jarvis.expansion_platform",
+            "symbol": "ExpansionPlatform",
+            "state": "present"
+          },
+          {
+            "id": "batch_3_tests",
+            "module": "test_batch3_expansion",
+            "symbol": "Batch3ExpansionTests",
+            "state": "present"
+          }
+        ]
+      },
+      "section_2": {
+        "state": "complete",
+        "components": [
+          {
+            "id": "screen_perception",
+            "module": "jarvis.screen_perception",
+            "symbol": "WindowsScreenPerception",
+            "state": "present"
+          },
+          {
+            "id": "screen_observation_provider",
+            "module": "jarvis.screen_observation_provider",
+            "symbol": "ScreenObservationProvider",
+            "state": "present"
+          },
+          {
+            "id": "windows_computer_driver",
+            "module": "jarvis.windows_computer_driver",
+            "symbol": "WindowsComputerDriver",
+            "state": "present"
+          },
+          {
+            "id": "section_2_tests",
+            "module": "test_section2_computer_use",
+            "symbol": "Section2ComputerUseTests",
+            "state": "present"
+          }
+        ]
+      },
+      "section_3": {
+        "state": "complete",
+        "components": [
+          {
+            "id": "browser_models",
+            "module": "jarvis.browser_models",
+            "symbol": "BrowserAction",
+            "state": "present"
+          },
+          {
+            "id": "browser_policy",
+            "module": "jarvis.browser_policy",
+            "symbol": "BrowserPolicy",
+            "state": "present"
+          },
+          {
+            "id": "browser_driver",
+            "module": "jarvis.browser_driver",
+            "symbol": "BrowserDriverRegistry",
+            "state": "present"
+          },
+          {
+            "id": "browser_service",
+            "module": "jarvis.browser_service",
+            "symbol": "BrowserService",
+            "state": "present"
+          },
+          {
+            "id": "browser_observation",
+            "module": "jarvis.browser_observation",
+            "symbol": "BrowserObservationProvider",
+            "state": "present"
+          },
+          {
+            "id": "browser_research",
+            "module": "jarvis.browser_research",
+            "symbol": "BrowserResearchCoordinator",
+            "state": "present"
+          },
+          {
+            "id": "browser_downloads",
+            "module": "jarvis.browser_downloads",
+            "symbol": "DownloadStager",
+            "state": "present"
+          },
+          {
+            "id": "section_3_tests",
+            "module": "test_section3_browser",
+            "symbol": "Section3BrowserTests",
+            "state": "present"
+          }
+        ]
+      },
+      "section_4": {
+        "state": "complete",
+        "components": [
+          {
+            "id": "workflow_models",
+            "module": "jarvis.workflow_models",
+            "symbol": "AutonomousWorkflow",
+            "state": "present"
+          },
+          {
+            "id": "workflow_budget",
+            "module": "jarvis.workflow_budget",
+            "symbol": "WorkflowBudget",
+            "state": "present"
+          },
+          {
+            "id": "workflow_checkpoint",
+            "module": "jarvis.workflow_checkpoint",
+            "symbol": "WorkflowCheckpointStore",
+            "state": "present"
+          },
+          {
+            "id": "autonomous_workflows",
+            "module": "jarvis.autonomous_workflows",
+            "symbol": "AutonomousWorkflowEngine",
+            "state": "present"
+          },
+          {
+            "id": "workflow_resume",
+            "module": "jarvis.workflow_resume",
+            "symbol": "WorkflowResumeService",
+            "state": "present"
+          },
+          {
+            "id": "workflow_supervisor",
+            "module": "jarvis.workflow_supervisor",
+            "symbol": "WorkflowSupervisor",
+            "state": "present"
+          },
+          {
+            "id": "section_4_tests",
+            "module": "test_section4_autonomous_workflows",
+            "symbol": "Section4AutonomousWorkflowTests",
+            "state": "present"
+          }
+        ]
+      },
+      "section_5": {
+        "state": "complete",
+        "components": [
+          {
+            "id": "context_records",
+            "module": "jarvis.context_records",
+            "symbol": "ContextRecord",
+            "state": "present"
+          },
+          {
+            "id": "context_ranker",
+            "module": "jarvis.context_ranker",
+            "symbol": "ContextRanker",
+            "state": "present"
+          },
+          {
+            "id": "context_budget",
+            "module": "jarvis.context_budget",
+            "symbol": "ContextBudget",
+            "state": "present"
+          },
+          {
+            "id": "context_provenance",
+            "module": "jarvis.context_provenance",
+            "symbol": "ProvenanceLedger",
+            "state": "present"
+          },
+          {
+            "id": "context_maturation",
+            "module": "jarvis.context_maturation",
+            "symbol": "MatureContextAssembler",
+            "state": "present"
+          },
+          {
+            "id": "project_context",
+            "module": "jarvis.project_context",
+            "symbol": "ProjectContextRegistry",
+            "state": "present"
+          },
+          {
+            "id": "context_references",
+            "module": "jarvis.context_references",
+            "symbol": "ContextReferenceResolver",
+            "state": "present"
+          },
+          {
+            "id": "memory_context_bridge",
+            "module": "jarvis.memory_context_bridge",
+            "symbol": "MemoryContextBridge",
+            "state": "present"
+          },
+          {
+            "id": "section_5_tests",
+            "module": "test_section5_context_maturation",
+            "symbol": "Section5ContextMaturationTests",
+            "state": "present"
+          }
+        ]
+      },
+      "section_6": {
+        "state": "complete",
+        "components": [
+          {
+            "id": "proactive_models",
+            "module": "jarvis.proactive_models",
+            "symbol": "ProactiveItem",
+            "state": "present"
+          },
+          {
+            "id": "proactive_queue",
+            "module": "jarvis.proactive_queue",
+            "symbol": "ProactiveQueue",
+            "state": "present"
+          },
+          {
+            "id": "background_runs",
+            "module": "jarvis.background_runs",
+            "symbol": "BackgroundRun",
+            "state": "present"
+          },
+          {
+            "id": "notification_router",
+            "module": "jarvis.notification_router",
+            "symbol": "NotificationRouter",
+            "state": "present"
+          },
+          {
+            "id": "proactive_supervisor",
+            "module": "jarvis.proactive_supervisor",
+            "symbol": "ProactiveSupervisor",
+            "state": "present"
+          },
+          {
+            "id": "monitor_registry",
+            "module": "jarvis.monitor_registry",
+            "symbol": "MonitorRegistry",
+            "state": "present"
+          },
+          {
+            "id": "background_supervisor",
+            "module": "jarvis.background_supervisor",
+            "symbol": "BackgroundSupervisor",
+            "state": "present"
+          },
+          {
+            "id": "section_6_tests",
+            "module": "test_section6_proactive_background",
+            "symbol": "Section6ProactiveBackgroundTests",
+            "state": "present"
+          }
+        ]
+      },
+      "section_7": {
+        "state": "complete",
+        "components": [
+          {
+            "id": "device_effects",
+            "module": "jarvis.device_effects",
+            "symbol": "DeviceEffect",
+            "state": "present"
+          },
+          {
+            "id": "device_authority",
+            "module": "jarvis.device_authority",
+            "symbol": "PolicyDeviceAuthorizer",
+            "state": "present"
+          },
+          {
+            "id": "device_control",
+            "module": "jarvis.device_control",
+            "symbol": "GovernedDeviceControl",
+            "state": "present"
+          },
+          {
+            "id": "device_receipts",
+            "module": "jarvis.device_receipts",
+            "symbol": "DeviceReceipt",
+            "state": "present"
+          },
+          {
+            "id": "device_reconciliation",
+            "module": "jarvis.device_reconciliation",
+            "symbol": "DeviceReconciler",
+            "state": "present"
+          },
+          {
+            "id": "device_capabilities",
+            "module": "jarvis.device_capabilities",
+            "symbol": "DeviceCapabilityProjector",
+            "state": "present"
+          },
+          {
+            "id": "device_observation",
+            "module": "jarvis.device_observation",
+            "symbol": "DeviceObservationProvider",
+            "state": "present"
+          },
+          {
+            "id": "device_provider_lifecycle",
+            "module": "jarvis.device_provider_lifecycle",
+            "symbol": "DeviceProviderLifecycleRegistry",
+            "state": "present"
+          },
+          {
+            "id": "device_state_cache",
+            "module": "jarvis.device_state_cache",
+            "symbol": "DeviceStateCache",
+            "state": "present"
+          },
+          {
+            "id": "device_groups",
+            "module": "jarvis.device_groups",
+            "symbol": "DeviceGroupRegistry",
+            "state": "present"
+          },
+          {
+            "id": "device_group_control",
+            "module": "jarvis.device_group_control",
+            "symbol": "DeviceGroupController",
+            "state": "present"
+          },
+          {
+            "id": "smart_home_models",
+            "module": "jarvis.smart_home_models",
+            "symbol": "SmartHomeEntity",
+            "state": "present"
+          },
+          {
+            "id": "smart_home_bridge",
+            "module": "jarvis.smart_home_bridge",
+            "symbol": "SmartHomeBridge",
+            "state": "present"
+          },
+          {
+            "id": "section_7_tests",
+            "module": "test_section7_devices",
+            "symbol": "Section7DeviceTests",
+            "state": "present"
+          }
+        ]
+      },
+      "section_8": {
+        "state": "complete",
+        "components": [
+          {
+            "id": "perception_models",
+            "module": "jarvis.perception_models",
+            "symbol": "SceneObservation",
+            "state": "present"
+          },
+          {
+            "id": "perception_pipeline",
+            "module": "jarvis.perception_pipeline",
+            "symbol": "PerceptionPipeline",
+            "state": "present"
+          },
+          {
+            "id": "perception_fusion",
+            "module": "jarvis.perception_fusion",
+            "symbol": "PerceptionFusion",
+            "state": "present"
+          },
+          {
+            "id": "spatial_scene",
+            "module": "jarvis.spatial_scene",
+            "symbol": "SpatialScene",
+            "state": "present"
+          },
+          {
+            "id": "perception_privacy",
+            "module": "jarvis.perception_privacy",
+            "symbol": "PerceptionPrivacyPolicy",
+            "state": "present"
+          },
+          {
+            "id": "camera_registry",
+            "module": "jarvis.camera_registry",
+            "symbol": "CameraRegistry",
+            "state": "present"
+          },
+          {
+            "id": "visual_context",
+            "module": "jarvis.visual_context",
+            "symbol": "VisualContextBridge",
+            "state": "present"
+          },
+          {
+            "id": "perception_session",
+            "module": "jarvis.perception_session",
+            "symbol": "PerceptionSessionRegistry",
+            "state": "present"
+          },
+          {
+            "id": "perception_service",
+            "module": "jarvis.perception_service",
+            "symbol": "AdvancedPerceptionService",
+            "state": "present"
+          },
+          {
+            "id": "section_8_tests",
+            "module": "test_section8_advanced_perception",
+            "symbol": "Section8AdvancedPerceptionTests",
+            "state": "present"
+          }
+        ]
+      }
+    }
+  },
+  "phases": [
+    {
+      "id": "A",
+      "title": "Import and compile gate",
+      "required": true,
+      "state": "PASSED",
+      "command": "C:\\Users\\dakur\\Documents\\GitHub\\JARVIS\\.venv\\Scripts\\python.exe -m compileall -q jarvis tools tests",
+      "duration_seconds": 0.213,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "id": "A1",
+      "title": "Semantic response contract and inference v2",
+      "required": true,
+      "state": "PASSED",
+      "command": "C:\\Users\\dakur\\Documents\\GitHub\\JARVIS\\.venv\\Scripts\\python.exe -m pytest tests/test_semantic_response_contract.py tests/test_inference_v2.py -q -p no:cacheprovider",
+      "duration_seconds": 0.777,
+      "exit_code": 0,
+      "stdout": "........................................................................ [ 54%]\n...........................................................              [100%]\n131 passed in 0.34s\n",
+      "stderr": ""
+    },
+    {
+      "id": "B",
+      "title": "Batch-1 Core Brain",
+      "required": true,
+      "state": "PASSED",
+      "command": "C:\\Users\\dakur\\Documents\\GitHub\\JARVIS\\.venv\\Scripts\\python.exe -m pytest tests/test_core_brain.py tests/test_orchestration_stress.py -q -p no:cacheprovider",
+      "duration_seconds": 0.55,
+      "exit_code": 0,
+      "stdout": "............                                                             [100%]\n12 passed in 0.13s\n",
+      "stderr": ""
+    },
+    {
+      "id": "C",
+      "title": "Batch-2 Unified JARVIS",
+      "required": true,
+      "state": "PASSED",
+      "command": "C:\\Users\\dakur\\Documents\\GitHub\\JARVIS\\.venv\\Scripts\\python.exe -m pytest tests/test_unified_jarvis.py tests/test_batch2_integration.py -q -p no:cacheprovider",
+      "duration_seconds": 2.117,
+      "exit_code": 0,
+      "stdout": "................                                                         [100%]\n16 passed in 1.63s\n",
+      "stderr": ""
+    },
+    {
+      "id": "D",
+      "title": "Batch-3 Expansion",
+      "required": true,
+      "state": "PASSED",
+      "command": "C:\\Users\\dakur\\Documents\\GitHub\\JARVIS\\.venv\\Scripts\\python.exe -m pytest tests/test_batch3_expansion.py tests/test_full_system_qualification.py -q -p no:cacheprovider",
+      "duration_seconds": 0.916,
+      "exit_code": 0,
+      "stdout": "........................                                                 [100%]\n24 passed in 0.37s\n",
+      "stderr": ""
+    },
+    {
+      "id": "D2",
+      "title": "Section 2 computer use and screen perception",
+      "required": true,
+      "state": "PASSED",
+      "command": "C:\\Users\\dakur\\Documents\\GitHub\\JARVIS\\.venv\\Scripts\\python.exe -m pytest tests/test_section2_computer_use.py -q -p no:cacheprovider",
+      "duration_seconds": 0.771,
+      "exit_code": 0,
+      "stdout": "........                                                                 [100%]\n8 passed in 0.22s\n",
+      "stderr": ""
+    },
+    {
+      "id": "D3",
+      "title": "Section 3 governed browser foundation",
+      "required": true,
+      "state": "PASSED",
+      "command": "C:\\Users\\dakur\\Documents\\GitHub\\JARVIS\\.venv\\Scripts\\python.exe -m pytest tests/test_section3_browser.py -q -p no:cacheprovider",
+      "duration_seconds": 0.65,
+      "exit_code": 0,
+      "stdout": "............                                                             [100%]\n12 passed in 0.14s\n",
+      "stderr": ""
+    },
+    {
+      "id": "D4",
+      "title": "Section 4 autonomous workflow supervision",
+      "required": true,
+      "state": "PASSED",
+      "command": "C:\\Users\\dakur\\Documents\\GitHub\\JARVIS\\.venv\\Scripts\\python.exe -m pytest tests/test_section4_autonomous_workflows.py -q -p no:cacheprovider",
+      "duration_seconds": 0.591,
+      "exit_code": 0,
+      "stdout": "............                                                             [100%]\n12 passed in 0.13s\n",
+      "stderr": ""
+    },
+    {
+      "id": "D5",
+      "title": "Section 5 memory and context maturation",
+      "required": true,
+      "state": "PASSED",
+      "command": "C:\\Users\\dakur\\Documents\\GitHub\\JARVIS\\.venv\\Scripts\\python.exe -m pytest tests/test_section5_context_maturation.py -q -p no:cacheprovider",
+      "duration_seconds": 3.565,
+      "exit_code": 0,
+      "stdout": "...............                                                          [100%]\n15 passed in 2.96s\n",
+      "stderr": ""
+    },
+    {
+      "id": "D6",
+      "title": "Section 6 proactive and background JARVIS",
+      "required": true,
+      "state": "PASSED",
+      "command": "C:\\Users\\dakur\\Documents\\GitHub\\JARVIS\\.venv\\Scripts\\python.exe -m pytest tests/test_section6_proactive_background.py -q -p no:cacheprovider",
+      "duration_seconds": 1.461,
+      "exit_code": 0,
+      "stdout": "............                                                             [100%]\n12 passed in 0.57s\n",
+      "stderr": ""
+    },
+    {
+      "id": "D7",
+      "title": "Section 7 governed device and smart-home foundation",
+      "required": true,
+      "state": "PASSED",
+      "command": "C:\\Users\\dakur\\Documents\\GitHub\\JARVIS\\.venv\\Scripts\\python.exe -m pytest tests/test_section7_devices.py -q -p no:cacheprovider",
+      "duration_seconds": 2.485,
+      "exit_code": 0,
+      "stdout": "...............                                                          [100%]\n15 passed in 1.82s\n",
+      "stderr": ""
+    },
+    {
+      "id": "D8",
+      "title": "Section 8 advanced perception foundation",
+      "required": true,
+      "state": "PASSED",
+      "command": "C:\\Users\\dakur\\Documents\\GitHub\\JARVIS\\.venv\\Scripts\\python.exe -m pytest tests/test_section8_advanced_perception.py -q -p no:cacheprovider",
+      "duration_seconds": 1.027,
+      "exit_code": 0,
+      "stdout": "................                                                         [100%]\n16 passed in 0.19s\n",
+      "stderr": ""
+    },
+    {
+      "id": "E",
+      "title": "Dashboard and API regression",
+      "required": true,
+      "state": "PASSED",
+      "command": "C:\\Users\\dakur\\Documents\\GitHub\\JARVIS\\.venv\\Scripts\\python.exe -m pytest tests/test_dashboard.py tests/test_windows_endpoint.py -q -p no:cacheprovider",
+      "duration_seconds": 3.879,
+      "exit_code": 0,
+      "stdout": "...............................                                          [100%]\n31 passed in 3.29s\n",
+      "stderr": ""
+    },
+    {
+      "id": "F",
+      "title": "Voice regression",
+      "required": true,
+      "state": "PASSED",
+      "command": "C:\\Users\\dakur\\Documents\\GitHub\\JARVIS\\.venv\\Scripts\\python.exe -m pytest tests/test_voice.py -q -p no:cacheprovider",
+      "duration_seconds": 1.761,
+      "exit_code": 0,
+      "stdout": "........                                                                 [100%]\n8 passed in 1.05s\n",
+      "stderr": ""
+    },
+    {
+      "id": "G",
+      "title": "Full pytest suite",
+      "required": true,
+      "state": "PASSED",
+      "command": "C:\\Users\\dakur\\Documents\\GitHub\\JARVIS\\.venv\\Scripts\\python.exe -m pytest -q -p no:cacheprovider",
+      "duration_seconds": 73.29,
+      "exit_code": 0,
+      "stdout": "........................................................................ [ 11%]\n............................................................................................................................. [ 30%]\n.................................................................. [ 41%]\n.......................................... [ 47%]\n........................................................................ [ 58%]\n........................................................................ [ 70%]\n........................................................................ [ 81%]\n........................................................................ [ 92%]\n................................................                         [100%]\n641 passed, 55 subtests passed in 72.56s (0:01:12)\n",
+      "stderr": ""
+    },
+    {
+      "id": "H",
+      "title": "Node voice and UI checks",
+      "required": false,
+      "state": "PASSED",
+      "command": "C:\\Users\\dakur\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\bin\\node.EXE tests/voice_controls.cjs",
+      "duration_seconds": 0.12,
+      "exit_code": 0,
+      "stdout": "{\n  \"passed\": 9,\n  \"scope\": \"Simulated browser controls; not acoustic or permission-dialog hardware evidence\",\n  \"checks\": [\n    \"permission denial leaves text fallback\",\n    \"private mode releases microphone and cancels speech\",\n    \"hidden tab releases microphone\",\n    \"permission response after Stop cannot restart capture\",\n    \"audience withdrawal cancels playback\",\n    \"remote-only voices fail without fallback\",\n    \"Stop during stalled request suppresses late speech\",\n    \"recording does not overlap itself or busy reasoning\",\n    \"transcript review never auto submits to chat\"\n  ]\n}\n",
+      "stderr": ""
+    },
+    {
+      "id": "I",
+      "title": "Source and release verification",
+      "required": true,
+      "state": "PASSED",
+      "command": "C:\\Users\\dakur\\Documents\\GitHub\\JARVIS\\.venv\\Scripts\\python.exe -m pytest tests/test_source_verification.py tests/test_release.py -q -p no:cacheprovider",
+      "duration_seconds": 2.314,
+      "exit_code": 0,
+      "stdout": "..............                                                           [100%]\n14 passed in 1.79s\n",
+      "stderr": ""
+    },
+    {
+      "id": "J",
+      "title": "Authority-boundary static checks",
+      "required": true,
+      "state": "PASSED",
+      "command": "C:\\Users\\dakur\\Documents\\GitHub\\JARVIS\\.venv\\Scripts\\python.exe tools/check_authority_boundaries.py",
+      "duration_seconds": 0.279,
+      "exit_code": 0,
+      "stdout": "{\n  \"state\": \"passed\",\n  \"files_scanned\": 67,\n  \"violations\": [],\n  \"allowlist\": []\n}\n",
+      "stderr": ""
+    },
+    {
+      "id": "K",
+      "title": "Read-only soak",
+      "required": true,
+      "state": "PASSED",
+      "command": "C:\\Users\\dakur\\Documents\\GitHub\\JARVIS\\.venv\\Scripts\\python.exe tools/soak_jarvis.py --iterations 2000 --json",
+      "duration_seconds": 4.118,
+      "exit_code": 0,
+      "stdout": "{\n  \"state\": \"passed\",\n  \"mode\": \"read_only\",\n  \"iterations\": 2000,\n  \"exceptions\": [],\n  \"event_queue_size\": 100,\n  \"session_count\": 32,\n  \"memory_growth_bytes\": 530336,\n  \"memory_peak_bytes\": 560912,\n  \"latency_ms\": {\n    \"mean\": 1.9010000410489738,\n    \"p50\": 1.690200064331293,\n    \"p95\": 3.2163001596927643,\n    \"p99\": 3.691200166940689\n  },\n  \"failed_invariants\": 0,\n  \"prohibited_effects\": {\n    \"external_writes\": 0,\n    \"communications\": 0,\n    \"device_effects\": 0,\n    \"shell_execution\": 0,\n    \"windows_ui_control\": 0\n  }\n}\n",
+      "stderr": ""
+    }
+  ],
+  "test_totals": [
+    {
+      "phase": "A1",
+      "tests_passed": 131,
+      "subtests_passed": 0
+    },
+    {
+      "phase": "B",
+      "tests_passed": 12,
+      "subtests_passed": 0
+    },
+    {
+      "phase": "C",
+      "tests_passed": 16,
+      "subtests_passed": 0
+    },
+    {
+      "phase": "D",
+      "tests_passed": 24,
+      "subtests_passed": 0
+    },
+    {
+      "phase": "D2",
+      "tests_passed": 8,
+      "subtests_passed": 0
+    },
+    {
+      "phase": "D3",
+      "tests_passed": 12,
+      "subtests_passed": 0
+    },
+    {
+      "phase": "D4",
+      "tests_passed": 12,
+      "subtests_passed": 0
+    },
+    {
+      "phase": "D5",
+      "tests_passed": 15,
+      "subtests_passed": 0
+    },
+    {
+      "phase": "D6",
+      "tests_passed": 12,
+      "subtests_passed": 0
+    },
+    {
+      "phase": "D7",
+      "tests_passed": 15,
+      "subtests_passed": 0
+    },
+    {
+      "phase": "D8",
+      "tests_passed": 16,
+      "subtests_passed": 0
+    },
+    {
+      "phase": "E",
+      "tests_passed": 31,
+      "subtests_passed": 0
+    },
+    {
+      "phase": "F",
+      "tests_passed": 8,
+      "subtests_passed": 0
+    },
+    {
+      "phase": "G",
+      "tests_passed": 641,
+      "subtests_passed": 55
+    },
+    {
+      "phase": "I",
+      "tests_passed": 14,
+      "subtests_passed": 0
+    }
+  ],
+  "security_boundary": {
+    "state": "passed",
+    "files_scanned": 67,
+    "violations": [],
+    "allowlist": []
+  },
+  "soak": {
+    "state": "passed",
+    "mode": "read_only",
+    "iterations": 2000,
+    "exceptions": [],
+    "event_queue_size": 100,
+    "session_count": 32,
+    "memory_growth_bytes": 530336,
+    "memory_peak_bytes": 560912,
+    "latency_ms": {
+      "mean": 1.9010000410489738,
+      "p50": 1.690200064331293,
+      "p95": 3.2163001596927643,
+      "p99": 3.691200166940689
+    },
+    "failed_invariants": 0,
+    "prohibited_effects": {
+      "external_writes": 0,
+      "communications": 0,
+      "device_effects": 0,
+      "shell_execution": 0,
+      "windows_ui_control": 0
+    }
+  },
+  "hardware_qualification": {
+    "Windows dashboard and Edge app": {
+      "state": "PENDING_LIVE_CHECK",
+      "detail": "Automated endpoint tests ran; live browser check is performed separately."
+    },
+    "microphone and speaker": {
+      "state": "NOT_TESTED_THIS_RUN",
+      "detail": "Requires operator hardware exercise."
+    },
+    "Quest client": {
+      "state": "NOT_IMPLEMENTED_NOT_TESTED",
+      "detail": "Server-side disconnected profile only; no Quest client or transport is installed."
+    },
+    "camera and spatial hardware": {
+      "state": "SYNTHETICALLY_QUALIFIED_REQUIRES_REAL_SETUP",
+      "detail": "Explicit sessions, structured scenes, fusion, privacy, Stop, bounded context, and spatial anchors are qualified with a deterministic local fixture; no camera or spatial hardware is connected."
+    },
+    "device and smart home effects": {
+      "state": "SYNTHETICALLY_QUALIFIED_REQUIRES_REAL_SETUP",
+      "detail": "Exact-confirmation dispatch, receipts, reconciliation, lifecycle, groups, and Stop are qualified with a deterministic local fixture; no vendor account or physical device is connected."
+    },
+    "screen perception": {
+      "state": "PENDING_LIVE_CHECK",
+      "detail": "Metadata-only provider is installed; raw pixels are opt-in and are not exposed by generic APIs."
+    },
+    "computer interaction": {
+      "state": "REQUIRES_POLICY_BINDING",
+      "detail": "Bounded Win32 driver is installed, but effects remain unavailable without a policy-bound authorizer and observed-result verification."
+    }
+  },
+  "limitations": [
+    "Quest support is a disconnected server-side profile, not a functioning Quest client.",
+    "Computer interaction has an installed bounded Win32 driver but no policy-bound authorizer or observed-result verifier, so it cannot execute effects.",
+    "The normal runtime contains no connected device or smart-home provider; physical effects remain unavailable until a provider is explicitly configured and separately qualified.",
+    "Microphone, speaker, notifications, camera, Quest, and physical devices require separate live qualification.",
+    "Advanced perception has no real camera, OCR, depth, motion, microphone-perception, Quest, security-camera, or cloud provider configured; the normal runtime remains REQUIRES_SETUP.",
+    "Git commits identify source revisions; ignored runtime, deliverables and backups require separate recovery.",
+    "Proactive notifications are local endpoint presentation only; no external communication transport is installed.",
+    "Explicit monitors and proactive queue items are process-local; durable workflow continuation remains governed by Section 4 checkpoints."
+  ]
+}

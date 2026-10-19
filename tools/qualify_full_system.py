@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import argparse
 import json
 import os
 from pathlib import Path
@@ -154,10 +155,20 @@ def render_markdown(report):
 
 
 def main():
+    global JSON_REPORT, MD_REPORT
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--report-tag', default='', help='Preserve historical reports with a new dated suffix.')
+    args = parser.parse_args()
+    if args.report_tag:
+        if not re.fullmatch(r'[A-Za-z0-9_-]{1,64}', args.report_tag):
+            parser.error('invalid report tag')
+        JSON_REPORT = EVIDENCE / ('FULL_SYSTEM_QUALIFICATION_' + args.report_tag + '.json')
+        MD_REPORT = ROOT / 'docs' / 'implementation' / ('FULL_SYSTEM_QUALIFICATION_' + args.report_tag + '.md')
     python = sys.executable
     pytest = [python, "-m", "pytest"]
     phases = [
         run_phase("A", "Import and compile gate", [python, "-m", "compileall", "-q", "jarvis", "tools", "tests"]),
+        run_phase("A1", "Semantic response contract and inference v2", [*pytest, "tests/test_semantic_response_contract.py", "tests/test_inference_v2.py", "-q", "-p", "no:cacheprovider"]),
         run_phase("B", "Batch-1 Core Brain", [*pytest, "tests/test_core_brain.py", "tests/test_orchestration_stress.py", "-q", "-p", "no:cacheprovider"]),
         run_phase("C", "Batch-2 Unified JARVIS", [*pytest, "tests/test_unified_jarvis.py", "tests/test_batch2_integration.py", "-q", "-p", "no:cacheprovider"]),
         run_phase("D", "Batch-3 Expansion", [*pytest, "tests/test_batch3_expansion.py", "tests/test_full_system_qualification.py", "-q", "-p", "no:cacheprovider"]),
@@ -225,7 +236,7 @@ def main():
             "The normal runtime contains no connected device or smart-home provider; physical effects remain unavailable until a provider is explicitly configured and separately qualified.",
             "Microphone, speaker, notifications, camera, Quest, and physical devices require separate live qualification.",
             "Advanced perception has no real camera, OCR, depth, motion, microphone-perception, Quest, security-camera, or cloud provider configured; the normal runtime remains REQUIRES_SETUP.",
-            "The repository has no first Git commit, so source revision is represented by the generated source archive and manifest.",
+            "Git commits identify source revisions; ignored runtime, deliverables and backups require separate recovery.",
             "Proactive notifications are local endpoint presentation only; no external communication transport is installed.",
             "Explicit monitors and proactive queue items are process-local; durable workflow continuation remains governed by Section 4 checkpoints.",
         ],
