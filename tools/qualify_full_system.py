@@ -225,7 +225,7 @@ def main():
             "The normal runtime contains no connected device or smart-home provider; physical effects remain unavailable until a provider is explicitly configured and separately qualified.",
             "Microphone, speaker, notifications, camera, Quest, and physical devices require separate live qualification.",
             "Advanced perception has no real camera, OCR, depth, motion, microphone-perception, Quest, security-camera, or cloud provider configured; the normal runtime remains REQUIRES_SETUP.",
-            "The repository has no first Git commit, so source revision is represented by the generated source archive and manifest.",
+            "Git commits identify source revisions; ignored runtime, deliverables and backups require separate recovery.",
             "Proactive notifications are local endpoint presentation only; no external communication transport is installed.",
             "Explicit monitors and proactive queue items are process-local; durable workflow continuation remains governed by Section 4 checkpoints.",
         ],

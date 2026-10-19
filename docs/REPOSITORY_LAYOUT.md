@@ -1,7 +1,9 @@
 # Repository layout
 
 The permanent working location is `C:\Users\dakur\Documents\GitHub\JARVIS`.
-Migration validation must pass before this copy becomes authoritative.
+This is the canonical GitHub-linked source checkout for
+`laacollins00-tech/JARVIS`. Git history exists on `main`; see `PROJECT_STATUS.md`
+for the observed baseline and current development sequence.
 
 - `jarvis/`: application modules and `ui/` dashboard assets. Internal imports and architecture are preserved.
 - `tests/`: Python regressions and Node voice-control simulations.
@@ -17,3 +19,5 @@ Migration validation must pass before this copy becomes authoritative.
 Quest remains deferred; no `quest_client/` source exists in this baseline.
 `.runtime/`, `.venv/`, `deliverables/` and `backups/` are local and ignored.
 Source exports preserve both evidence stores and repository attributes.
+GitHub does not automatically back up ignored runtime, deliverables or backup
+directories. A source push is not a backup of those local stores.

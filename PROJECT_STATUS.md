@@ -1,5 +1,42 @@
 # JARVIS Project Status
 
+## Canonical baseline — 2026-10-18
+
+This file is the canonical current project-status reference. The source checkout
+is `C:\Users\dakur\Documents\GitHub\JARVIS`, linked to the private
+`https://github.com/laacollins00-tech/JARVIS.git` repository, default branch `main`.
+The starting checkout was clean on `main` at
+`8cb9ab5d9c004b23d1c0f77e8c3bf0b8d568afe9` (Initial commit).
+GitHub's branch API confirmed the same current `main` commit on this audit.
+Work proceeds on `audit/baseline-semantic-contract`; subsequent hashes belong in
+the PR and qualification report, rather than a self-referential status hash.
+
+GitHub preserves committed, pushed source. Ignored `.runtime/`, `.venv/`,
+`deliverables/` and `backups/` are not automatically backed up by GitHub.
+Hardware, live service health and model inventory observations below belong to
+their dated records and are not current verification.
+
+The active assignment is repository baseline repair followed by Semantic
+Response Contract v1. The development sequence is:
+
+1. Repository baseline repair.
+2. Semantic Response Contract v1.
+3. Model bake-off v3.
+4. Production inference integration and qualification.
+5. Section 10 personality development.
+
+Section 9 remains deferred. Sections 2–8 retain only their bounded/synthetic
+qualification. Inference v2 remains test-only, no replacement model qualified,
+and Section 10 has not begun. Production remains `qwen3.5:0.8b` on dedicated
+loopback port 11435. This assignment authorizes no production model change.
+Current verification will be recorded separately from the historical results.
+
+## Historical report — 2026-10-03
+
+Everything below is the preserved report from its original date, including old
+paths, Git observations, active-task wording and then-current next steps. It is
+historical evidence, not an instruction or a fresh health/test claim.
+
 ## Report identity
 
 | Field | Current value |
