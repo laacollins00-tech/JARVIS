@@ -162,3 +162,58 @@ full-system report includes a required semantic/inference phase. Dated artifacts
 contain the actual results; pending or failed gates must leave the PR unmerged.
 No model installation/removal, deployment, device/browser capability expansion,
 Section 9 work, production inference replacement or Section 10 is part of v1.
+
+## Verified assignment results
+
+The committed implementation at `bd3f76502caa2f5e84bc44e4b309ee861a050a15`
+was qualified with a clean working tree. All 19 full-system phases passed,
+including the new semantic/inference phase (131 tests), the complete suite
+(641 tests plus 55 subtests), Node voice/UI checks, source/release verification,
+authority checks (67 files, zero violations), and 2,000 read-only soak cycles
+(zero failed invariants or prohibited effects). The separate focused contract,
+inference and integration run passed 139 tests. Compilation and documentation
+consistency passed. The final evidence audit has zero stale references and only
+the existing optional missing-regenerable historical artifact.
+
+The initial restricted full-suite run failed from document-generation integration
+and an audit-path assertion, plus two existing Windows temporary-directory
+permission errors. The integration and audit-path defects were fixed. The full
+suite and qualification subsequently passed outside the restricted sandbox; no
+required test was skipped. A final sanitized-diagnostics regression was added and
+included in the committed-source rerun above.
+
+Live Ollama chat is `NOT_APPLICABLE`: connection to dedicated port 11435 was
+actively refused. The service was not started, and no model was installed,
+removed or changed. Hardware tests retain their documented synthetic limits;
+v1 does not newly qualify microphones, speakers, cameras, devices or browsers.
+
+GitHub browser/API inspection found `main` unprotected with no classic branch
+rules, no Actions workflows or runs, no webhooks, no enabled Pages hosting, and
+only the ChatGPT Codex Connector installed. Merge commits are allowed and
+automatic branch deletion is disabled. PR #2 contains only this assignment;
+practice PR #1 is excluded. CI/review applicability and exact head/base SHAs must
+be rechecked at merge time. Repository settings were read, not changed.
+
+## Changed files and purposes
+
+| Files | Purpose |
+| --- | --- |
+| `README.md`, `PROJECT_STATUS.md`, `BUILD_ORDER.md`, `project_status.json` | Canonical baseline, historical/current distinction and development sequence |
+| `docs/REPOSITORY_LAYOUT.md`, `docs/SETUP.md` | Checkout, source backup limits and setup reference |
+| `jarvis/semantic_response_contract.py` | Typed trusted contract, response plan, strict selection validation and pure fallbacks |
+| `jarvis/orchestration_models.py`, `jarvis/execution_engine.py`, `jarvis/result_verifier.py` | Retain explicit step evidence and require literal verified completion |
+| `jarvis/intelligence.py`, `jarvis/response_assembler.py`, `jarvis/unified_jarvis.py`, `jarvis/dashboard.py` | Enforce before delivery/history and across text, speech and primary answers; sanitize presentation diagnostics |
+| `jarvis/writing.py`, `jarvis/synthesis.py` | Preserve existing explicitly untrusted document-content workflows |
+| `jarvis/evidence_registry.py` | Register dated artifacts without changing public route restrictions |
+| `tests/test_semantic_response_contract.py`, `tests/test_batch2_integration.py`, `tests/test_unified_jarvis.py` | Adversarial contract, history, authority and endpoint regressions |
+| `tools/check_documentation_consistency.py`, `tools/verify_semantic_response_contract.py` | Reproducible consistency and safe dated qualification evidence |
+| `tools/check_authority_boundaries.py` | Include the new presentation boundaries in the authority scan |
+| `tools/qualify_full_system.py`, `tools/audit_evidence_architecture.py` | Preserve historical outputs with optional report tags and require the new regression phase |
+| `docs/implementation/SEMANTIC_RESPONSE_CONTRACT_V1.md` | Architecture, limitations, qualification and changed-file map |
+| `docs/implementation/FULL_SYSTEM_QUALIFICATION_semantic_v1_2026-10-18.md` | Human-readable current full-system qualification |
+| `evidence/SEMANTIC_RESPONSE_CONTRACT_V1_2026-10-18.json`, `evidence/FULL_SYSTEM_QUALIFICATION_semantic_v1_2026-10-18.json`, `evidence/GLOBAL_EVIDENCE_AUDIT_semantic_v1_2026-10-18.json` | Current machine evidence, separate from historical canonical files |
+
+Next is model bake-off v3. Its remaining qualification work is structured-output
+compliance and conversational utility under this boundary, followed by separately
+authorized production inference integration. Section 10 remains unstarted and
+Section 9 deferred. No deployment or destructive cleanup is included.

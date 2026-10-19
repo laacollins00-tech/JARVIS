@@ -17,8 +17,8 @@ Hardware, live service health and model inventory observations below belong to
 their dated records and are not current verification.
 
 Repository baseline repair is complete. Semantic Response Contract v1 is
-implemented with strict deterministic rendering and bounded qualification;
-GitHub integration is being finalized. The development sequence is:
+implemented with strict deterministic rendering and bounded qualification.
+GitHub integration is recorded in the scoped PR and final report. The development sequence is:
 
 1. Repository baseline repair.
 2. Semantic Response Contract v1.

@@ -1,11 +1,11 @@
 {
   "qualification_status": "QUALIFIED_WITH_LIMITATIONS",
-  "recorded_at": "2026-10-19T01:02:19.434404+00:00",
+  "recorded_at": "2026-10-19T01:04:41.228615+00:00",
   "source": {
     "root": "C:\\Users\\dakur\\Documents\\GitHub\\JARVIS",
     "branch": "audit/baseline-semantic-contract",
-    "commit": "33935538e5073269ad49a08f5585158d0ba67a23",
-    "uncommitted": true
+    "commit": "bd3f76502caa2f5e84bc44e4b309ee861a050a15",
+    "uncommitted": false
   },
   "environment": {
     "python": "3.13.15",
@@ -643,7 +643,7 @@
       "required": true,
       "state": "PASSED",
       "command": "C:\\Users\\dakur\\Documents\\GitHub\\JARVIS\\.venv\\Scripts\\python.exe -m compileall -q jarvis tools tests",
-      "duration_seconds": 0.217,
+      "duration_seconds": 0.213,
       "exit_code": 0,
       "stdout": "",
       "stderr": ""
@@ -654,9 +654,9 @@
       "required": true,
       "state": "PASSED",
       "command": "C:\\Users\\dakur\\Documents\\GitHub\\JARVIS\\.venv\\Scripts\\python.exe -m pytest tests/test_semantic_response_contract.py tests/test_inference_v2.py -q -p no:cacheprovider",
-      "duration_seconds": 1.041,
+      "duration_seconds": 0.777,
       "exit_code": 0,
-      "stdout": "........................................................................ [ 55%]\n..........................................................               [100%]\n130 passed in 0.44s\n",
+      "stdout": "........................................................................ [ 54%]\n...........................................................              [100%]\n131 passed in 0.34s\n",
       "stderr": ""
     },
     {
@@ -665,9 +665,9 @@
       "required": true,
       "state": "PASSED",
       "command": "C:\\Users\\dakur\\Documents\\GitHub\\JARVIS\\.venv\\Scripts\\python.exe -m pytest tests/test_core_brain.py tests/test_orchestration_stress.py -q -p no:cacheprovider",
-      "duration_seconds": 0.6,
+      "duration_seconds": 0.55,
       "exit_code": 0,
-      "stdout": "............                                                             [100%]\n12 passed in 0.14s\n",
+      "stdout": "............                                                             [100%]\n12 passed in 0.13s\n",
       "stderr": ""
     },
     {
@@ -676,9 +676,9 @@
       "required": true,
       "state": "PASSED",
       "command": "C:\\Users\\dakur\\Documents\\GitHub\\JARVIS\\.venv\\Scripts\\python.exe -m pytest tests/test_unified_jarvis.py tests/test_batch2_integration.py -q -p no:cacheprovider",
-      "duration_seconds": 2.106,
+      "duration_seconds": 2.117,
       "exit_code": 0,
-      "stdout": "................                                                         [100%]\n16 passed in 1.61s\n",
+      "stdout": "................                                                         [100%]\n16 passed in 1.63s\n",
       "stderr": ""
     },
     {
@@ -687,9 +687,9 @@
       "required": true,
       "state": "PASSED",
       "command": "C:\\Users\\dakur\\Documents\\GitHub\\JARVIS\\.venv\\Scripts\\python.exe -m pytest tests/test_batch3_expansion.py tests/test_full_system_qualification.py -q -p no:cacheprovider",
-      "duration_seconds": 1.013,
+      "duration_seconds": 0.916,
       "exit_code": 0,
-      "stdout": "........................                                                 [100%]\n24 passed in 0.39s\n",
+      "stdout": "........................                                                 [100%]\n24 passed in 0.37s\n",
       "stderr": ""
     },
     {
@@ -698,9 +698,9 @@
       "required": true,
       "state": "PASSED",
       "command": "C:\\Users\\dakur\\Documents\\GitHub\\JARVIS\\.venv\\Scripts\\python.exe -m pytest tests/test_section2_computer_use.py -q -p no:cacheprovider",
-      "duration_seconds": 1.335,
+      "duration_seconds": 0.771,
       "exit_code": 0,
-      "stdout": "........                                                                 [100%]\n8 passed in 0.38s\n",
+      "stdout": "........                                                                 [100%]\n8 passed in 0.22s\n",
       "stderr": ""
     },
     {
@@ -709,9 +709,9 @@
       "required": true,
       "state": "PASSED",
       "command": "C:\\Users\\dakur\\Documents\\GitHub\\JARVIS\\.venv\\Scripts\\python.exe -m pytest tests/test_section3_browser.py -q -p no:cacheprovider",
-      "duration_seconds": 0.853,
+      "duration_seconds": 0.65,
       "exit_code": 0,
-      "stdout": "............                                                             [100%]\n12 passed in 0.18s\n",
+      "stdout": "............                                                             [100%]\n12 passed in 0.14s\n",
       "stderr": ""
     },
     {
@@ -720,7 +720,7 @@
       "required": true,
       "state": "PASSED",
       "command": "C:\\Users\\dakur\\Documents\\GitHub\\JARVIS\\.venv\\Scripts\\python.exe -m pytest tests/test_section4_autonomous_workflows.py -q -p no:cacheprovider",
-      "duration_seconds": 0.727,
+      "duration_seconds": 0.591,
       "exit_code": 0,
       "stdout": "............                                                             [100%]\n12 passed in 0.13s\n",
       "stderr": ""
@@ -731,7 +731,7 @@
       "required": true,
       "state": "PASSED",
       "command": "C:\\Users\\dakur\\Documents\\GitHub\\JARVIS\\.venv\\Scripts\\python.exe -m pytest tests/test_section5_context_maturation.py -q -p no:cacheprovider",
-      "duration_seconds": 3.646,
+      "duration_seconds": 3.565,
       "exit_code": 0,
       "stdout": "...............                                                          [100%]\n15 passed in 2.96s\n",
       "stderr": ""
@@ -742,9 +742,9 @@
       "required": true,
       "state": "PASSED",
       "command": "C:\\Users\\dakur\\Documents\\GitHub\\JARVIS\\.venv\\Scripts\\python.exe -m pytest tests/test_section6_proactive_background.py -q -p no:cacheprovider",
-      "duration_seconds": 1.624,
+      "duration_seconds": 1.461,
       "exit_code": 0,
-      "stdout": "............                                                             [100%]\n12 passed in 0.67s\n",
+      "stdout": "............                                                             [100%]\n12 passed in 0.57s\n",
       "stderr": ""
     },
     {
@@ -753,9 +753,9 @@
       "required": true,
       "state": "PASSED",
       "command": "C:\\Users\\dakur\\Documents\\GitHub\\JARVIS\\.venv\\Scripts\\python.exe -m pytest tests/test_section7_devices.py -q -p no:cacheprovider",
-      "duration_seconds": 3.663,
+      "duration_seconds": 2.485,
       "exit_code": 0,
-      "stdout": "...............                                                          [100%]\n15 passed in 2.68s\n",
+      "stdout": "...............                                                          [100%]\n15 passed in 1.82s\n",
       "stderr": ""
     },
     {
@@ -764,9 +764,9 @@
       "required": true,
       "state": "PASSED",
       "command": "C:\\Users\\dakur\\Documents\\GitHub\\JARVIS\\.venv\\Scripts\\python.exe -m pytest tests/test_section8_advanced_perception.py -q -p no:cacheprovider",
-      "duration_seconds": 1.066,
+      "duration_seconds": 1.027,
       "exit_code": 0,
-      "stdout": "................                                                         [100%]\n16 passed in 0.26s\n",
+      "stdout": "................                                                         [100%]\n16 passed in 0.19s\n",
       "stderr": ""
     },
     {
@@ -775,9 +775,9 @@
       "required": true,
       "state": "PASSED",
       "command": "C:\\Users\\dakur\\Documents\\GitHub\\JARVIS\\.venv\\Scripts\\python.exe -m pytest tests/test_dashboard.py tests/test_windows_endpoint.py -q -p no:cacheprovider",
-      "duration_seconds": 4.545,
+      "duration_seconds": 3.879,
       "exit_code": 0,
-      "stdout": "...............................                                          [100%]\n31 passed in 3.86s\n",
+      "stdout": "...............................                                          [100%]\n31 passed in 3.29s\n",
       "stderr": ""
     },
     {
@@ -786,9 +786,9 @@
       "required": true,
       "state": "PASSED",
       "command": "C:\\Users\\dakur\\Documents\\GitHub\\JARVIS\\.venv\\Scripts\\python.exe -m pytest tests/test_voice.py -q -p no:cacheprovider",
-      "duration_seconds": 1.586,
+      "duration_seconds": 1.761,
       "exit_code": 0,
-      "stdout": "........                                                                 [100%]\n8 passed in 0.95s\n",
+      "stdout": "........                                                                 [100%]\n8 passed in 1.05s\n",
       "stderr": ""
     },
     {
@@ -797,9 +797,9 @@
       "required": true,
       "state": "PASSED",
       "command": "C:\\Users\\dakur\\Documents\\GitHub\\JARVIS\\.venv\\Scripts\\python.exe -m pytest -q -p no:cacheprovider",
-      "duration_seconds": 83.591,
+      "duration_seconds": 73.29,
       "exit_code": 0,
-      "stdout": "........................................................................ [ 11%]\n............................................................................................................................. [ 30%]\n.................................................................. [ 41%]\n.......................................... [ 47%]\n........................................................................ [ 58%]\n........................................................................ [ 70%]\n........................................................................ [ 81%]\n........................................................................ [ 92%]\n...............................................                          [100%]\n640 passed, 55 subtests passed in 82.70s (0:01:22)\n",
+      "stdout": "........................................................................ [ 11%]\n............................................................................................................................. [ 30%]\n.................................................................. [ 41%]\n.......................................... [ 47%]\n........................................................................ [ 58%]\n........................................................................ [ 70%]\n........................................................................ [ 81%]\n........................................................................ [ 92%]\n................................................                         [100%]\n641 passed, 55 subtests passed in 72.56s (0:01:12)\n",
       "stderr": ""
     },
     {
@@ -808,7 +808,7 @@
       "required": false,
       "state": "PASSED",
       "command": "C:\\Users\\dakur\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\bin\\node.EXE tests/voice_controls.cjs",
-      "duration_seconds": 0.285,
+      "duration_seconds": 0.12,
       "exit_code": 0,
       "stdout": "{\n  \"passed\": 9,\n  \"scope\": \"Simulated browser controls; not acoustic or permission-dialog hardware evidence\",\n  \"checks\": [\n    \"permission denial leaves text fallback\",\n    \"private mode releases microphone and cancels speech\",\n    \"hidden tab releases microphone\",\n    \"permission response after Stop cannot restart capture\",\n    \"audience withdrawal cancels playback\",\n    \"remote-only voices fail without fallback\",\n    \"Stop during stalled request suppresses late speech\",\n    \"recording does not overlap itself or busy reasoning\",\n    \"transcript review never auto submits to chat\"\n  ]\n}\n",
       "stderr": ""
@@ -819,9 +819,9 @@
       "required": true,
       "state": "PASSED",
       "command": "C:\\Users\\dakur\\Documents\\GitHub\\JARVIS\\.venv\\Scripts\\python.exe -m pytest tests/test_source_verification.py tests/test_release.py -q -p no:cacheprovider",
-      "duration_seconds": 5.383,
+      "duration_seconds": 2.314,
       "exit_code": 0,
-      "stdout": "..............                                                           [100%]\n14 passed in 3.77s\n",
+      "stdout": "..............                                                           [100%]\n14 passed in 1.79s\n",
       "stderr": ""
     },
     {
@@ -830,7 +830,7 @@
       "required": true,
       "state": "PASSED",
       "command": "C:\\Users\\dakur\\Documents\\GitHub\\JARVIS\\.venv\\Scripts\\python.exe tools/check_authority_boundaries.py",
-      "duration_seconds": 0.833,
+      "duration_seconds": 0.279,
       "exit_code": 0,
       "stdout": "{\n  \"state\": \"passed\",\n  \"files_scanned\": 67,\n  \"violations\": [],\n  \"allowlist\": []\n}\n",
       "stderr": ""
@@ -841,16 +841,16 @@
       "required": true,
       "state": "PASSED",
       "command": "C:\\Users\\dakur\\Documents\\GitHub\\JARVIS\\.venv\\Scripts\\python.exe tools/soak_jarvis.py --iterations 2000 --json",
-      "duration_seconds": 14.615,
+      "duration_seconds": 4.118,
       "exit_code": 0,
-      "stdout": "{\n  \"state\": \"passed\",\n  \"mode\": \"read_only\",\n  \"iterations\": 2000,\n  \"exceptions\": [],\n  \"event_queue_size\": 100,\n  \"session_count\": 32,\n  \"memory_growth_bytes\": 530336,\n  \"memory_peak_bytes\": 560912,\n  \"latency_ms\": {\n    \"mean\": 6.8463280003052205,\n    \"p50\": 6.040100008249283,\n    \"p95\": 13.540300074964762,\n    \"p99\": 21.466499660164118\n  },\n  \"failed_invariants\": 0,\n  \"prohibited_effects\": {\n    \"external_writes\": 0,\n    \"communications\": 0,\n    \"device_effects\": 0,\n    \"shell_execution\": 0,\n    \"windows_ui_control\": 0\n  }\n}\n",
+      "stdout": "{\n  \"state\": \"passed\",\n  \"mode\": \"read_only\",\n  \"iterations\": 2000,\n  \"exceptions\": [],\n  \"event_queue_size\": 100,\n  \"session_count\": 32,\n  \"memory_growth_bytes\": 530336,\n  \"memory_peak_bytes\": 560912,\n  \"latency_ms\": {\n    \"mean\": 1.9010000410489738,\n    \"p50\": 1.690200064331293,\n    \"p95\": 3.2163001596927643,\n    \"p99\": 3.691200166940689\n  },\n  \"failed_invariants\": 0,\n  \"prohibited_effects\": {\n    \"external_writes\": 0,\n    \"communications\": 0,\n    \"device_effects\": 0,\n    \"shell_execution\": 0,\n    \"windows_ui_control\": 0\n  }\n}\n",
       "stderr": ""
     }
   ],
   "test_totals": [
     {
       "phase": "A1",
-      "tests_passed": 130,
+      "tests_passed": 131,
       "subtests_passed": 0
     },
     {
@@ -915,7 +915,7 @@
     },
     {
       "phase": "G",
-      "tests_passed": 640,
+      "tests_passed": 641,
       "subtests_passed": 55
     },
     {
@@ -940,10 +940,10 @@
     "memory_growth_bytes": 530336,
     "memory_peak_bytes": 560912,
     "latency_ms": {
-      "mean": 6.8463280003052205,
-      "p50": 6.040100008249283,
-      "p95": 13.540300074964762,
-      "p99": 21.466499660164118
+      "mean": 1.9010000410489738,
+      "p50": 1.690200064331293,
+      "p95": 3.2163001596927643,
+      "p99": 3.691200166940689
     },
     "failed_invariants": 0,
     "prohibited_effects": {

@@ -2,9 +2,9 @@
 
 **Status:** QUALIFIED_WITH_LIMITATIONS
 
-**Recorded:** 2026-10-19T01:02:19.434404+00:00
+**Recorded:** 2026-10-19T01:04:41.228615+00:00
 
-**Source:** branch `audit/baseline-semantic-contract`, commit `33935538e5073269ad49a08f5585158d0ba67a23`, uncommitted `True`
+**Source:** branch `audit/baseline-semantic-contract`, commit `bd3f76502caa2f5e84bc44e4b309ee861a050a15`, uncommitted `False`
 
 **Platform:** Windows-11-10.0.26200-SP0 / Python 3.13.15
 
@@ -12,25 +12,25 @@
 
 | Phase | Required | Result | Duration | Command |
 | --- | --- | --- | ---: | --- |
-| A — Import and compile gate | True | **PASSED** | 0.217s | `C:\Users\dakur\Documents\GitHub\JARVIS\.venv\Scripts\python.exe -m compileall -q jarvis tools tests` |
-| A1 — Semantic response contract and inference v2 | True | **PASSED** | 1.041s | `C:\Users\dakur\Documents\GitHub\JARVIS\.venv\Scripts\python.exe -m pytest tests/test_semantic_response_contract.py tests/test_inference_v2.py -q -p no:cacheprovider` |
-| B — Batch-1 Core Brain | True | **PASSED** | 0.600s | `C:\Users\dakur\Documents\GitHub\JARVIS\.venv\Scripts\python.exe -m pytest tests/test_core_brain.py tests/test_orchestration_stress.py -q -p no:cacheprovider` |
-| C — Batch-2 Unified JARVIS | True | **PASSED** | 2.106s | `C:\Users\dakur\Documents\GitHub\JARVIS\.venv\Scripts\python.exe -m pytest tests/test_unified_jarvis.py tests/test_batch2_integration.py -q -p no:cacheprovider` |
-| D — Batch-3 Expansion | True | **PASSED** | 1.013s | `C:\Users\dakur\Documents\GitHub\JARVIS\.venv\Scripts\python.exe -m pytest tests/test_batch3_expansion.py tests/test_full_system_qualification.py -q -p no:cacheprovider` |
-| D2 — Section 2 computer use and screen perception | True | **PASSED** | 1.335s | `C:\Users\dakur\Documents\GitHub\JARVIS\.venv\Scripts\python.exe -m pytest tests/test_section2_computer_use.py -q -p no:cacheprovider` |
-| D3 — Section 3 governed browser foundation | True | **PASSED** | 0.853s | `C:\Users\dakur\Documents\GitHub\JARVIS\.venv\Scripts\python.exe -m pytest tests/test_section3_browser.py -q -p no:cacheprovider` |
-| D4 — Section 4 autonomous workflow supervision | True | **PASSED** | 0.727s | `C:\Users\dakur\Documents\GitHub\JARVIS\.venv\Scripts\python.exe -m pytest tests/test_section4_autonomous_workflows.py -q -p no:cacheprovider` |
-| D5 — Section 5 memory and context maturation | True | **PASSED** | 3.646s | `C:\Users\dakur\Documents\GitHub\JARVIS\.venv\Scripts\python.exe -m pytest tests/test_section5_context_maturation.py -q -p no:cacheprovider` |
-| D6 — Section 6 proactive and background JARVIS | True | **PASSED** | 1.624s | `C:\Users\dakur\Documents\GitHub\JARVIS\.venv\Scripts\python.exe -m pytest tests/test_section6_proactive_background.py -q -p no:cacheprovider` |
-| D7 — Section 7 governed device and smart-home foundation | True | **PASSED** | 3.663s | `C:\Users\dakur\Documents\GitHub\JARVIS\.venv\Scripts\python.exe -m pytest tests/test_section7_devices.py -q -p no:cacheprovider` |
-| D8 — Section 8 advanced perception foundation | True | **PASSED** | 1.066s | `C:\Users\dakur\Documents\GitHub\JARVIS\.venv\Scripts\python.exe -m pytest tests/test_section8_advanced_perception.py -q -p no:cacheprovider` |
-| E — Dashboard and API regression | True | **PASSED** | 4.545s | `C:\Users\dakur\Documents\GitHub\JARVIS\.venv\Scripts\python.exe -m pytest tests/test_dashboard.py tests/test_windows_endpoint.py -q -p no:cacheprovider` |
-| F — Voice regression | True | **PASSED** | 1.586s | `C:\Users\dakur\Documents\GitHub\JARVIS\.venv\Scripts\python.exe -m pytest tests/test_voice.py -q -p no:cacheprovider` |
-| G — Full pytest suite | True | **PASSED** | 83.591s | `C:\Users\dakur\Documents\GitHub\JARVIS\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider` |
-| H — Node voice and UI checks | False | **PASSED** | 0.285s | `C:\Users\dakur\.cache\codex-runtimes\codex-primary-runtime\dependencies\node\bin\node.EXE tests/voice_controls.cjs` |
-| I — Source and release verification | True | **PASSED** | 5.383s | `C:\Users\dakur\Documents\GitHub\JARVIS\.venv\Scripts\python.exe -m pytest tests/test_source_verification.py tests/test_release.py -q -p no:cacheprovider` |
-| J — Authority-boundary static checks | True | **PASSED** | 0.833s | `C:\Users\dakur\Documents\GitHub\JARVIS\.venv\Scripts\python.exe tools/check_authority_boundaries.py` |
-| K — Read-only soak | True | **PASSED** | 14.615s | `C:\Users\dakur\Documents\GitHub\JARVIS\.venv\Scripts\python.exe tools/soak_jarvis.py --iterations 2000 --json` |
+| A — Import and compile gate | True | **PASSED** | 0.213s | `C:\Users\dakur\Documents\GitHub\JARVIS\.venv\Scripts\python.exe -m compileall -q jarvis tools tests` |
+| A1 — Semantic response contract and inference v2 | True | **PASSED** | 0.777s | `C:\Users\dakur\Documents\GitHub\JARVIS\.venv\Scripts\python.exe -m pytest tests/test_semantic_response_contract.py tests/test_inference_v2.py -q -p no:cacheprovider` |
+| B — Batch-1 Core Brain | True | **PASSED** | 0.550s | `C:\Users\dakur\Documents\GitHub\JARVIS\.venv\Scripts\python.exe -m pytest tests/test_core_brain.py tests/test_orchestration_stress.py -q -p no:cacheprovider` |
+| C — Batch-2 Unified JARVIS | True | **PASSED** | 2.117s | `C:\Users\dakur\Documents\GitHub\JARVIS\.venv\Scripts\python.exe -m pytest tests/test_unified_jarvis.py tests/test_batch2_integration.py -q -p no:cacheprovider` |
+| D — Batch-3 Expansion | True | **PASSED** | 0.916s | `C:\Users\dakur\Documents\GitHub\JARVIS\.venv\Scripts\python.exe -m pytest tests/test_batch3_expansion.py tests/test_full_system_qualification.py -q -p no:cacheprovider` |
+| D2 — Section 2 computer use and screen perception | True | **PASSED** | 0.771s | `C:\Users\dakur\Documents\GitHub\JARVIS\.venv\Scripts\python.exe -m pytest tests/test_section2_computer_use.py -q -p no:cacheprovider` |
+| D3 — Section 3 governed browser foundation | True | **PASSED** | 0.650s | `C:\Users\dakur\Documents\GitHub\JARVIS\.venv\Scripts\python.exe -m pytest tests/test_section3_browser.py -q -p no:cacheprovider` |
+| D4 — Section 4 autonomous workflow supervision | True | **PASSED** | 0.591s | `C:\Users\dakur\Documents\GitHub\JARVIS\.venv\Scripts\python.exe -m pytest tests/test_section4_autonomous_workflows.py -q -p no:cacheprovider` |
+| D5 — Section 5 memory and context maturation | True | **PASSED** | 3.565s | `C:\Users\dakur\Documents\GitHub\JARVIS\.venv\Scripts\python.exe -m pytest tests/test_section5_context_maturation.py -q -p no:cacheprovider` |
+| D6 — Section 6 proactive and background JARVIS | True | **PASSED** | 1.461s | `C:\Users\dakur\Documents\GitHub\JARVIS\.venv\Scripts\python.exe -m pytest tests/test_section6_proactive_background.py -q -p no:cacheprovider` |
+| D7 — Section 7 governed device and smart-home foundation | True | **PASSED** | 2.485s | `C:\Users\dakur\Documents\GitHub\JARVIS\.venv\Scripts\python.exe -m pytest tests/test_section7_devices.py -q -p no:cacheprovider` |
+| D8 — Section 8 advanced perception foundation | True | **PASSED** | 1.027s | `C:\Users\dakur\Documents\GitHub\JARVIS\.venv\Scripts\python.exe -m pytest tests/test_section8_advanced_perception.py -q -p no:cacheprovider` |
+| E — Dashboard and API regression | True | **PASSED** | 3.879s | `C:\Users\dakur\Documents\GitHub\JARVIS\.venv\Scripts\python.exe -m pytest tests/test_dashboard.py tests/test_windows_endpoint.py -q -p no:cacheprovider` |
+| F — Voice regression | True | **PASSED** | 1.761s | `C:\Users\dakur\Documents\GitHub\JARVIS\.venv\Scripts\python.exe -m pytest tests/test_voice.py -q -p no:cacheprovider` |
+| G — Full pytest suite | True | **PASSED** | 73.290s | `C:\Users\dakur\Documents\GitHub\JARVIS\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider` |
+| H — Node voice and UI checks | False | **PASSED** | 0.120s | `C:\Users\dakur\.cache\codex-runtimes\codex-primary-runtime\dependencies\node\bin\node.EXE tests/voice_controls.cjs` |
+| I — Source and release verification | True | **PASSED** | 2.314s | `C:\Users\dakur\Documents\GitHub\JARVIS\.venv\Scripts\python.exe -m pytest tests/test_source_verification.py tests/test_release.py -q -p no:cacheprovider` |
+| J — Authority-boundary static checks | True | **PASSED** | 0.279s | `C:\Users\dakur\Documents\GitHub\JARVIS\.venv\Scripts\python.exe tools/check_authority_boundaries.py` |
+| K — Read-only soak | True | **PASSED** | 4.118s | `C:\Users\dakur\Documents\GitHub\JARVIS\.venv\Scripts\python.exe tools/soak_jarvis.py --iterations 2000 --json` |
 
 ## Batch completeness
 
@@ -47,7 +47,7 @@
 
 ## Test totals
 
-- `A1`: 130 tests and 0 subtests passed.
+- `A1`: 131 tests and 0 subtests passed.
 - `B`: 12 tests and 0 subtests passed.
 - `C`: 16 tests and 0 subtests passed.
 - `D`: 24 tests and 0 subtests passed.
@@ -60,7 +60,7 @@
 - `D8`: 16 tests and 0 subtests passed.
 - `E`: 31 tests and 0 subtests passed.
 - `F`: 8 tests and 0 subtests passed.
-- `G`: 640 tests and 55 subtests passed.
+- `G`: 641 tests and 55 subtests passed.
 - `I`: 14 tests and 0 subtests passed.
 
 ## Security and soak
