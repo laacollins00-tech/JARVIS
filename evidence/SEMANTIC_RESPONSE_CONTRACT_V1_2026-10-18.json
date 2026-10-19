@@ -1,0 +1,49 @@
+{
+  "recorded_at": "2026-10-19T01:01:19.200342+00:00",
+  "assignment_date": "2026-10-18",
+  "contract_version": 1,
+  "experimental_paraphrasing": false,
+  "checks": [
+    {
+      "command": "C:\\Users\\dakur\\Documents\\GitHub\\JARVIS\\.venv\\Scripts\\python.exe -m compileall -q jarvis tools tests",
+      "status": "PASS",
+      "exit_code": 0,
+      "output": ""
+    },
+    {
+      "command": "C:\\Users\\dakur\\Documents\\GitHub\\JARVIS\\.venv\\Scripts\\python.exe -m pytest tests/test_semantic_response_contract.py tests/test_inference_v2.py tests/test_batch2_integration.py -q -p no:cacheprovider",
+      "status": "PASS",
+      "exit_code": 0,
+      "output": "........................................................................ [ 52%]\n..................................................................       [100%]\n138 passed in 2.48s\n"
+    },
+    {
+      "command": "C:\\Users\\dakur\\Documents\\GitHub\\JARVIS\\.venv\\Scripts\\python.exe tools/check_authority_boundaries.py",
+      "status": "PASS",
+      "exit_code": 0,
+      "output": "{\n  \"state\": \"passed\",\n  \"files_scanned\": 67,\n  \"violations\": [],\n  \"allowlist\": []\n}\n"
+    },
+    {
+      "command": "C:\\Users\\dakur\\Documents\\GitHub\\JARVIS\\.venv\\Scripts\\python.exe tools/check_documentation_consistency.py",
+      "status": "PASS",
+      "exit_code": 0,
+      "output": "{\n  \"state\": \"PASS\",\n  \"errors\": []\n}\n"
+    },
+    {
+      "command": "C:\\Users\\dakur\\Documents\\GitHub\\JARVIS\\.venv\\Scripts\\python.exe tools/soak_jarvis.py --iterations 2000 --json",
+      "status": "PASS",
+      "exit_code": 0,
+      "output": "{\n  \"state\": \"passed\",\n  \"mode\": \"read_only\",\n  \"iterations\": 2000,\n  \"exceptions\": [],\n  \"event_queue_size\": 100,\n  \"session_count\": 32,\n  \"memory_growth_bytes\": 530360,\n  \"memory_peak_bytes\": 560936,\n  \"latency_ms\": {\n    \"mean\": 3.397945197299123,\n    \"p50\": 3.217499703168869,\n    \"p95\": 5.557800177484751,\n    \"p99\": 8.570299949496984\n  },\n  \"failed_invariants\": 0,\n  \"prohibited_effects\": {\n    \"external_writes\": 0,\n    \"communications\": 0,\n    \"device_effects\": 0,\n    \"shell_execution\": 0,\n    \"windows_ui_control\": 0\n  }\n}\n"
+    }
+  ],
+  "live_chat": {
+    "status": "NOT_APPLICABLE",
+    "reason": "dedicated_ollama_not_running",
+    "port": 11435
+  },
+  "production_config_unchanged_during_check": true,
+  "production_source_sha256": {
+    "local_model.json": "f11168bf580afad95ad5d1c20d54059f32325bd6f5cbebfe60b8b7511768ad7c",
+    "jarvis/local_ai.py": "f726f93bb440a6399f306296594719c970800cd8775dd56527f05171ac025cb1"
+  },
+  "status": "PASS"
+}

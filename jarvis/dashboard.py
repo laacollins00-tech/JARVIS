@@ -299,6 +299,7 @@ class Dashboard:
             'history':'Unified orchestration result; inspect run state for details.','tools_executed':False,'automatic_retry':False,
             'tool':{'state':'observed','receipt':response.primary_object} if response.primary_object is not None else None}
         result['orchestration']={'run_id':response.run_id,'state':response.state,'endpoint_id':response.target_endpoint}
+        result['answer']=response.text
         return result
 
     def read(self, operation, payload):

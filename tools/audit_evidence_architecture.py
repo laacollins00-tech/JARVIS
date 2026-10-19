@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import argparse
 import json
 from pathlib import Path
 import re
@@ -162,7 +163,14 @@ def audit():
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--report-tag', default='', help='Preserve historical audit with a dated suffix.')
+    args = parser.parse_args()
+    if args.report_tag and not re.fullmatch(r'[A-Za-z0-9_-]{1,64}', args.report_tag):
+        parser.error('invalid report tag')
     output = ROOT / "evidence" / "GLOBAL_EVIDENCE_AUDIT.json"
+    if args.report_tag:
+        output = ROOT / 'evidence' / ('GLOBAL_EVIDENCE_AUDIT_' + args.report_tag + '.json')
     output.parent.mkdir(exist_ok=True)
     output.write_text(json.dumps(audit(), indent=2) + "\n", encoding="utf-8")
     report = audit()

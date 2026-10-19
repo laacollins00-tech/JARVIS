@@ -8,6 +8,7 @@ import time
 
 from .contracts import canonical
 from .errors import FoundationError
+from .semantic_response_contract import OperationalContract, build_plan, render
 
 
 def fail(code):
@@ -49,10 +50,14 @@ class Conversation:
     authorize(stage, route, payload) must deny unless exact disclosure/delivery
     is permitted. Neither callback is exposed as a caller-controlled HTTP field.
     """
-    def __init__(self, route, backend, context, authorize, limits=Limits(), clock=time.monotonic):
+    def __init__(self, route, backend, context, authorize, limits=Limits(), clock=time.monotonic,
+                 *, draft_content=False):
         self.route, self.backend = route, backend
         self.context, self.authorize = context, authorize
         self.limits, self.clock = limits, clock
+        if type(draft_content) is not bool:
+            raise TypeError('draft_content must be a trusted boolean')
+        self.draft_content = draft_content
 
     def turn(self, prompt, cancelled=lambda: False):
         if self.route is None or not self.route.qualified or self.backend is None:
@@ -96,10 +101,18 @@ class Conversation:
         # Retrieval rechecks current policy, consent, versions and source exclusion.
         if canonical(self.context()) != context:
             fail('context_changed')
+        # Validate before delivery authorization and before any caller saves history.
+        # The provider receives no tools and cannot supply trusted facts or receipts.
+        rendered = None if self.draft_content else render(build_plan(OperationalContract()), result['text'])
+        if rendered is not None:
+            result = {**result, 'text': rendered.text}
         self.authorize('delivery', self.route, canonical({'request': payload, 'response': result}))
         if cancelled():
             fail('conversation_cancelled')
         return {'answer': result['text'], 'route': self.route.identity, 'model': self.route.model,
                 'usage': {'input_tokens': result['input_tokens'], 'output_tokens': result['output_tokens']},
                 'history': 'No previous transcript included; only current eligible context.',
-                'tools_executed': False, 'automatic_retry': False}
+                'tools_executed': False, 'automatic_retry': False,
+                'semantic_response': rendered.metadata() if rendered is not None else {
+                    'version': 1, 'state': 'NONE', 'validation': 'NOT_APPLICABLE',
+                    'reason': 'untrusted_document_content', 'fallback_used': False, 'receipt_refs': []}}

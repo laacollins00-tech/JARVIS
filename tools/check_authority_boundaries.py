@@ -8,6 +8,9 @@ import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 FILES = (
+    "jarvis/semantic_response_contract.py",
+    "jarvis/response_assembler.py",
+    "jarvis/intelligence.py",
     "jarvis/capability_adapters.py",
     "jarvis/capability_registry.py",
     "jarvis/computer_interaction.py",

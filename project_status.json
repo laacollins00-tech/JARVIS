@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current": "Canonical repository baseline repair, then Semantic Response Contract v1; model bake-off v3 precedes production inference qualification and Section 10; Section 9 deferred",
+  "current": "Semantic Response Contract v1 implemented and bounded qualification passed; next is model bake-off v3, then production inference qualification and Section 10; Section 9 deferred",
   "scope": "Single-PC non-sensitive core; persistent local access; documented recovery limits",
   "milestones": [
     {

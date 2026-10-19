@@ -1,5 +1,12 @@
-class ResponseAssembler:
-    def assemble(self,run):
-        if run.state.value=='COMPLETED':return {'answer':'Request completed from verified JARVIS results.','run_id':run.id,'results':run.results,'receipts':run.receipts,'state':run.state.value}
-        return {'answer':'JARVIS could not establish a verified completion. Inspect the run state before retrying consequential work.','run_id':run.id,'state':run.state.value,'errors':[str(x) for x in run.errors],'uncertain_effects':run.uncertain_effects}
+from .semantic_response_contract import build_plan, contract_from_run, render
 
+
+class ResponseAssembler:
+    def assemble(self, run):
+        rendered = render(build_plan(contract_from_run(run)))
+        common = {'answer': rendered.text, 'run_id': run.id, 'state': run.state.value,
+                  'semantic_response': rendered.metadata()}
+        if run.state.value == 'COMPLETED':
+            return {**common, 'results': run.results, 'receipts': run.receipts}
+        return {**common, 'errors': ['The operation did not establish verified completion.' for _ in run.errors],
+                'uncertain_effects': run.uncertain_effects}

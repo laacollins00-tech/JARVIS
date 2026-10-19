@@ -65,7 +65,7 @@ class Writing:
                     'instruction': 'Canon is fixed project data. Propose prose only; do not claim factual events or overwrite canon.'}
         route = Route('ollama-loopback', MODEL, PROCESSING, bool(self.app.backend))
         engine = Conversation(route, self.app.backend, context,
-                              lambda *args: authorize(self.policy, self.app.fixture, *args))
+                              lambda *args: authorize(self.policy, self.app.fixture, *args), draft_content=True)
         instruction = 'Draft a short fictional passage following the supplied canon. '+prompt
         if sentence_count is not None:
             instruction += ('\nReturn ONLY JSON with exactly one field: "sentences", an array of exactly '

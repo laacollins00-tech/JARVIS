@@ -52,7 +52,7 @@ class Synthesis:
                   'Citations must use supplied IDs. Do not invent facts, sources, independence, or consensus. '
                   'If the evidence is insufficient, say so. This is an unreviewed proposal.')
         engine = Conversation(route, self.app.backend, lambda:self._context(identity),
-                              lambda *args:authorize(self.policy,self.app.fixture,*args))
+                              lambda *args:authorize(self.policy,self.app.fixture,*args), draft_content=True)
         response = engine.turn(prompt,cancelled)
         try:
             result = strict_json(response['answer'])

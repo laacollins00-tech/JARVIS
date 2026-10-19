@@ -1,0 +1,2229 @@
+{
+  "recorded_at": "2026-10-19T01:02:44.740193+00:00",
+  "scope": "M00-M13, BF/UI, Batches 1-3, Full System, Sections 1-8",
+  "registry": {
+    "generated": {
+      "directory": "evidence",
+      "route": "/evidence/",
+      "files": [
+        "BF-crossref-live.json",
+        "BF-expansion-live.json",
+        "BF-portability-live.json",
+        "BF-project-edits-live.json",
+        "BF-research-review-live.json",
+        "BF-source-update-live.json",
+        "BF-source-verification-live.json",
+        "BF-synthesis-live.json",
+        "BF-writing-format-live.json",
+        "BF01-documents-live.json",
+        "BF01-live.json",
+        "FULL_SYSTEM_QUALIFICATION.json",
+        "FULL_SYSTEM_QUALIFICATION_semantic_v1_2026-10-18.json",
+        "GLOBAL_EVIDENCE_AUDIT.json",
+        "GLOBAL_EVIDENCE_AUDIT_semantic_v1_2026-10-18.json",
+        "INFERENCE_V2_MODEL_BAKEOFF.json",
+        "M05-continuity-evaluation.json",
+        "M05-final-evaluation.json",
+        "M05-integration-evaluation.json",
+        "M05-model-comparison.json",
+        "M05-model-evaluation.json",
+        "M05-prompt-recheck.json",
+        "M05-relevance-evaluation.json",
+        "M08-M09-live.json",
+        "M10-engine-check.json",
+        "M11-measurements.json",
+        "M13-clean-setup.json",
+        "M13-live-deployment.json",
+        "M13-voice-controls.json",
+        "M13-voice-engine.json",
+        "M13-workflows.json",
+        "PERSONALITY_MODEL_QUALIFICATION.json",
+        "SECTION2_WINDOWS_LIVE.json",
+        "SECTION3_BROWSER_QUALIFICATION.json",
+        "SECTION4_AUTONOMOUS_WORKFLOWS.json",
+        "SECTION5_CONTEXT_MATURATION.json",
+        "SECTION6_PROACTIVE_BACKGROUND.json",
+        "SECTION7_DEVICE_SMARTHOME.json",
+        "SECTION8_ADVANCED_PERCEPTION.json",
+        "SEMANTIC_RESPONSE_CONTRACT_V1_2026-10-18.json",
+        "chat-tools-live.json",
+        "environment-evidence.json",
+        "local-reliability-baseline.json",
+        "local-reliability-candidate.json",
+        "local-reliability-guard-live.json",
+        "local-reliability-installed-2b.json",
+        "local-reliability-reasoning.json",
+        "local-reliability-rejected-long-prompt.json",
+        "local-reliability-rejected-short-prompt.json",
+        "personal-memory-live.json",
+        "planning-repair.json",
+        "recovery-live.json",
+        "windows-endpoint-app-live.json",
+        "windows-endpoint-live.json"
+      ]
+    },
+    "implementation": {
+      "directory": "docs/implementation",
+      "route": "/implementation/",
+      "files": [
+        "BF-build-queue.md",
+        "BF-crossref-tests.txt",
+        "BF-crossref.md",
+        "BF-expansion-tests.txt",
+        "BF-expansion.md",
+        "BF-portability-tests.txt",
+        "BF-portability.md",
+        "BF-project-edits-tests.txt",
+        "BF-project-edits.md",
+        "BF-research-review-tests.txt",
+        "BF-research-review.md",
+        "BF-source-update-tests.txt",
+        "BF-source-updates.md",
+        "BF-source-verification-tests.txt",
+        "BF-source-verification.md",
+        "BF-synthesis-tests.txt",
+        "BF-synthesis.md",
+        "BF-writing-format-tests.txt",
+        "BF-writing-format.md",
+        "BF01-tests.txt",
+        "BF01.md",
+        "FULL_SYSTEM_QUALIFICATION.md",
+        "FULL_SYSTEM_QUALIFICATION_semantic_v1_2026-10-18.md",
+        "GLOBAL-evidence-architecture-tests.txt",
+        "GLOBAL-evidence-architecture.md",
+        "INFERENCE_V2_MODEL_REVIEW.md",
+        "M00-M01.md",
+        "M02-tests.txt",
+        "M02.md",
+        "M03-tests.txt",
+        "M03.md",
+        "M04-tests.txt",
+        "M04.md",
+        "M05-completion.md",
+        "M05-continuity-tests.txt",
+        "M05-continuity.md",
+        "M05-final-tests.txt",
+        "M05-integration-tests.txt",
+        "M05-integration.md",
+        "M05-local-preview.md",
+        "M05-preparation-tests.txt",
+        "M05-preparation.md",
+        "M05-relevance-tests.txt",
+        "M05-tests.txt",
+        "M06-tests.txt",
+        "M06.md",
+        "M07-tests.txt",
+        "M07.md",
+        "M08-M09.md",
+        "M08-M13-tests.txt",
+        "M10.md",
+        "M11.md",
+        "M12.md",
+        "M13-final-tests.txt",
+        "M13-release.md",
+        "PERSONALITY_MODEL_REVIEW.md",
+        "SECTION2-computer-use.md",
+        "SECTION3-browser-tests.txt",
+        "SECTION3-browser.md",
+        "SECTION4-autonomous-workflows-tests.txt",
+        "SECTION4-autonomous-workflows.md",
+        "SECTION5-context-maturation-tests.txt",
+        "SECTION5-context-maturation.md",
+        "SECTION6-proactive-background-tests.txt",
+        "SECTION6-proactive-background.md",
+        "SECTION7-device-smart-home-tests.txt",
+        "SECTION7-device-smart-home.md",
+        "SECTION8-advanced-perception-tests.txt",
+        "SECTION8-advanced-perception.md",
+        "SEMANTIC_RESPONSE_CONTRACT_V1.md",
+        "UI-01-tests.txt",
+        "UI-01.md",
+        "chat-tools-tests.txt",
+        "chat-tools.md",
+        "feature-removal-tests.txt",
+        "local-reliability-acceptance.md",
+        "local-reliability-progress.md",
+        "local-reliability-tests.txt",
+        "operator-access-tests.txt",
+        "operator-access.md",
+        "persistent-access-tests.txt",
+        "persistent-access.md",
+        "personal-memory-tests.txt",
+        "personal-memory.md",
+        "planning-history-recovered.md",
+        "recovery-tests.txt",
+        "windows-endpoint-full-tests.txt",
+        "windows-endpoint-tests.txt",
+        "windows-endpoint.md"
+      ]
+    }
+  },
+  "registered_files": [
+    {
+      "reference": "evidence/BF-crossref-live.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": "tools/qualify_crossref_lifecycle.py",
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/BF-expansion-live.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/BF-portability-live.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": "tools/qualify_project_transfer.py",
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/BF-project-edits-live.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": "tools/qualify_project_edits.py",
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/BF-research-review-live.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": "tools/qualify_research_review.py",
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/BF-source-update-live.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": "tools/qualify_source_updates.py",
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/BF-source-verification-live.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/BF-synthesis-live.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": "tools/qualify_synthesis.py",
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/BF-writing-format-live.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": "tools/qualify_writing_format.py",
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/BF01-documents-live.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/BF01-live.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/FULL_SYSTEM_QUALIFICATION.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": "tools/qualify_full_system.py",
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/FULL_SYSTEM_QUALIFICATION_semantic_v1_2026-10-18.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/GLOBAL_EVIDENCE_AUDIT.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": "tools/audit_evidence_architecture.py",
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/GLOBAL_EVIDENCE_AUDIT_semantic_v1_2026-10-18.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/INFERENCE_V2_MODEL_BAKEOFF.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": "tools/qualify_personality_model.py",
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/M05-continuity-evaluation.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/M05-final-evaluation.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": "tools/qualify_conversation.py",
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/M05-integration-evaluation.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/M05-model-comparison.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": "tools/compare_local_models.py",
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/M05-model-evaluation.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/M05-prompt-recheck.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/M05-relevance-evaluation.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/M08-M09-live.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/M10-engine-check.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/M11-measurements.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/M13-clean-setup.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/M13-live-deployment.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/M13-voice-controls.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/M13-voice-engine.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/M13-workflows.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/PERSONALITY_MODEL_QUALIFICATION.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": "tools/qualify_personality_model.py",
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/SECTION2_WINDOWS_LIVE.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": "tools/qualify_section2.py",
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/SECTION3_BROWSER_QUALIFICATION.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": "tools/qualify_section3.py",
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/SECTION4_AUTONOMOUS_WORKFLOWS.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": "tools/qualify_section4.py",
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/SECTION5_CONTEXT_MATURATION.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": "tools/qualify_section5.py",
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/SECTION6_PROACTIVE_BACKGROUND.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": "tools/qualify_section6.py",
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/SECTION7_DEVICE_SMARTHOME.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": "tools/qualify_section7.py",
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/SECTION8_ADVANCED_PERCEPTION.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": "tools/qualify_section8.py",
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/SEMANTIC_RESPONSE_CONTRACT_V1_2026-10-18.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/chat-tools-live.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": "tools/qualify_chat_tools.py",
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/environment-evidence.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/local-reliability-baseline.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": "tools/measure_local_reliability.py",
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/local-reliability-candidate.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": "tools/measure_local_reliability.py",
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/local-reliability-guard-live.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": "tools/qualify_reliability_guard.py",
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/local-reliability-installed-2b.json",
+      "category": "generated",
+      "classification": "MISSING_REGENERABLE",
+      "generator": "tools/compare_reliability_model.py",
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/local-reliability-reasoning.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": "tools/probe_reasoning_mode.py",
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/local-reliability-rejected-long-prompt.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/local-reliability-rejected-short-prompt.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/personal-memory-live.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": "tools/qualify_personal_memory.py",
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/planning-repair.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/recovery-live.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/windows-endpoint-app-live.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "evidence/windows-endpoint-live.json",
+      "category": "generated",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/BF-build-queue.md",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/BF-crossref-tests.txt",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/BF-crossref.md",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/BF-expansion-tests.txt",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/BF-expansion.md",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/BF-portability-tests.txt",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/BF-portability.md",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/BF-project-edits-tests.txt",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/BF-project-edits.md",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/BF-research-review-tests.txt",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/BF-research-review.md",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/BF-source-update-tests.txt",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/BF-source-updates.md",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/BF-source-verification-tests.txt",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/BF-source-verification.md",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/BF-synthesis-tests.txt",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/BF-synthesis.md",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/BF-writing-format-tests.txt",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/BF-writing-format.md",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/BF01-tests.txt",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/BF01.md",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/FULL_SYSTEM_QUALIFICATION.md",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/FULL_SYSTEM_QUALIFICATION_semantic_v1_2026-10-18.md",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/GLOBAL-evidence-architecture-tests.txt",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/GLOBAL-evidence-architecture.md",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/INFERENCE_V2_MODEL_REVIEW.md",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/M00-M01.md",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/M02-tests.txt",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/M02.md",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/M03-tests.txt",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/M03.md",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/M04-tests.txt",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/M04.md",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/M05-completion.md",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/M05-continuity-tests.txt",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/M05-continuity.md",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/M05-final-tests.txt",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/M05-integration-tests.txt",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/M05-integration.md",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/M05-local-preview.md",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/M05-preparation-tests.txt",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/M05-preparation.md",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/M05-relevance-tests.txt",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/M05-tests.txt",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/M06-tests.txt",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/M06.md",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/M07-tests.txt",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/M07.md",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/M08-M09.md",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/M08-M13-tests.txt",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/M10.md",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/M11.md",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/M12.md",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/M13-final-tests.txt",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/M13-release.md",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/PERSONALITY_MODEL_REVIEW.md",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/SECTION2-computer-use.md",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/SECTION3-browser-tests.txt",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/SECTION3-browser.md",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/SECTION4-autonomous-workflows-tests.txt",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/SECTION4-autonomous-workflows.md",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/SECTION5-context-maturation-tests.txt",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/SECTION5-context-maturation.md",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/SECTION6-proactive-background-tests.txt",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/SECTION6-proactive-background.md",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/SECTION7-device-smart-home-tests.txt",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/SECTION7-device-smart-home.md",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/SECTION8-advanced-perception-tests.txt",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/SECTION8-advanced-perception.md",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/SEMANTIC_RESPONSE_CONTRACT_V1.md",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/UI-01-tests.txt",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/UI-01.md",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/chat-tools-tests.txt",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/chat-tools.md",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/feature-removal-tests.txt",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/local-reliability-acceptance.md",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/local-reliability-progress.md",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/local-reliability-tests.txt",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/operator-access-tests.txt",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/operator-access.md",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/persistent-access-tests.txt",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/persistent-access.md",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/personal-memory-tests.txt",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/personal-memory.md",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/planning-history-recovered.md",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/recovery-tests.txt",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/windows-endpoint-full-tests.txt",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/windows-endpoint-tests.txt",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    },
+    {
+      "reference": "docs/implementation/windows-endpoint.md",
+      "category": "implementation",
+      "classification": "PRESENT_AND_VALID",
+      "generator": null,
+      "validation_error": null
+    }
+  ],
+  "document_references": [
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/M13-release.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/M00-M01.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/M02.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/M02-tests.txt",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/M03.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/M03-tests.txt",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/M04.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/M04-tests.txt",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/UI-01.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/UI-01-tests.txt",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/M05-preparation.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/M05-preparation-tests.txt",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/M05-local-preview.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/M05-tests.txt",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "evidence/M05-model-evaluation.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/M05-continuity.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/M05-continuity-tests.txt",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "evidence/M05-continuity-evaluation.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/M05-integration.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/M05-integration-tests.txt",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "evidence/M05-integration-evaluation.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "evidence/M05-prompt-recheck.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/M05-completion.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/M05-final-tests.txt",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "evidence/M05-final-evaluation.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "evidence/M05-model-comparison.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/M06.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/M06-tests.txt",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/M07.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/M07-tests.txt",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/M08-M09.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "evidence/M08-M09-live.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/M10.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "evidence/M10-engine-check.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/M11.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "evidence/M11-measurements.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/M12.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/M08-M13-tests.txt",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/M13-final-tests.txt",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "evidence/M13-clean-setup.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "evidence/M13-workflows.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "evidence/M13-voice-engine.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "evidence/M13-voice-controls.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/BF01-tests.txt",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "evidence/BF01-live.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/BF-expansion-tests.txt",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/BF-expansion.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "evidence/BF-expansion-live.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/BF-build-queue.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/BF-source-update-tests.txt",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "evidence/BF-source-update-live.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/BF-source-updates.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/BF-synthesis-tests.txt",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "evidence/BF-synthesis-live.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/BF-synthesis.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/BF-project-edits-tests.txt",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "evidence/BF-project-edits-live.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/BF-project-edits.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/BF-portability-tests.txt",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "evidence/BF-portability-live.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/BF-portability.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/BF-crossref-tests.txt",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "evidence/BF-crossref-live.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/BF-crossref.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/BF-writing-format-tests.txt",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "evidence/BF-writing-format-live.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/BF-writing-format.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/BF-research-review-tests.txt",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "evidence/BF-research-review-live.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/BF-research-review.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/BF-source-verification-tests.txt",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "evidence/BF-source-verification-live.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/BF-source-verification.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/feature-removal-tests.txt",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/chat-tools.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/chat-tools-tests.txt",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "evidence/chat-tools-live.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/windows-endpoint.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/windows-endpoint-tests.txt",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "evidence/windows-endpoint-live.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "evidence/windows-endpoint-app-live.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/windows-endpoint-full-tests.txt",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "evidence/FULL_SYSTEM_QUALIFICATION.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/FULL_SYSTEM_QUALIFICATION.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/SECTION2-computer-use.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "evidence/SECTION2_WINDOWS_LIVE.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/SECTION3-browser.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/SECTION3-browser-tests.txt",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "evidence/SECTION3_BROWSER_QUALIFICATION.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/SECTION4-autonomous-workflows.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/SECTION4-autonomous-workflows-tests.txt",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "evidence/SECTION4_AUTONOMOUS_WORKFLOWS.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/SECTION5-context-maturation.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/SECTION5-context-maturation-tests.txt",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "evidence/SECTION5_CONTEXT_MATURATION.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/SECTION6-proactive-background.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/SECTION6-proactive-background-tests.txt",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "evidence/SECTION6_PROACTIVE_BACKGROUND.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/SECTION7-device-smart-home.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/SECTION7-device-smart-home-tests.txt",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "evidence/SECTION7_DEVICE_SMARTHOME.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/SECTION8-advanced-perception.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/SECTION8-advanced-perception-tests.txt",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "evidence/SECTION8_ADVANCED_PERCEPTION.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/GLOBAL-evidence-architecture.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/GLOBAL-evidence-architecture-tests.txt",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "evidence/GLOBAL_EVIDENCE_AUDIT.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/INFERENCE_V2_MODEL_REVIEW.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "evidence/INFERENCE_V2_MODEL_BAKEOFF.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/local-reliability-progress.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "evidence/local-reliability-baseline.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "evidence/local-reliability-rejected-long-prompt.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "evidence/local-reliability-rejected-short-prompt.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/local-reliability-acceptance.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "evidence/local-reliability-guard-live.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/local-reliability-tests.txt",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/personal-memory.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "docs/implementation/personal-memory-tests.txt",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "project_status.json",
+      "reference": "evidence/personal-memory-live.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "CODEX_HANDOFF.md",
+      "reference": "docs/implementation/GLOBAL-evidence-architecture.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "CODEX_HANDOFF.md",
+      "reference": "docs/implementation/GLOBAL-evidence-architecture-tests.txt",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "CODEX_HANDOFF.md",
+      "reference": "evidence/GLOBAL_EVIDENCE_AUDIT.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "CODEX_HANDOFF.md",
+      "reference": "docs/implementation/BF-build-queue.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "CODEX_HANDOFF.md",
+      "reference": "docs/implementation/chat-tools.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "CODEX_HANDOFF.md",
+      "reference": "evidence/chat-tools-live.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "CODEX_HANDOFF.md",
+      "reference": "docs/implementation/windows-endpoint.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "CODEX_HANDOFF.md",
+      "reference": "docs/implementation/windows-endpoint-tests.txt",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "CODEX_HANDOFF.md",
+      "reference": "evidence/windows-endpoint-live.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "CODEX_HANDOFF.md",
+      "reference": "evidence/windows-endpoint-app-live.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "CODEX_HANDOFF.md",
+      "reference": "docs/implementation/windows-endpoint-full-tests.txt",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "CODEX_HANDOFF.md",
+      "reference": "docs/implementation/planning-history-recovered.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "CODEX_HANDOFF.md",
+      "reference": "docs/implementation/BF-research-review.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "CODEX_HANDOFF.md",
+      "reference": "docs/implementation/BF-source-verification.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "CODEX_HANDOFF.md",
+      "reference": "docs/implementation/feature-removal-tests.txt",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "CODEX_HANDOFF.md",
+      "reference": "docs/implementation/local-reliability-acceptance.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "CODEX_HANDOFF.md",
+      "reference": "docs/implementation/personal-memory.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "CODEX_HANDOFF.md",
+      "reference": "evidence/personal-memory-live.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "CODEX_HANDOFF.md",
+      "reference": "docs/implementation/FULL_SYSTEM_QUALIFICATION.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "CODEX_HANDOFF.md",
+      "reference": "docs/implementation/SECTION2-computer-use.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "CODEX_HANDOFF.md",
+      "reference": "evidence/SECTION2_WINDOWS_LIVE.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "CODEX_HANDOFF.md",
+      "reference": "docs/implementation/SECTION3-browser.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "CODEX_HANDOFF.md",
+      "reference": "evidence/SECTION3_BROWSER_QUALIFICATION.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "CODEX_HANDOFF.md",
+      "reference": "docs/implementation/SECTION4-autonomous-workflows.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "CODEX_HANDOFF.md",
+      "reference": "docs/implementation/SECTION4-autonomous-workflows-tests.txt",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "CODEX_HANDOFF.md",
+      "reference": "evidence/SECTION4_AUTONOMOUS_WORKFLOWS.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "CODEX_HANDOFF.md",
+      "reference": "docs/implementation/SECTION5-context-maturation.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "CODEX_HANDOFF.md",
+      "reference": "evidence/SECTION5_CONTEXT_MATURATION.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "CODEX_HANDOFF.md",
+      "reference": "docs/implementation/SECTION6-proactive-background.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "CODEX_HANDOFF.md",
+      "reference": "evidence/SECTION6_PROACTIVE_BACKGROUND.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "CODEX_HANDOFF.md",
+      "reference": "docs/implementation/SECTION7-device-smart-home.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "CODEX_HANDOFF.md",
+      "reference": "evidence/SECTION7_DEVICE_SMARTHOME.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "CODEX_HANDOFF.md",
+      "reference": "docs/implementation/SECTION8-advanced-perception.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "CODEX_HANDOFF.md",
+      "reference": "evidence/SECTION8_ADVANCED_PERCEPTION.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "PROJECT_STATUS.md",
+      "reference": "evidence/SEMANTIC_RESPONSE_CONTRACT_V1_2026-10-18.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "PROJECT_STATUS.md",
+      "reference": "evidence/FULL_SYSTEM_QUALIFICATION_semantic_v1_2026-10-18.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "PROJECT_STATUS.md",
+      "reference": "evidence/SECTION8_ADVANCED_PERCEPTION.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "PROJECT_STATUS.md",
+      "reference": "evidence/GLOBAL_EVIDENCE_AUDIT.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "PROJECT_STATUS.md",
+      "reference": "evidence/PERSONALITY_MODEL_QUALIFICATION.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "PROJECT_STATUS.md",
+      "reference": "docs/implementation/PERSONALITY_MODEL_REVIEW.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "PROJECT_STATUS.md",
+      "reference": "evidence/personality_candidates",
+      "classification": "MISSING_HISTORICAL"
+    },
+    {
+      "source": "PROJECT_STATUS.md",
+      "reference": "evidence/INFERENCE_V2_MODEL_BAKEOFF.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "PROJECT_STATUS.md",
+      "reference": "docs/implementation/INFERENCE_V2_MODEL_REVIEW.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "OPERATOR_GUIDE.md",
+      "reference": "evidence/GLOBAL_EVIDENCE_AUDIT.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "OPERATOR_GUIDE.md",
+      "reference": "docs/implementation/GLOBAL-evidence-architecture.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "OPERATOR_GUIDE.md",
+      "reference": "docs/implementation/BF-source-verification.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "docs/implementation/BF-build-queue.md",
+      "reference": "docs/implementation/GLOBAL-evidence-architecture.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "docs/implementation/BF-build-queue.md",
+      "reference": "evidence/GLOBAL_EVIDENCE_AUDIT.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "docs/implementation/BF-build-queue.md",
+      "reference": "docs/implementation/chat-tools.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "docs/implementation/BF-build-queue.md",
+      "reference": "docs/implementation/chat-tools-tests.txt",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "docs/implementation/BF-build-queue.md",
+      "reference": "evidence/chat-tools-live.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "docs/implementation/BF-build-queue.md",
+      "reference": "docs/implementation/local-reliability-acceptance.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "docs/implementation/BF-build-queue.md",
+      "reference": "docs/implementation/personal-memory.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "docs/implementation/BF-build-queue.md",
+      "reference": "docs/implementation/planning-history-recovered.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "docs/implementation/BF-build-queue.md",
+      "reference": "evidence/planning-repair.json",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "docs/implementation/BF-build-queue.md",
+      "reference": "docs/implementation/BF-research-review.md",
+      "classification": "PRESENT_AND_VALID"
+    },
+    {
+      "source": "docs/implementation/BF-build-queue.md",
+      "reference": "docs/implementation/BF-source-verification.md.",
+      "classification": "PRESENT_AND_VALID"
+    }
+  ],
+  "stale_references": [],
+  "wrong_location_files": [],
+  "generators": [
+    {
+      "tool": "tools/qualify_chat_tools.py",
+      "outputs": [
+        "evidence/chat-tools-live.json"
+      ],
+      "classification": "PRESENT_AND_VALID",
+      "stale_output_location": false
+    },
+    {
+      "tool": "tools/qualify_conversation.py",
+      "outputs": [
+        "evidence/M05-final-evaluation.json"
+      ],
+      "classification": "PRESENT_AND_VALID",
+      "stale_output_location": false
+    },
+    {
+      "tool": "tools/qualify_crossref_lifecycle.py",
+      "outputs": [
+        "evidence/BF-crossref-live.json"
+      ],
+      "classification": "PRESENT_AND_VALID",
+      "stale_output_location": false
+    },
+    {
+      "tool": "tools/qualify_full_system.py",
+      "outputs": [
+        "evidence/FULL_SYSTEM_QUALIFICATION.json"
+      ],
+      "classification": "PRESENT_AND_VALID",
+      "stale_output_location": false
+    },
+    {
+      "tool": "tools/qualify_personal_memory.py",
+      "outputs": [
+        "evidence/personal-memory-live.json"
+      ],
+      "classification": "PRESENT_AND_VALID",
+      "stale_output_location": false
+    },
+    {
+      "tool": "tools/qualify_personality_model.py",
+      "outputs": [
+        "evidence/INFERENCE_V2_MODEL_BAKEOFF.json",
+        "evidence/PERSONALITY_MODEL_QUALIFICATION.json"
+      ],
+      "classification": "PRESENT_AND_VALID",
+      "stale_output_location": false
+    },
+    {
+      "tool": "tools/qualify_project_edits.py",
+      "outputs": [
+        "evidence/BF-project-edits-live.json"
+      ],
+      "classification": "PRESENT_AND_VALID",
+      "stale_output_location": false
+    },
+    {
+      "tool": "tools/qualify_project_transfer.py",
+      "outputs": [
+        "evidence/BF-portability-live.json"
+      ],
+      "classification": "PRESENT_AND_VALID",
+      "stale_output_location": false
+    },
+    {
+      "tool": "tools/qualify_reliability_guard.py",
+      "outputs": [
+        "evidence/local-reliability-guard-live.json"
+      ],
+      "classification": "PRESENT_AND_VALID",
+      "stale_output_location": false
+    },
+    {
+      "tool": "tools/qualify_research_review.py",
+      "outputs": [
+        "evidence/BF-research-review-live.json"
+      ],
+      "classification": "PRESENT_AND_VALID",
+      "stale_output_location": false
+    },
+    {
+      "tool": "tools/qualify_section2.py",
+      "outputs": [
+        "evidence/SECTION2_WINDOWS_LIVE.json"
+      ],
+      "classification": "PRESENT_AND_VALID",
+      "stale_output_location": false
+    },
+    {
+      "tool": "tools/qualify_section3.py",
+      "outputs": [
+        "evidence/SECTION3_BROWSER_QUALIFICATION.json"
+      ],
+      "classification": "PRESENT_AND_VALID",
+      "stale_output_location": false
+    },
+    {
+      "tool": "tools/qualify_section4.py",
+      "outputs": [
+        "evidence/SECTION4_AUTONOMOUS_WORKFLOWS.json"
+      ],
+      "classification": "PRESENT_AND_VALID",
+      "stale_output_location": false
+    },
+    {
+      "tool": "tools/qualify_section5.py",
+      "outputs": [
+        "evidence/SECTION5_CONTEXT_MATURATION.json"
+      ],
+      "classification": "PRESENT_AND_VALID",
+      "stale_output_location": false
+    },
+    {
+      "tool": "tools/qualify_section6.py",
+      "outputs": [
+        "evidence/SECTION6_PROACTIVE_BACKGROUND.json"
+      ],
+      "classification": "PRESENT_AND_VALID",
+      "stale_output_location": false
+    },
+    {
+      "tool": "tools/qualify_section7.py",
+      "outputs": [
+        "evidence/SECTION7_DEVICE_SMARTHOME.json"
+      ],
+      "classification": "PRESENT_AND_VALID",
+      "stale_output_location": false
+    },
+    {
+      "tool": "tools/qualify_section8.py",
+      "outputs": [
+        "evidence/SECTION8_ADVANCED_PERCEPTION.json"
+      ],
+      "classification": "PRESENT_AND_VALID",
+      "stale_output_location": false
+    },
+    {
+      "tool": "tools/qualify_source_updates.py",
+      "outputs": [
+        "evidence/BF-source-update-live.json"
+      ],
+      "classification": "PRESENT_AND_VALID",
+      "stale_output_location": false
+    },
+    {
+      "tool": "tools/qualify_synthesis.py",
+      "outputs": [
+        "evidence/BF-synthesis-live.json"
+      ],
+      "classification": "PRESENT_AND_VALID",
+      "stale_output_location": false
+    },
+    {
+      "tool": "tools/qualify_writing_format.py",
+      "outputs": [
+        "evidence/BF-writing-format-live.json"
+      ],
+      "classification": "PRESENT_AND_VALID",
+      "stale_output_location": false
+    }
+  ],
+  "non_evidence_qualification_tools": {
+    "classification": "NOT_APPLICABLE",
+    "tools": [
+      "tools/check_authority_boundaries.py",
+      "tools/check_environment.py",
+      "tools/setup_pc.py",
+      "tools/setup_voice.py",
+      "tools/soak_jarvis.py",
+      "tools/source_checkpoint.py"
+    ]
+  },
+  "classification_counts": {
+    "PRESENT_AND_VALID": 142,
+    "MISSING_REGENERABLE": 1,
+    "STALE_REFERENCE": 0,
+    "NOT_APPLICABLE": 6
+  },
+  "state": "PASSED"
+}

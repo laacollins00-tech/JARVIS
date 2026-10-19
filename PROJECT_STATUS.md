@@ -16,8 +16,9 @@ GitHub preserves committed, pushed source. Ignored `.runtime/`, `.venv/`,
 Hardware, live service health and model inventory observations below belong to
 their dated records and are not current verification.
 
-The active assignment is repository baseline repair followed by Semantic
-Response Contract v1. The development sequence is:
+Repository baseline repair is complete. Semantic Response Contract v1 is
+implemented with strict deterministic rendering and bounded qualification;
+GitHub integration is being finalized. The development sequence is:
 
 1. Repository baseline repair.
 2. Semantic Response Contract v1.
@@ -29,7 +30,11 @@ Section 9 remains deferred. Sections 2–8 retain only their bounded/synthetic
 qualification. Inference v2 remains test-only, no replacement model qualified,
 and Section 10 has not begun. Production remains `qwen3.5:0.8b` on dedicated
 loopback port 11435. This assignment authorizes no production model change.
-Current verification will be recorded separately from the historical results.
+Current verification is recorded separately in
+`evidence/SEMANTIC_RESPONSE_CONTRACT_V1_2026-10-18.json` and
+`evidence/FULL_SYSTEM_QUALIFICATION_semantic_v1_2026-10-18.json`.
+The strict v1 boundary rejects most free-form conversation. Model bake-off v3
+is the next milestone; conversational utility remains to be qualified.
 
 ## Historical report — 2026-10-03
 
