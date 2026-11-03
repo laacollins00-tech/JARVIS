@@ -86,6 +86,20 @@ class AgentTests(unittest.TestCase):
         self.assertEqual(response["state"], "step_limit")
         self.assertEqual(len(self.driver.effects), 2)
 
+    def test_explicit_launch_requires_independent_verification(self):
+        response = self.agent().run("Press Save", "example", launch=True)
+        self.assertEqual(response["state"], "verified")
+        self.assertEqual(self.driver.effects[0].kind, ComputerActionKind.OPEN_APPROVED_APP)
+        self.assertEqual(self.driver.effects[1].kind, ComputerActionKind.UIA_INVOKE)
+
+    def test_failed_launch_verification_prevents_inspection(self):
+        response = self.agent(verify=lambda *args: False).run(
+            "Press Save", "example", launch=True,
+        )
+        self.assertEqual(response["state"], "uncertain")
+        self.assertEqual(len(self.driver.effects), 1)
+        self.assertEqual(self.driver.effects[0].kind, ComputerActionKind.OPEN_APPROVED_APP)
+
     def test_stop_prevents_read_and_effect(self):
         response = self.agent(stop=lambda: True).run("Save", "example")
         self.assertEqual(response["state"], "cancelled")
