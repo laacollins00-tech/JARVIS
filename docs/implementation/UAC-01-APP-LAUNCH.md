@@ -15,8 +15,9 @@ JARVIS should carry out authorized desktop tasks across applications. The comple
 - `GovernedUIAutomationDriver`: optional `pywinauto` backend for bounded UIA control inventory, unique automation-id/type invocation, and bounded Edit control changes. Rechecks foreground window identity immediately before effects.
 - `UIAutomationDispatchDriver`: composes UIA operations and preexisting launch/input driver without removing the external authorization gate.
 - `ExpansionPlatform.configure_approved_app_launch` and `configure_approved_app_uia`: trusted-host-only opt-in wiring, no default permission enlargement.
+- `GovernedAppAgent`: an injected model-proposal loop for one enrolled app. It inspects controls through the computer authorization gate, accepts only strictly typed UIA proposals, requires a separate permit for each effect, stops on uncertainty, and rejects model declarations of completion unless a trusted verifier independently confirms it. It does not contain an AI provider integration, user authentication, or trusted evidence verifier.
 - `AppWorkflowRunner`: explicitly structured, 1–25 step sequential execution. Independently authorize every step, consult stop signal, require independent effect verification, return redacted action-digest receipts, and stop rather than blindly retry uncertain actions.
-- Contract tests: `tests/test_app_launch.py`, `tests/test_uia_app_driver.py`, and `tests/test_app_workflow.py` use synthetic executables, fake UIA controls, and fake process/input drivers. No live app effects.
+- Contract tests: `tests/test_app_launch.py`, `tests/test_uia_app_driver.py`, `tests/test_app_workflow.py`, and `tests/test_app_agent.py` use synthetic executables, fake UIA controls, and fake process/input drivers. No live app effects.
 - `.github/workflows/uac01-contracts.yml`: Windows CI definition to compile the touched modules and run focused contract tests.
 
 ## Authority and security invariant
@@ -40,7 +41,7 @@ Any caller-supplied planner or verification callback is only as trustworthy as t
 - App catalog is in-memory only. A fresh restart trusts no previously enrolled applications.
 - SHA-256 and foreground image checks are point-in-time validations, not OS sandboxing. Executable replacement between verification and launch, focus changes between validation and input, shell extensions, multiple instances of the same app, application plugins, and compromised same-user processes remain threats.
 - Windows UIA supports controls implemented by the application's accessibility provider. It will not cover every game, canvas, protected UI, secure desktop, or elevated application. UIA names and labels may reveal private information; do not transmit inventories without explicit privacy grants.
-- The frontend has no application enrollment/permissions interface yet, nor a model-assisted action planner. Workflow inputs must come from trusted structured operations.
+- The frontend has no application enrollment/permissions interface yet. The model-proposal loop is an injectable protocol but has not been connected to the production inference layer, secured context/screen privacy, or end-to-end workflow routing. Workflow inputs must come from trusted structured operations.
 - Application execution effects are marked requested/unobserved. No retry of uncertain effects. Independent verification is required for a completed workflow.
 - No UAC bypass, administrator escalation, arbitrary shell, script execution, unrestricted computer control, or cross-application implicit permissions.
 
@@ -59,7 +60,7 @@ Any caller-supplied planner or verification callback is only as trustworthy as t
 
 ```
 python -m py_compile jarvis/app_launch.py jarvis/foreground_app_guard.py jarvis/uia_app_driver.py jarvis/app_workflow.py jarvis/computer_interaction.py jarvis/expansion_platform.py
-python -m unittest -v tests.test_app_launch tests.test_uia_app_driver tests.test_app_workflow
+python -m unittest -v tests.test_app_launch tests.test_uia_app_driver tests.test_app_workflow tests.test_app_agent
 python -m unittest discover -s tests
 ```
 
