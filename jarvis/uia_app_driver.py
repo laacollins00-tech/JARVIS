@@ -32,7 +32,7 @@ class PywinautoDesktop:
 
     def controls(self, hwnd, pid):
         # Do not traverse other windows or desktop applications.
-        window = self.desktop.window(handle=hwnd)
+        window = self.desktop.window(handle=hwnd).wrapper_object()
         if window.process_id() != pid:
             raise PermissionError("window process identity changed")
         if not window.is_visible():
