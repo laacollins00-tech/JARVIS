@@ -66,14 +66,31 @@ class GovernedAppAgent:
             metadata={"automation_id": aid, "control_type": control},
         )
 
-    def run(self, goal, app_id, *, max_steps=10):
+    def run(self, goal, app_id, *, max_steps=10, launch=False):
         if not isinstance(goal, str) or not 1 <= len(goal) <= 1500:
             raise ValueError("bounded goal required")
         if not isinstance(app_id, str) or not app_id:
             raise ValueError("enrolled application id required")
         if type(max_steps) is not int or not 1 <= max_steps <= self.MAX_STEPS:
             raise ValueError("max_steps outside bounds")
+        if type(launch) is not bool:
+            raise ValueError("launch must be explicit boolean")
         receipts = []
+        if launch:
+            launch_action = ComputerAction(
+                ComputerActionKind.OPEN_APPROVED_APP, target=app_id
+            )
+            launcher = AppWorkflowRunner(
+                self.computer, authorizations=self.authorizations,
+                verify_effect=self.verify_effect,
+                stop_requested=self.stop_requested,
+            )
+            result = launcher.execute([
+                AppWorkflowStep(launch_action, "Open enrolled application"),
+            ])
+            receipts.extend(result["receipts"])
+            if result["state"] != "verified":
+                return {"state": result["state"], "steps": 0, "receipts": receipts}
         for index in range(max_steps):
             if self.stop_requested():
                 return {"state": "cancelled", "steps": index, "receipts": receipts}
