@@ -5,6 +5,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from jarvis.app_launch import ApprovedAppCatalog, ApprovedWindowsAppDriver
+from jarvis.foreground_app_guard import ForegroundAppGuard, ForegroundIdentityUnavailable
 from jarvis.computer_interaction import (
     ComputerAction, ComputerActionKind, ComputerInteractionService,
 )
@@ -76,6 +77,69 @@ class AppLaunchTests(unittest.TestCase):
         self.assertEqual(argv, [str(self.executable.resolve())])
         self.assertIs(kwargs["shell"], False)
         self.assertEqual(kwargs["cwd"], str(self.executable.resolve().parent))
+
+
+    def test_foreground_guard_denies_missing_target_and_wrong_app(self):
+        class Identity:
+            def __init__(self, path):
+                self.path = path
+
+            def foreground(self):
+                return {"pid": 123, "path": self.path}
+
+        guard = ForegroundAppGuard(
+            FakeInputDriver(), self.catalog,
+            identity=Identity(Path(self.temp.name) / "other.exe"),
+        )
+        with self.assertRaises(PermissionError):
+            guard.execute(ComputerAction(ComputerActionKind.KEY_PRESS, key="enter"))
+        with self.assertRaises(PermissionError):
+            guard.execute(ComputerAction(
+                ComputerActionKind.KEY_PRESS, target="example", key="enter",
+            ))
+
+    def test_foreground_guard_denies_unavailable_identity(self):
+        class BrokenIdentity:
+            def foreground(self):
+                raise ForegroundIdentityUnavailable("access denied")
+
+        guard = ForegroundAppGuard(
+            FakeInputDriver(), self.catalog, identity=BrokenIdentity(),
+        )
+        with self.assertRaises(ForegroundIdentityUnavailable):
+            guard.execute(ComputerAction(
+                ComputerActionKind.KEY_PRESS, target="example", key="enter",
+            ))
+
+    def test_foreground_guard_accepts_exact_app_but_does_not_claim_success(self):
+        class Identity:
+            def __init__(self, path):
+                self.path = path
+
+            def foreground(self):
+                return {"pid": 4321, "path": self.path}
+
+        guard = ForegroundAppGuard(
+            FakeInputDriver(), self.catalog,
+            identity=Identity(self.executable.resolve()),
+        )
+        result = guard.execute(ComputerAction(
+            ComputerActionKind.KEY_PRESS, target="example", key="enter",
+        ))
+        self.assertFalse(result["observed"])
+        self.assertEqual(result["foreground_pid_at_dispatch"], 4321)
+        self.assertEqual(result["verification"], "post_action_observation_required")
+
+    def test_foreground_guard_requires_actual_enrollment(self):
+        class Identity:
+            def foreground(self):
+                raise AssertionError("should deny before observation")
+
+        guard = ForegroundAppGuard(FakeInputDriver(), self.catalog, identity=Identity())
+        with self.assertRaises(PermissionError):
+            guard.execute(ComputerAction(
+                ComputerActionKind.KEY_PRESS, target="unknown", key="enter",
+            ))
 
     def test_non_launch_input_passes_through(self):
         result = self.driver.execute(ComputerAction(ComputerActionKind.KEY_PRESS, key="enter"))
