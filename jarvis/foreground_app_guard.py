@@ -70,7 +70,7 @@ class WindowsForegroundIdentity:
                 raise ForegroundIdentityUnavailable("foreground image unavailable")
             if not path.value:
                 raise ForegroundIdentityUnavailable("empty process image")
-            return {"pid": pid.value, "path": Path(path.value)}
+            return {"pid": pid.value, "path": Path(path.value), "hwnd": int(hwnd)}
         finally:
             self.kernel32.CloseHandle(handle)
 
