@@ -9,11 +9,13 @@ on:
       - 'jarvis/foreground_app_guard.py'
       - 'jarvis/uia_app_driver.py'
       - 'jarvis/app_workflow.py'
+      - 'jarvis/app_agent.py'
       - 'jarvis/computer_interaction.py'
       - 'jarvis/expansion_platform.py'
       - 'tests/test_app_launch.py'
       - 'tests/test_uia_app_driver.py'
       - 'tests/test_app_workflow.py'
+      - 'tests/test_app_agent.py'
       - '.github/workflows/uac01-contracts.yml'
 jobs:
   contracts:
@@ -27,9 +29,9 @@ jobs:
         with:
           python-version: '3.12'
       - name: Compile modified modules
-        run: python -m py_compile jarvis/app_launch.py jarvis/foreground_app_guard.py jarvis/uia_app_driver.py jarvis/app_workflow.py jarvis/computer_interaction.py jarvis/expansion_platform.py
+        run: python -m py_compile jarvis/app_launch.py jarvis/foreground_app_guard.py jarvis/uia_app_driver.py jarvis/app_workflow.py jarvis/app_agent.py jarvis/computer_interaction.py jarvis/expansion_platform.py
       - name: Focused security contract tests
-        run: python -m unittest -v tests.test_app_launch tests.test_uia_app_driver tests.test_app_workflow
+        run: python -m unittest -v tests.test_app_launch tests.test_uia_app_driver tests.test_app_workflow tests.test_app_agent
 
   regression:
     runs-on: windows-latest
