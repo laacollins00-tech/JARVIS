@@ -65,3 +65,11 @@ python -m unittest discover -s tests
 ```
 
 **Verification evidence:** The test cases and workflow are committed, but a passing CI run or local Windows test result has not yet been obtained. Do not merge or deploy on the strength of test source alone.
+
+## Merge-readiness evidence (2026-11-03)
+
+GitHub Actions has produced passing focused and repository-level Windows suites on prior branch revisions; current HEAD must pass again after any change. A passing CI suite is necessary but not sufficient for production authorization or real UI control.
+
+The opt-in diagnostic `python tools/check_uac01_windows_readiness.py` is read-only: it only confirms the optional pywinauto provider can be constructed and reports whether the foreground HWND/PID can be observed on the owner's actual Windows desktop. It does not launch apps, inspect private controls, or authorize effects. Run it from the repository root with JARVIS's Python environment after separately installing the optional `pywinauto` dependency on a trusted host. Its `ready_for_live_effects` field remains false even when both diagnostic checks pass.
+
+**Merge decision:** this PR can be reviewed as an inert, opt-in, permission-gated *development substrate* after all CI checks pass and an experienced reviewer checks the trust boundaries. It cannot be merged with a release claim of universal autonomy, production-ready application permissions, or complete real-device qualification. The app-control feature must remain off by default; production enablement requires its separate milestones and documented operator acceptance.
