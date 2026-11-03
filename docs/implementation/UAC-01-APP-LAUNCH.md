@@ -1,40 +1,66 @@
-# UAC-01 — Governed application launch (incremental implementation)
+# UAC-01 — Governed Windows Application Control
 
-Status: **implementation added to feature branch; not qualified on the user's Windows machine**.
+Status: **feature branch implementation / draft PR #3; not qualified on the user's Windows machine; not production enabled**.
 
-This is a first *bounded* component, not universal application control. It does not extend the existing natural-language tool router, enroll applications automatically, or grant the model execution authority.
+## Intended user outcome
 
-## Existing components reused
-- `ComputerInteractionService` remains the single computer-effect authorization check.
-- `WindowsComputerDriver` retains bounded keyboard and mouse input.
-- `ExpansionPlatform.configure_approved_app_launch(catalog)` is a trusted-host opt-in setup method. It refuses configuration if no external authorizer or input driver has been installed.
-- `ApprovedAppCatalog` lists separately enrolled absolute .exe targets with SHA-256 fingerprints. Unknown and modified executables fail closed.
-- `ApprovedWindowsAppDriver` launches enrolled executables with no shell, no caller-supplied flags or environment overrides, and reports *requested/unobserved*, never completed.
-- `ForegroundAppGuard` checks the current foreground HWND's owning executable via Win32 immediately before each approved keyboard/pointer action; it denies mismatched or unidentifiable foreground processes and reports unverified submission.
-- The launcher setup wraps the original input driver with `ForegroundAppGuard`, so opt-in launches and input both remain behind `ComputerInteractionService` authorization.
+JARVIS should carry out authorized desktop tasks across applications. The complete objective requires broad OS/app discovery, semantic UI and visual interaction, grounded natural-language planning, real-user grants, result verification, and live qualification across representative applications. The implementation in this PR is a *bounded desktop-control substrate*, not that complete product.
 
-## Contract and limitations
-- Enrollment is only an in-process trusted setup operation. No model-facing or dashboard enrollment surface is provided.
-- Permissions are not production-ready: the existing authorization component must be independently integrated with real authenticated user grants, revocation, exact-action confirmation and policy versioning. Do not bind it to an unconditional allow callback.
-- The catalog is currently in memory. Enrollment does not survive restart; startup must not automatically trust persisted unverified entries.
-- File digest checks are useful against accidental updates but do **not** provide OS-level execution isolation; race conditions, path replacement between verification and launch, elevated applications, and compromised same-user processes require separate threat controls.
-- Foreground matching is only a point-in-time check: Windows focus can change between identity inspection and `SendInput`. For stronger isolation, add a target-aware UI Automation provider, foreground transition monitors, and a trusted desktop execution strategy. No security boundary against other processes running under the same account is claimed.
-- Foreground matching checks the executable path, not the active document, account, tab, modal dialog, or app-level login. Those require separate contextual guards and explicit observation.
-- Starting an executable does not prove a window appeared or the task succeeded. Require observed-window/process reconciliation; never retry an uncertain start automatically.
-- Only .exe files are enrolled. Store applications, UWP, packaged apps, file associations, administrator prompts and cross-platform endpoints are out of scope.
-- The driver does not accept arbitrary shell commands, script execution, bypassing app controls, or privilege elevation.
+## Implemented in this branch
 
-## Required follow-on milestones
-1. Production-grade identity, consent, scoped grants, expiry, revocation and durable audit binding for all effect-capable services, including this one.
-2. Trusted app inventory and enrollment UX, signature/publisher checks, safe process identity and launch lifecycle; test process/window identity after execution.
-3. Accessibility/UI Automation provider for semantic UI-tree observation and control, with strict privacy restrictions.
-4. Governed visual fallback for inaccessible controls, including screenshot consent, safe targeting and post-action observation.
-5. Rich bounded keyboard/mouse/scroll/drag/window actions with foreground identity checks and uncertainty handling.
-6. Browser/API adapters with explicit account connections and independent permission decisions per effect.
-7. Planner/tool grounding: model proposes structured actions; independent validation, policy and execution layer authorize each step. No direct execution of untrusted model text.
-8. Multi-step durable checkpoints, stop/cancel, no blind retries, bounded autonomy budgets, reversibility where possible, recovery and audit trails.
-9. Real-world qualification across representative Windows desktop, browser, packaged and productivity apps with adversarial injection tests and permission revocation mid-workflow.
-10. CI gates, on-machine Windows integration tests, security review and deployment approval before merging into production.
+- `ApprovedAppCatalog`: explicit trusted-host enrollment of absolute .exe paths, per-launch file hashing, inventory, and revocation. No automatic application trust and no durable enrollment.
+- `ApprovedWindowsAppDriver`: no-shell/no-arguments launch of approved executables through existing `ComputerInteractionService` authorization. A returned process ID is **not** proof of application readiness.
+- `WindowsForegroundIdentity`: foreground HWND, PID, and executable image inspection through Win32.
+- `ForegroundAppGuard`: only sends existing keyboard/pointer input when the current foreground executable matches the enrolled target.
+- `GovernedUIAutomationDriver`: optional `pywinauto` backend for bounded UIA control inventory, unique automation-id/type invocation, and bounded Edit control changes. Rechecks foreground window identity immediately before effects.
+- `UIAutomationDispatchDriver`: composes UIA operations and preexisting launch/input driver without removing the external authorization gate.
+- `ExpansionPlatform.configure_approved_app_launch` and `configure_approved_app_uia`: trusted-host-only opt-in wiring, no default permission enlargement.
+- `AppWorkflowRunner`: explicitly structured, 1–25 step sequential execution. Independently authorize every step, consult stop signal, require independent effect verification, return redacted action-digest receipts, and stop rather than blindly retry uncertain actions.
+- Contract tests: `tests/test_app_launch.py`, `tests/test_uia_app_driver.py`, and `tests/test_app_workflow.py` use synthetic executables, fake UIA controls, and fake process/input drivers. No live app effects.
+- `.github/workflows/uac01-contracts.yml`: Windows CI definition to compile the touched modules and run focused contract tests.
 
-## Tests
-`python -m unittest tests.test_app_launch` tests the catalog, authorization boundary, and foreground mismatch/unavailable/exact identity scenarios with fake process and identity providers. All tests must run on the actual branch in a qualified environment and be followed by the full repository test suite. No test execution or live Windows launch is claimed by this document.
+## Authority and security invariant
+
+**An LLM response is not an execution permit.** The only dispatch path for the new launch and UIA effects is the existing `ComputerInteractionService.execute(action, authorization=...)` gate with a separately supplied authorizer. The branch does not create real authenticated user permissions and does not configure the computer service with permissive dummy authorization.
+
+Any caller-supplied planner or verification callback is only as trustworthy as the host that installs it. A test callback returning True is not independent proof in deployment. Do not deploy a verifier or permission callback that accepts claims from model output.
+
+## Integration sequence (trusted host, not a model command)
+
+1. Install and qualify the existing Windows computer driver; establish a separately authenticated authorization service and confirm a valid session/grant for the exact action.
+2. Construct `ApprovedAppCatalog` and explicitly enroll a chosen local application executable from a trusted operator interface.
+3. Call `ExpansionPlatform.configure_approved_app_launch(catalog)` after `computer.authorizer` is installed.
+4. For supported semantic controls install `pywinauto` into the JARVIS environment and opt in via `configure_approved_app_uia(catalog)`; the API is lazy and does not require pywinauto for other JARVIS features.
+5. Route typed `ComputerAction` values through `computer.execute`. Query UIA controls before issuing exact automation-id/type actions. Never pass raw AI text to system shells or blindly map model output to effects.
+6. For workflows use `AppWorkflowRunner` with authenticated per-step authorization, a trusted independent outcome verifier, and an emergency-stop signal. The runner does not persist tasks, schedule work, or interpret unstructured user commands.
+
+## Operational limitations and security constraints
+
+- The existing central `jarvis/policy.py` explicitly declares synthetic-only authority. This branch does **not** claim production user authentication, consent or grants.
+- App catalog is in-memory only. A fresh restart trusts no previously enrolled applications.
+- SHA-256 and foreground image checks are point-in-time validations, not OS sandboxing. Executable replacement between verification and launch, focus changes between validation and input, shell extensions, multiple instances of the same app, application plugins, and compromised same-user processes remain threats.
+- Windows UIA supports controls implemented by the application's accessibility provider. It will not cover every game, canvas, protected UI, secure desktop, or elevated application. UIA names and labels may reveal private information; do not transmit inventories without explicit privacy grants.
+- The frontend has no application enrollment/permissions interface yet, nor a model-assisted action planner. Workflow inputs must come from trusted structured operations.
+- Application execution effects are marked requested/unobserved. No retry of uncertain effects. Independent verification is required for a completed workflow.
+- No UAC bypass, administrator escalation, arbitrary shell, script execution, unrestricted computer control, or cross-application implicit permissions.
+
+## Remaining gates to the user's universal-app objective
+
+1. **Real principal/session authorization:** authenticated owner identity, production grants, scoped operations and audiences, expiry, revocation, emergency stop, one-use action tokens, and durable audit integration. All existing executor paths must enforce these grants.
+2. **Reliable app identity and inventory:** catalog install discovery, trusted publisher/signature verification, packaged apps, process/window lifecycle and per-window account/session binding.
+3. **Broader UI actions:** scroll, drag/drop, dialogs, file picker, keyboard chords, multi-monitor handling and safe window focus management; every effect bound to exact target.
+4. **Visual fallback:** explicitly approved screenshots and target reasoning for non-UIA surfaces, with pre/post-action observations and privacy barriers.
+5. **Natural-language planner:** model produces typed proposals, validators resolve allowed steps and exact targets, authorizer issues action-specific permits, executor verifies effects, and result receipts are matched to real state.
+6. **Long-running autonomy:** durable checkpoints, task budgets, cancellation, credential vault integrations, scheduling and restart recovery.
+7. **Qualified external services:** OAuth/provider integration, browser/API adapters, email/file/cloud actions with their own independent grants.
+8. **Deployment evidence:** full Windows regression and real-app tests, denied access/revocation tests, foreground race assessment, malicious UI/prompt-injection tests, fail-safe recovery, CI status and explicit merge approval.
+
+## Verification commands
+
+```
+python -m py_compile jarvis/app_launch.py jarvis/foreground_app_guard.py jarvis/uia_app_driver.py jarvis/app_workflow.py jarvis/computer_interaction.py jarvis/expansion_platform.py
+python -m unittest -v tests.test_app_launch tests.test_uia_app_driver tests.test_app_workflow
+python -m unittest discover -s tests
+```
+
+**Verification evidence:** The test cases and workflow are committed, but a passing CI run or local Windows test result has not yet been obtained. Do not merge or deploy on the strength of test source alone.
