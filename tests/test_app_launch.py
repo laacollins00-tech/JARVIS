@@ -6,6 +6,8 @@ from types import SimpleNamespace
 
 from jarvis.app_launch import ApprovedAppCatalog, ApprovedWindowsAppDriver
 from jarvis.foreground_app_guard import ForegroundAppGuard, ForegroundIdentityUnavailable
+from jarvis.expansion_platform import ExpansionPlatform
+from jarvis.uia_app_driver import UIAutomationDispatchDriver
 from jarvis.computer_interaction import (
     ComputerAction, ComputerActionKind, ComputerInteractionService,
 )
@@ -140,6 +142,46 @@ class AppLaunchTests(unittest.TestCase):
             guard.execute(ComputerAction(
                 ComputerActionKind.KEY_PRESS, target="unknown", key="enter",
             ))
+
+
+    def test_platform_wiring_requires_external_authority(self):
+        platform = SimpleNamespace(
+            computer=ComputerInteractionService(FakeInputDriver()),
+        )
+        with self.assertRaises(PermissionError):
+            ExpansionPlatform.configure_approved_app_launch(platform, self.catalog)
+        self.assertIsInstance(platform.computer.driver, FakeInputDriver)
+
+    def test_platform_rejects_catalog_switch_and_double_setup(self):
+        class Foreground:
+            def foreground(self):
+                return {
+                    "path": self.executable.resolve(),
+                    "pid": 123,
+                    "hwnd": 55,
+                }
+
+        platform = SimpleNamespace(computer=ComputerInteractionService(
+            FakeInputDriver(), authorizer=lambda action, token: token == "approved"
+        ))
+        ExpansionPlatform.configure_approved_app_launch(
+            platform, self.catalog, foreground_identity=Foreground()
+        )
+        with self.assertRaises(RuntimeError):
+            ExpansionPlatform.configure_approved_app_launch(platform, self.catalog)
+        with self.assertRaises(PermissionError):
+            ExpansionPlatform.configure_approved_app_uia(platform, ApprovedAppCatalog())
+        ExpansionPlatform.configure_approved_app_uia(
+            platform, self.catalog, foreground_identity=Foreground(),
+            uia_backend=SimpleNamespace(controls=lambda hwnd, pid: []),
+        )
+        self.assertIsInstance(platform.computer.driver, UIAutomationDispatchDriver)
+        result = platform.computer.execute(
+            ComputerAction(ComputerActionKind.UIA_INSPECT, target="example"),
+            authorization="approved",
+        )
+        self.assertEqual(result["state"], "observed")
+        self.assertEqual(result["controls"], [])
 
     def test_non_launch_input_passes_through(self):
         result = self.driver.execute(ComputerAction(ComputerActionKind.KEY_PRESS, key="enter"))
