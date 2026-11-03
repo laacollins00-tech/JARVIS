@@ -153,10 +153,11 @@ class AppLaunchTests(unittest.TestCase):
         self.assertIsInstance(platform.computer.driver, FakeInputDriver)
 
     def test_platform_rejects_catalog_switch_and_double_setup(self):
+        executable = self.executable.resolve()
         class Foreground:
             def foreground(self):
                 return {
-                    "path": self.executable.resolve(),
+                    "path": executable,
                     "pid": 123,
                     "hwnd": 55,
                 }
