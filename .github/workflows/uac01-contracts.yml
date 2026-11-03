@@ -14,6 +14,9 @@ on:
       - 'tests/test_app_workflow.py'
       - 'tests/test_app_agent.py'
       - '.github/workflows/uac01-contracts.yml'
+concurrency:
+  group: uac01-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 jobs:
   contracts:
     runs-on: windows-latest
