@@ -184,6 +184,30 @@ class ExpansionPlatform:
         self.computer.driver = ApprovedWindowsAppDriver(guarded, catalog)
         return self.computer
 
+    def configure_approved_app_uia(self, catalog, *, foreground_identity=None,
+                                   uia_backend=None):
+        """Trusted-host opt-in to semantic UI controls; authorization stays external.
+
+        Requires launch/input guard configuration to be complete first.
+        Does not enroll apps, grant rights, expose a model tool, or start a process.
+        """
+        from .app_launch import ApprovedAppCatalog, ApprovedWindowsAppDriver
+        from .uia_app_driver import GovernedUIAutomationDriver, UIAutomationDispatchDriver
+        if not isinstance(catalog, ApprovedAppCatalog):
+            raise TypeError("ApprovedAppCatalog required")
+        if self.computer.authorizer is None:
+            raise PermissionError("external computer authorizer required")
+        current = self.computer.driver
+        if not isinstance(current, ApprovedWindowsAppDriver):
+            raise RuntimeError("configure_approved_app_launch must run first")
+        if current.catalog is not catalog:
+            raise PermissionError("catalog identity must match launch guard")
+        uia = GovernedUIAutomationDriver(
+            catalog, identity=foreground_identity, backend=uia_backend
+        )
+        self.computer.driver = UIAutomationDispatchDriver(current, uia)
+        return self.computer
+
     def configure_perception_stop(self, stop_requested):
         self.advanced_perception.stop_requested = stop_requested
         return self.advanced_perception
