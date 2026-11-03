@@ -163,6 +163,23 @@ class ExpansionPlatform:
         )
         self.quest = register_quest(self.endpoints)
 
+    def configure_approved_app_launch(self, catalog):
+        """Explicit trusted-host setup, not an AI or dashboard command.
+
+        Keeps the existing computer authorizer mandatory and preserves
+        already-installed mouse/keyboard input capabilities. Apps remain
+        unavailable unless individually enrolled in the supplied catalog.
+        """
+        from .app_launch import ApprovedAppCatalog, ApprovedWindowsAppDriver
+        if not isinstance(catalog, ApprovedAppCatalog):
+            raise TypeError("ApprovedAppCatalog required")
+        if self.computer.authorizer is None or self.computer.driver is None:
+            raise PermissionError("qualified driver and external authorizer required")
+        if isinstance(self.computer.driver, ApprovedWindowsAppDriver):
+            raise RuntimeError("app launch already configured")
+        self.computer.driver = ApprovedWindowsAppDriver(self.computer.driver, catalog)
+        return self.computer
+
     def configure_perception_stop(self, stop_requested):
         self.advanced_perception.stop_requested = stop_requested
         return self.advanced_perception
