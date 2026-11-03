@@ -1,8 +1,5 @@
 name: JARVIS Universal App Control contracts
 on:
-  push:
-    branches:
-      - feature/uac01-governed-app-launch
   pull_request:
     paths:
       - 'jarvis/app_launch.py'
