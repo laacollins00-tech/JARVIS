@@ -163,21 +163,25 @@ class ExpansionPlatform:
         )
         self.quest = register_quest(self.endpoints)
 
-    def configure_approved_app_launch(self, catalog):
-        """Explicit trusted-host setup, not an AI or dashboard command.
+    def configure_approved_app_launch(self, catalog, *, foreground_identity=None):
+        """Trusted-host opt-in only; no model-facing setup or new authority.
 
-        Keeps the existing computer authorizer mandatory and preserves
-        already-installed mouse/keyboard input capabilities. Apps remain
-        unavailable unless individually enrolled in the supplied catalog.
+        The existing independent computer authorizer stays mandatory.
+        Enrolled executable identity must match foreground process identity
+        immediately before keyboard or pointer input is submitted.
         """
         from .app_launch import ApprovedAppCatalog, ApprovedWindowsAppDriver
+        from .foreground_app_guard import ForegroundAppGuard
         if not isinstance(catalog, ApprovedAppCatalog):
             raise TypeError("ApprovedAppCatalog required")
         if self.computer.authorizer is None or self.computer.driver is None:
             raise PermissionError("qualified driver and external authorizer required")
         if isinstance(self.computer.driver, ApprovedWindowsAppDriver):
             raise RuntimeError("app launch already configured")
-        self.computer.driver = ApprovedWindowsAppDriver(self.computer.driver, catalog)
+        guarded = ForegroundAppGuard(
+            self.computer.driver, catalog, identity=foreground_identity
+        )
+        self.computer.driver = ApprovedWindowsAppDriver(guarded, catalog)
         return self.computer
 
     def configure_perception_stop(self, stop_requested):
