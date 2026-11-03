@@ -1,0 +1,32 @@
+name: JARVIS Universal App Control contracts
+on:
+  push:
+    branches:
+      - feature/uac01-governed-app-launch
+  pull_request:
+    paths:
+      - 'jarvis/app_launch.py'
+      - 'jarvis/foreground_app_guard.py'
+      - 'jarvis/uia_app_driver.py'
+      - 'jarvis/app_workflow.py'
+      - 'jarvis/computer_interaction.py'
+      - 'jarvis/expansion_platform.py'
+      - 'tests/test_app_launch.py'
+      - 'tests/test_uia_app_driver.py'
+      - 'tests/test_app_workflow.py'
+      - '.github/workflows/uac01-contracts.yml'
+jobs:
+  contracts:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compile modified modules
+        run: python -m py_compile jarvis/app_launch.py jarvis/foreground_app_guard.py jarvis/uia_app_driver.py jarvis/app_workflow.py jarvis/computer_interaction.py jarvis/expansion_platform.py
+      - name: Focused security contract tests
+        run: python -m unittest -v tests.test_app_launch tests.test_uia_app_driver tests.test_app_workflow
