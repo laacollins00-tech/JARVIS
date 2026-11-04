@@ -3,6 +3,7 @@ import unittest
 
 from jarvis.app_permissions import ApplicationPermissionAuthority, ApplicationAccessDenied
 from jarvis.computer_interaction import ComputerAction, ComputerActionKind, ComputerInteractionService
+from jarvis.expansion_platform import ExpansionPlatform
 
 
 class CountingDriver:
@@ -107,6 +108,31 @@ class PermissionsTests(unittest.TestCase):
                 bad = ComputerAction(ComputerActionKind.UIA_INVOKE, target="editor", metadata=metadata)
                 with self.assertRaises(ApplicationAccessDenied):
                     self.authority.issue(self.secret, bad)
+
+
+    def test_explicit_preview_install_does_not_override_authorizer(self):
+        class Platform:
+            def __init__(self):
+                self.computer = ComputerInteractionService(CountingDriver())
+        platform = Platform()
+        ExpansionPlatform.configure_preview_app_permission_authority(platform, self.authority)
+        self.assertTrue(callable(platform.computer.authorizer))
+        self.authority.grant(self.secret, "editor", {"uia_invoke"})
+        ticket = self.authority.issue(self.secret, self.action)
+        platform.computer.execute(self.action, authorization=ticket)
+        with self.assertRaises(PermissionError):
+            ExpansionPlatform.configure_preview_app_permission_authority(platform, self.authority)
+        self.assertEqual(len(platform.computer.driver.executed), 1)
+
+    def test_preview_install_refuses_unenrolled_operator(self):
+        class Platform:
+            def __init__(self):
+                self.computer = ComputerInteractionService(CountingDriver())
+        platform = Platform()
+        fresh = ApplicationPermissionAuthority()
+        with self.assertRaises(PermissionError):
+            ExpansionPlatform.configure_preview_app_permission_authority(platform, fresh)
+        self.assertIsNone(platform.computer.authorizer)
 
     def test_explicit_no_auto_enrollment(self):
         self.assertEqual(self.authority.status()["active_app_grants"], [])
