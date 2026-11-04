@@ -161,7 +161,7 @@ class ConversationRecoveryTests(unittest.TestCase):
             if method == "POST":
                 headers.update({"Content-Type": "application/json",
                                 "X-Jarvis-Token": token or self.app.csrf})
-                payload = json.dumps(data or {})
+                payload = '' if data is None else json.dumps(data)
             conn.request(method, path, body=payload, headers=headers)
             response = conn.getresponse()
             results.append((response.status, json.loads(response.read())))
@@ -196,12 +196,12 @@ class ConversationRecoveryTests(unittest.TestCase):
         self.assertTrue(body["cleared"])
 
     def test_http_requires_csrf_and_origin(self):
-        self.assertEqual(self.call("/api/chat-preview", data={
-            "action": "prepare", "session": None
-        }, token="invalid")[0], 403)
-        self.assertEqual(self.call("/api/chat-preview", data={
-            "action": "prepare", "session": None
-        }, origin="https://outside.example")[0], 403)
+        # The server rejects Host/Origin/CSRF before reading POST bodies.
+        # Avoid leaving unread request bytes that trigger WinSock RST on close.
+        self.assertEqual(self.call("/api/chat-preview", data=None,
+                                   token="invalid")[0], 403)
+        self.assertEqual(self.call("/api/chat-preview", data=None,
+                                   origin="https://outside.example")[0], 403)
 
     def test_http_rejects_unapproved_actions_and_fields(self):
         for body in ({"action": "execute", "session": None},
