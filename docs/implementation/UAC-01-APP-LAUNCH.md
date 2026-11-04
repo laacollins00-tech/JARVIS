@@ -8,6 +8,7 @@ JARVIS should carry out authorized desktop tasks across applications. The comple
 
 ## Implemented in this branch
 
+- `ApplicationPermissionAuthority`: opt-in *in-memory preview* operator secret, application-scoped operation grants, expiry, revocation, one-use exact-action permits, and an irreversible emergency stop. It is **not** Windows user authentication or production authorization. `ExpansionPlatform.configure_preview_app_permission_authority` can opt it in only when no other computer authorizer exists; it never replaces an existing security gate.
 - `ApprovedAppCatalog`: explicit trusted-host enrollment of absolute .exe paths, per-launch file hashing, inventory, and revocation. No automatic application trust and no durable enrollment.
 - `ApprovedWindowsAppDriver`: no-shell/no-arguments launch of approved executables through existing `ComputerInteractionService` authorization. A returned process ID is **not** proof of application readiness.
 - `WindowsForegroundIdentity`: foreground HWND, PID, and executable image inspection through Win32.
@@ -28,8 +29,8 @@ Any caller-supplied planner or verification callback is only as trustworthy as t
 
 ## Integration sequence (trusted host, not a model command)
 
-1. Install and qualify the existing Windows computer driver; establish a separately authenticated authorization service and confirm a valid session/grant for the exact action.
-2. Construct `ApprovedAppCatalog` and explicitly enroll a chosen local application executable from a trusted operator interface.
+1. Install and qualify the existing Windows computer driver. For synthetic/local evaluation only, create `ApplicationPermissionAuthority`, call `enroll_operator()` in a trusted local host context and retain its returned secret securely; opt in via `configure_preview_app_permission_authority(authority)`. It does **not** authenticate Windows users. For production, integrate a separately authenticated authorization service and confirm a valid session/grant for the exact action.
+2. Construct `ApprovedAppCatalog` and explicitly enroll a chosen local application executable from a trusted operator interface. For preview testing grant only the necessary `ComputerActionKind` operation strings for that specific app and issue a fresh one-use permit for each action, not a standing unrestricted permit.
 3. Call `ExpansionPlatform.configure_approved_app_launch(catalog)` after `computer.authorizer` is installed.
 4. For supported semantic controls install `pywinauto` into the JARVIS environment and opt in via `configure_approved_app_uia(catalog)`; the API is lazy and does not require pywinauto for other JARVIS features.
 5. Route typed `ComputerAction` values through `computer.execute`. Query UIA controls before issuing exact automation-id/type actions. Never pass raw AI text to system shells or blindly map model output to effects.
@@ -37,7 +38,7 @@ Any caller-supplied planner or verification callback is only as trustworthy as t
 
 ## Operational limitations and security constraints
 
-- The existing central `jarvis/policy.py` explicitly declares synthetic-only authority. This branch does **not** claim production user authentication, consent or grants.
+- The existing central `jarvis/policy.py` explicitly declares synthetic-only authority. The new ephemeral preview grants are not a substitute for authenticating the operating-system user, do not survive restart, and do not provide multi-process-safe revocation, signed attestations, or tamper-resistant auditing. This branch does **not** claim production user authentication, consent or grants.
 - App catalog is in-memory only. A fresh restart trusts no previously enrolled applications.
 - SHA-256 and foreground image checks are point-in-time validations, not OS sandboxing. Executable replacement between verification and launch, focus changes between validation and input, shell extensions, multiple instances of the same app, application plugins, and compromised same-user processes remain threats.
 - Windows UIA supports controls implemented by the application's accessibility provider. It will not cover every game, canvas, protected UI, secure desktop, or elevated application. UIA names and labels may reveal private information; do not transmit inventories without explicit privacy grants.
