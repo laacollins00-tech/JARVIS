@@ -177,6 +177,11 @@ class AppLaunchTests(unittest.TestCase):
             uia_backend=SimpleNamespace(controls=lambda hwnd, pid: []),
         )
         self.assertIsInstance(platform.computer.driver, UIAutomationDispatchDriver)
+        with self.assertRaises(RuntimeError):
+            ExpansionPlatform.configure_approved_app_launch(
+                platform, self.catalog, foreground_identity=Foreground()
+            )
+        self.assertIsInstance(platform.computer.driver, UIAutomationDispatchDriver)
         result = platform.computer.execute(
             ComputerAction(ComputerActionKind.UIA_INSPECT, target="example"),
             authorization="approved",
