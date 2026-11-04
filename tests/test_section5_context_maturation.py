@@ -15,7 +15,7 @@ from jarvis.dashboard import Dashboard
 from jarvis.local_ai import enable_synthetic_route
 from jarvis.memory_context_bridge import MemoryContextBridge
 from jarvis.orchestration_models import RequestEnvelope
-from jarvis.project_context import ProjectContext, ProjectContextRegistry
+from jarvis.project_context import ProjectContextRegistry
 
 
 ROOT = Path(__file__).resolve().parents[1]
