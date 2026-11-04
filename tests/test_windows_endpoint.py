@@ -16,6 +16,14 @@ class Response:
     def read(self,limit):return self.value
 
 
+class BytesResponse:
+    status=200
+    def __init__(self,content):self.content=content
+    def __enter__(self):return self
+    def __exit__(self,*args):pass
+    def read(self,limit):return self.content[:limit]
+
+
 class WindowsEndpointTests(unittest.TestCase):
     def setUp(self):
         self.root=Path(__file__).resolve().parents[1]/'.runtime'/('endpoint-test-'+uuid4().hex)
@@ -59,17 +67,59 @@ class WindowsEndpointTests(unittest.TestCase):
     def test_unknown_command_line_argument_is_rejected(self):
         with self.assertRaises(SystemExit):main(['--open-any-url'])
 
-    def test_full_app_uses_installed_edge_app_mode_and_fixed_loopback_url(self):
+    def test_full_app_uses_isolated_edge_profile_and_projection_url(self):
         edge=self.root/'edge/msedge.exe';edge.parent.mkdir();edge.write_bytes(b'test')
         process=Mock(pid=81);popen=Mock(return_value=process)
         controller=EndpointController(self.root,popen=popen)
         controller.start_dashboard=Mock(return_value={'started':False,'health':{'online':True}})
+        controller.verify_projection_ui=Mock(return_value=True)
         result=controller.launch_full_app([edge])
+        controller.verify_projection_ui.assert_called_once_with()
         args,kwargs=popen.call_args
-        self.assertEqual(args[0],[str(edge.resolve()),'--app='+BASE_URL+'/','--start-maximized'])
+        profile=(self.root/'.runtime/endpoint/edge-projection-profile').resolve()
+        self.assertEqual(args[0],[str(edge.resolve()),'--user-data-dir='+str(profile),
+                                  '--no-first-run','--app='+BASE_URL+'/?ui=projection','--start-maximized'])
+        self.assertTrue(profile.is_dir())
         self.assertEqual(Path(kwargs['cwd']),self.root)
-        self.assertEqual(result['url'],BASE_URL+'/')
+        self.assertEqual(result['url'],BASE_URL+'/?ui=projection')
         self.assertFalse(result['dashboard_started'])
+
+    def test_running_projection_assets_match_current_checkout(self):
+        ui=self.root/'jarvis/ui';ui.mkdir(parents=True)
+        blobs={
+            '/':b'<html><script src="/projection.js"></script></html>',
+            '/projection.js':b"(() => {const root='pj-shell'})();",
+            '/projection.css':b'#pj-shell{color:#ccc}',
+        }
+        for route,file in (('/','index.html'),('/projection.js','projection.js'),
+                           ('/projection.css','projection.css')):
+            (ui/file).write_bytes(blobs[route])
+        calls=[]
+        def respond(url,timeout):
+            calls.append(url)
+            return BytesResponse(blobs[url.removeprefix(BASE_URL)])
+        controller=EndpointController(self.root,urlopen=respond)
+        self.assertTrue(controller.verify_projection_ui())
+        self.assertEqual(calls,[BASE_URL+'/',BASE_URL+'/projection.js',BASE_URL+'/projection.css'])
+
+        # A listening old JARVIS process must not silently receive the app launch.
+        blobs['/projection.js']=b'outdated application script'
+        with self.assertRaisesRegex(RuntimeError,'outdated JARVIS'):
+            controller.verify_projection_ui()
+
+    def test_missing_projection_assets_fail_closed(self):
+        controller=EndpointController(self.root,urlopen=Mock())
+        with self.assertRaisesRegex(RuntimeError,'files are missing'):
+            controller.verify_projection_ui()
+        controller.urlopen.assert_not_called()
+
+    def test_mismatched_dashboard_blocks_edge_launch(self):
+        controller=EndpointController(self.root,popen=Mock())
+        controller.start_dashboard=Mock(return_value={'started':False,'health':{'online':True}})
+        controller.verify_projection_ui=Mock(side_effect=RuntimeError('old source'))
+        with self.assertRaisesRegex(RuntimeError,'old source'):
+            controller.launch_full_app()
+        controller.popen.assert_not_called()
 
 
 if __name__=='__main__':unittest.main()

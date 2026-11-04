@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import ctypes
 import subprocess
 import sys
 import threading
@@ -76,6 +77,39 @@ class EndpointController:
             if process.poll() is not None:break
         raise RuntimeError('JARVIS did not start. Review .runtime\\endpoint\\dashboard.log.')
 
+    def verify_projection_ui(self):
+        """Verify the live loopback assets match THIS checkout, not an older server.
+
+        Health alone cannot distinguish two copies of JARVIS on port 8765.
+        Compare exact no-store HTML/JS/CSS bytes before launching the desktop app.
+        """
+        assets = (
+            ('/', 'index.html'),
+            ('/projection.js', 'projection.js'),
+            ('/projection.css', 'projection.css'),
+        )
+        for route, filename in assets:
+            source = self.root / 'jarvis' / 'ui' / filename
+            if not source.is_file():
+                raise RuntimeError('The new projection interface files are missing. Pull the latest JARVIS source first.')
+            expected = source.read_bytes()
+            if not expected or len(expected) > 262144:
+                raise RuntimeError('The local JARVIS interface asset is invalid: ' + filename)
+            try:
+                with self.urlopen(BASE_URL + route, timeout=2.0) as response:
+                    if getattr(response, 'status', 200) != 200:
+                        raise OSError('unexpected_http_status')
+                    actual = response.read(len(expected) + 1)
+            except (OSError, ValueError) as exc:
+                raise RuntimeError('The running dashboard cannot serve the current projection interface. '
+                                   'Stop the old dashboard and restart JARVIS from this repository.') from exc
+            if actual != expected:
+                raise RuntimeError('Port 8765 is serving a different or outdated JARVIS interface. '
+                                   'Close the older dashboard, then launch JARVIS from the updated repository.')
+        if b'/projection.js' not in (self.root / 'jarvis' / 'ui' / 'index.html').read_bytes():
+            raise RuntimeError('The JARVIS app source does not select the projection interface.')
+        return True
+
     def open_view(self,name):
         if type(name) is not str or name not in VIEWS:raise ValueError('unsupported_view')
         url=BASE_URL+'/'+VIEWS[name]
@@ -83,12 +117,24 @@ class EndpointController:
 
     def launch_full_app(self,edge_paths=None):
         dashboard=self.start_dashboard()
+        # Do not silently connect the Windows app to an old dashboard instance.
+        self.verify_projection_ui()
         edge=find_edge(edge_paths)
+        # A dedicated persistent Edge app profile prevents a previously installed
+        # browser app or stale Edge window from hijacking the launch. Both clients
+        # still use the identical trusted loopback backend and API.
+        profile=(self.root/'.runtime/endpoint/edge-projection-profile').resolve()
+        if not profile.is_relative_to(self.root):
+            raise RuntimeError('The JARVIS app profile must remain inside the repository runtime.')
+        profile.mkdir(parents=True,exist_ok=True)
+        app_url=BASE_URL+'/?ui=projection'
         flags=getattr(subprocess,'CREATE_NO_WINDOW',0)|getattr(subprocess,'DETACHED_PROCESS',0)
-        process=self.popen([str(edge),'--app='+BASE_URL+'/','--start-maximized'],cwd=str(self.root),
+        process=self.popen([str(edge),'--user-data-dir='+str(profile),
+                            '--no-first-run','--app='+app_url,'--start-maximized'],
+                           cwd=str(self.root),
                            stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,
                            creationflags=flags,close_fds=True)
-        return {'opened':True,'pid':process.pid,'edge':str(edge),'url':BASE_URL+'/',
+        return {'opened':True,'pid':process.pid,'edge':str(edge),'url':app_url,
                 'dashboard_started':dashboard['started']}
 
 
@@ -96,7 +142,7 @@ class WindowsEndpointApp:
     def __init__(self,controller=None):
         import tkinter as tk
         self.tk=tk;self.controller=controller or EndpointController();self.busy=False
-        self.window=tk.Tk();self.window.title('JARVIS Windows Endpoint')
+        self.window=tk.Tk();self.window.title('JARVIS Legacy Endpoint Diagnostics')
         self.window.geometry('820x610');self.window.minsize(720,540)
         self.window.configure(bg='#06131d')
         self.status=tk.StringVar(value='CHECKING LOCAL ENDPOINT')
@@ -221,6 +267,14 @@ def main(argv=None):
     except Exception:
         APP_ERROR_LOG.parent.mkdir(parents=True,exist_ok=True)
         APP_ERROR_LOG.write_text(traceback.format_exc(),encoding='utf-8')
+        if os.name == 'nt':
+            try:
+                ctypes.windll.user32.MessageBoxW(
+                    None, str(sys.exc_info()[1])[:900] +
+                    '\\n\\nDetails: .runtime\\\\endpoint\\\\app-error.log',
+                    'JARVIS Windows app could not launch', 0x10)
+            except Exception:
+                pass
         raise
     return 0
 
