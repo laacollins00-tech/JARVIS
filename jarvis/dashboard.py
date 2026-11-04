@@ -239,7 +239,6 @@ class Dashboard:
         context = self.session_context()  # current retrieval policy before history
         result = self.sessions.view(token, context)
         route = Route('ollama-loopback', MODEL, PROCESSING, bool(self.backend))
-        from .contracts import canonical
         authorize(self.policy, self.fixture, 'delivery', route, canonical(result))
         return result
 
