@@ -81,7 +81,7 @@ class LocalRouteTests(unittest.TestCase):
             payload=call.call_args.args[1]
             self.assertEqual(payload['messages'],list(messages))
             self.assertEqual(payload['model'],MODEL)
-            self.assertEqual(payload['options'],{'temperature':0,'num_ctx':8192,'num_predict':100})
+            self.assertEqual(payload['options'],{'temperature':0,'num_ctx':4096,'num_predict':100})
             self.assertFalse(payload['think'])
             self.assertEqual(result['text'],'Hi')
 
