@@ -42,8 +42,8 @@ async function run(){
   // Regression for removing the old spatial presentation layer: every live
   // capability must still be mounted in its projection, including workspaces
   // injected asynchronously by the research and project extension scripts.
-  await page.waitForSelector('.pj-projection[data-key="projects"] #workbench',{timeout:15000});
-  await page.waitForSelector('.pj-projection[data-key="comparison"] #research-review',{timeout:15000});
+  await page.waitForSelector('.pj-projection[data-key="projects"] #workbench',{state:'attached',timeout:15000});
+  await page.waitForSelector('.pj-projection[data-key="comparison"] #research-review',{state:'attached',timeout:15000});
   const sources={
     comms:'chat',systems:'inventory',activity:'pj-activity-panel',files:'files',
     voice:'voice',research:'research',tasks:'tasks',projects:'workbench',
