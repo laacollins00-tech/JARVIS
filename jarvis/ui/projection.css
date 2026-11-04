@@ -13,7 +13,7 @@ html.jarvis-projection-ready body:after{display:none!important}
 #pj-shell .pj-backdrop{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.78}
 #pj-shell button{border-radius:0;box-shadow:none}
 #pj-shell button:focus-visible,#pj-shell input:focus-visible,#pj-shell select:focus-visible,#pj-shell textarea:focus-visible{outline:1px solid #edd1a0;outline-offset:2px}
-#pj-shell .pj-top{position:absolute;top:0;left:0;right:0;z-index:80;padding:21px clamp(15px,3vw,36px) 0;pointer-events:none}
+#pj-shell .pj-top{position:absolute;top:0;left:0;right:0;z-index:250;padding:21px clamp(15px,3vw,36px) 0;pointer-events:none}
 #pj-shell .pj-topline{display:flex;align-items:center;gap:20px;justify-content:space-between}
 #pj-shell .pj-brand{width:clamp(150px,21vw,224px);height:41px;filter:drop-shadow(0 0 7px #6ccbe846)}
 #pj-shell .pj-status{text-align:right;font:10px/1.65 Consolas,"Courier New",monospace;letter-spacing:.09em;color:#76abbc}
@@ -94,7 +94,7 @@ html.jarvis-projection-ready body:after{display:none!important}
 #pj-shell .pj-module-num{font:11px Consolas,monospace;color:var(--pj-amber)}
 #pj-shell .pj-module-name{font:11px Consolas,monospace;letter-spacing:.07em}
 #pj-shell .pj-module-desc{display:block;font-size:11px;line-height:1.5;color:#87adba;margin-top:4px}
-#pj-shell .pj-editor{position:absolute;top:136px;left:clamp(14px,3vw,36px);right:clamp(14px,3vw,36px);z-index:215;display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:10px 13px;background:rgba(4,34,48,.97);border-top:1px solid #78c3d495;border-bottom:1px solid #4e96a968}
+#pj-shell .pj-editor{position:absolute;top:185px;left:clamp(14px,3vw,36px);right:clamp(14px,3vw,36px);z-index:215;display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:10px 13px;background:rgba(4,34,48,.97);border-top:1px solid #78c3d495;border-bottom:1px solid #4e96a968}
 #pj-shell .pj-editor strong{font:9px Consolas,monospace;color:var(--pj-amber);letter-spacing:.09em;margin-right:auto}
 #pj-shell .pj-editor label{display:flex;gap:4px;align-items:center;color:#a1c6ce;font:10px Consolas,monospace}
 #pj-shell .pj-editor input{width:65px;border:0;border-bottom:1px solid #67b5c8;background:#041722;padding:5px;color:#f2d1a1;font:11px Consolas,monospace}
@@ -129,7 +129,7 @@ html.jarvis-projection-ready body:after{display:none!important}
 #pj-shell .pj-viewport{inset:48px 8px 11px 9px;padding:2px}
 #pj-shell .pj-workspace .heading h2,#pj-shell .pj-workspace h2{font-size:19px!important}
 #pj-shell .pj-workspace .memory-grid,#pj-shell .pj-workspace .capabilities{grid-template-columns:1fr}
-#pj-shell .pj-editor{top:115px;left:8px;right:8px;padding:8px}
+#pj-shell .pj-editor{top:190px;left:8px;right:8px;padding:8px}
 #pj-shell .pj-editor strong{display:none}
 #pj-shell .pj-palette{left:8px;right:8px;top:125px;bottom:132px;padding:15px}
 #pj-shell .pj-palette-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px}
