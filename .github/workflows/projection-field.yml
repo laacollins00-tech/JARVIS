@@ -36,7 +36,7 @@ jobs:
       - name: Check projection asset contracts
         run: python -m unittest -v tests.test_projection_assets
       - name: Run existing dashboard security regressions
-        run: python -m unittest -v tests.test_dashboard
+        run: python -m unittest discover -s tests -p test_dashboard.py -v
       - name: Preserve voice privacy control contract
         run: node tests/voice_controls.cjs
   interaction-browser-review:
