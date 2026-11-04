@@ -9,7 +9,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from hashlib import sha256
 from json import dumps
-from typing import Callable
 
 from .computer_interaction import ComputerAction, ComputerActionKind
 

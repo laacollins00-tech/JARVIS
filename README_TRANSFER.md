@@ -1,4 +1,6 @@
-# Transfer instructions
+# Transfer instructions (Historical archive)
+
+> These instructions refer to the initial project transfer, not the active GitHub-based Windows installation. For current setup use README.md and OPERATOR_GUIDE.md.
 
 Transfer archives include both canonical evidence stores: generated JSON in `evidence/` and human records in `docs/implementation/`. Verify both against the archive manifest; do not relocate generated JSON into the documentation directory.
 

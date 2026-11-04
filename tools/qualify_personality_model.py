@@ -698,8 +698,9 @@ def main():
                         }
                     )
                 except Exception as exc:
+                    # Bind the error into the callback even after the except scope.
                     scored = PersonalityQualification(
-                        lambda _case: (_ for _ in ()).throw(exc)
+                        lambda _case, _error=exc: (_ for _ in ()).throw(_error)
                     ).run_case(case)
                     values.append(
                         {

@@ -56,7 +56,7 @@ class SchedulerTests(unittest.TestCase):
         with self.assertRaises(FoundationError):self.app.scheduler.tick()
 
     def test_second_owner_and_expired_claim(self):
-        t=self.task();self.now+=5
+        self.task();self.now+=5
         first=self.app.scheduler.claim()
         other=Scheduler(self.app.artifacts)
         self.assertIsNone(other.claim())

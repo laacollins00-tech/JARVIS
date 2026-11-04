@@ -1,5 +1,14 @@
 # JARVIS Project Status
 
+## Current source supplement — November 4, 2026
+
+- The default `main` branch includes the **Projection Field** interface (PR #7) and its matched standalone Windows launcher (PR #8). The desktop app and Edge page share the local dashboard backend.
+- The current source config pins `gemma4:e4b-it-q4_K_M` on the dedicated local Ollama service. The earlier Qwen statements below are historical qualification records, **not** today's configured model.
+- The on-PC Gemma generation probe has **not** been verified in this repository audit. Metadata `ready` is not evidence of completed text generation.
+- The production Windows app autonomy, external device integrations, and real-world desktop effects remain separate gated development work.
+- Source cleanout and static dependency audit are under review in draft PR #9; these changes are not yet active on `main`.
+
+
 ## Canonical baseline — 2026-10-18
 
 This file is the canonical current project-status reference. The source checkout

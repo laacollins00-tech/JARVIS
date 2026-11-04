@@ -9,7 +9,6 @@ from jarvis.evidence_registry import (
     GENERATED_EVIDENCE,
     GENERATOR_OUTPUTS,
     IMPLEMENTATION_EVIDENCE,
-    REGISTRY,
     canonical_reference,
     resolve_public_file,
 )

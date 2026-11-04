@@ -10,7 +10,7 @@ from jarvis.endpoint_auth import EndpointAuthenticationError, EndpointAuthentica
 from jarvis.endpoint_protocol import EndpointMessage, EndpointProtocol, EndpointProtocolError, MessageType
 from jarvis.endpoint_registry import default_endpoints
 from jarvis.endpoint_transport import EndpointTransportError, EndpointTransportHub
-from jarvis.expansion_models import ObservationEnvelope, ObservationKind, PresentationKind, SpatialInputEvent, SpatialInputKind
+from jarvis.expansion_models import PresentationKind, SpatialInputEvent, SpatialInputKind
 from jarvis.expansion_platform import ExpansionPlatform
 from jarvis.perception_registry import PerceptionProvider, PerceptionRegistry
 from jarvis.presentation_router import PresentationRouter, PresentationRoutingError

@@ -3,38 +3,10 @@ const $=id=>document.getElementById(id);
 let lastSuccess=0,busy=false,chatBusy=false,chatToken="";window.pendingInteractionSource='text';
 const node=(tag,text,cls)=>{const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n;};
 
-// The endpoint opens on a small home window. Each shortcut reveals one existing
-// capability workspace without changing any workflow or permission boundary.
-const launcherItems=[
-  ['Chat','Ask JARVIS or use an explicit supported command.','chat'],
-  ['Files','Create and verify local text deliverables.','files'],
-  ['Voice','Push to talk and read a displayed reply.','voice'],
-  ['Research','Use public sources and local evidence.','research'],
-  ['Tasks','Review finite scheduled file work.','tasks'],
-  ['Projects','Plan projects and review writing drafts.','workbench'],
-  ['Memory','Inspect and manage saved local context.','memory'],
-  ['System','Check health, recovery, and Stop controls.','operations']
-];
-const homeShortcuts=node('section');homeShortcuts.id='home-shortcuts';
-homeShortcuts.append(node('h1','JARVIS Home'),node('p','Choose a capability to open one focused workspace.','muted'));
-const launcherGrid=node('div','','launcher-grid');
-for(const [title,description,target] of launcherItems){const link=node('a','','launcher-card');link.href='#'+target;link.append(node('strong',title),node('small',description));launcherGrid.append(link);}
-homeShortcuts.append(launcherGrid);$('overview').after(homeShortcuts);
-const inventorySection=$('capabilities').closest('section');inventorySection.id='inventory';
-const homeMetrics=document.querySelector('.metrics');homeMetrics.id='home-metrics';
-const headerHome=node('a','Home','home-button');headerHome.href='#overview';document.querySelector('header div').prepend(headerHome);
-for(const [target,label] of [['overview','Home'],['build','Progress'],['memory','Memory'],['operations','System'],['evidence','Evidence']]){const link=document.querySelector('nav a[href="#'+target+'"]');if(link)link.textContent=label;}
-const viewNames={overview:'HOME',chat:'CHAT',files:'FILES',voice:'VOICE',research:'RESEARCH',tasks:'TASKS',workbench:'PROJECTS',memory:'MEMORY',operations:'SYSTEM',inventory:'CAPABILITIES',build:'PROGRESS',evidence:'EVIDENCE','research-review':'RESEARCH REVIEW'};
-function applyView(resetScroll=false){
-  const requested=location.hash.slice(1)||'overview';const view=viewNames[requested]?requested:'overview';
-  document.body.dataset.view=view;document.querySelector('header>span').textContent='WORKSPACE / '+viewNames[view];
-  for(const section of document.querySelectorAll('main>section'))section.hidden=view==='overview'?section.id!=='home-shortcuts':section.id!==view;
-  homeMetrics.hidden=view!=='overview';
-  if(resetScroll)window.scrollTo({top:0,behavior:'auto'});
-}
-window.addEventListener('hashchange',()=>applyView(true));
-new MutationObserver(()=>applyView()).observe(document.querySelector('main'),{childList:true});
-applyView();
+// Keep the stable inventory section ID for the projection engine; the old
+// home-card launcher and hash-driven workspace selector are retired.
+const inventorySection=$('capabilities').closest('section');
+inventorySection.id='inventory';
 async function get(path){const r=await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(5000)});const data=await r.json();if(!r.ok)throw new Error(data.error||'Request failed');return data;}
 async function inspect(id){$('detail').textContent='Checking permission…';try{$('detail').textContent=JSON.stringify(await get('/api/inspect?id='+encodeURIComponent(id)),null,2);}catch(e){$('detail').textContent='Inspection unavailable: '+e.message;}}
 async function refresh(){if(busy||chatBusy)return;busy=true;$('refresh').disabled=true;try{const s=await get('/api/state'),c=s.checkpoint;chatToken=s.chat.csrf;$('file-folder').textContent=s.files.directory;$('file-preview').disabled=!s.files.enabled;$('send').disabled=false;$('chat-status').textContent=s.chat.configured?'Configured: '+s.chat.model+' · availability checked when sending':'Model is not configured';

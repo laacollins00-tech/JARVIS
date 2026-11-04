@@ -21,7 +21,6 @@ from jarvis.browser_service import (
     BrowserExecutionContext,
     BrowserService,
 )
-from jarvis.capability_adapters import CapabilityAdapters
 from jarvis.capability_registry import default_registry
 from jarvis.endpoint_registry import default_endpoints
 from jarvis.expansion_models import ObservationKind

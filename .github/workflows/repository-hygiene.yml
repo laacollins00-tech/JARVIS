@@ -1,0 +1,81 @@
+name: JARVIS Repository Hygiene
+on:
+  pull_request:
+    paths:
+      - 'jarvis/ui/**'
+      - 'jarvis/dashboard.py'
+      - 'tests/test_projection_assets.py'
+      - 'tests/test_repository_hygiene.py'
+      - 'tools/audit_repository_hygiene.py'
+      - '.github/workflows/repository-hygiene.yml'
+      - 'docs/implementation/REPOSITORY_CLEANOUT_2026-11-04.md'
+  workflow_dispatch:
+jobs:
+  static-and-unit:
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Prepare isolated test temp directory
+        shell: pwsh
+        run: |
+          $dir = Join-Path (Get-Location) '.runtime\ci-temp'
+          New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          "TMP=$dir" >> $env:GITHUB_ENV
+          "TEMP=$dir" >> $env:GITHUB_ENV
+          "TMPDIR=$dir" >> $env:GITHUB_ENV
+      - name: Install test requirements
+        run: python -m pip install -r requirements-dev.txt
+      - name: Compile complete codebase
+        run: python -m compileall -q jarvis tools tests
+      - name: Require no unused imports, redeclarations or dead locals
+        shell: pwsh
+        run: |
+          python -m pip install ruff==0.14.5
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ruff check jarvis tools tests --select F401,F811,F841 --output-format concise
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Inspect all tracked sources and reference graph
+        run: python tools/audit_repository_hygiene.py --strict
+      - name: Enforce cleanup and interface integration contracts
+        run: python -m unittest discover -s tests -p test_repository_hygiene.py -v
+      - name: Existing projection, Windows, and dashboard tests
+        shell: pwsh
+        run: |
+          python -m unittest discover -s tests -p test_projection_assets.py -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m unittest discover -s tests -p test_windows_endpoint.py -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m unittest discover -s tests -p test_dashboard.py -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Full Python regression
+        run: python -m pytest -q -p no:cacheprovider
+  browser-regression:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser test dependencies
+        run: npm install --no-save playwright@1.56.0
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Check all remaining UI JavaScript
+        run: |
+          for file in jarvis/ui/*.js; do node --check "$file"; done
+      - name: Real projected UI acceptance
+        run: node tests/projection_field.browser.cjs
+      - name: Voice privacy guard regression
+        run: node tests/voice_controls.cjs

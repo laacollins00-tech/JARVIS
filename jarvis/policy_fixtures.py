@@ -3,7 +3,7 @@ from dataclasses import dataclass, replace
 import secrets
 from uuid import uuid4
 
-from .policy import Denied, Policy, Request, digest
+from .policy import Denied, Request, digest
 
 
 @dataclass(frozen=True)

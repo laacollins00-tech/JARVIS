@@ -45,8 +45,13 @@ class FullSystemQualificationTests(unittest.TestCase):
             self.assertNotIn("confirmation", source.lower())
             self.assertNotIn("policy._put", source)
             self.assertNotIn("authorized=True", source)
-        composition = (ROOT / "jarvis/ui/composition-engine.js").read_text(encoding="utf-8")
-        self.assertNotIn("/api/", composition)
+        # The retired spatial composition script was removed. Check its active
+        # replacement instead: projection presentation must not grant authority.
+        projection = (ROOT / "jarvis/ui/projection.js").read_text(encoding="utf-8")
+        self.assertNotIn("policy._put", projection)
+        self.assertNotIn("authorized=True", projection)
+        self.assertNotIn("fetch('/api/", projection)
+        self.assertIn("form.requestSubmit()", projection)
 
     def test_session_continuity_text_voice_text_is_bounded(self):
         sessions = UnifiedSessionRegistry(max_recent_runs=2)

@@ -1,4 +1,6 @@
-# JARVIS UI Architecture Audit
+# JARVIS UI Architecture Audit (Historical Phase A)
+
+> This is an October 2, 2026 design snapshot. It does **not** describe the active November Projection Field interface; the old SpatialField/CompositionEngine browser implementation has been retired. Use `jarvis/ui/projection.js` and `projection.css` as the active UI source.
 
 **Audit date:** 2026-10-02  
 **Architecture revision:** 1 — SpatialField, transformation lineage, semantic resolution, and CompositionEngine  

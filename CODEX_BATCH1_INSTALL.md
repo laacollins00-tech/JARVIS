@@ -1,4 +1,6 @@
-# JARVIS Core Brain v1 — Batch 1 Codex Install
+# JARVIS Core Brain v1 — Batch 1 Codex Install (Historical)
+
+> **Archive only.** Batch 1 was integrated previously. Do not reinstall these files over the current checkout. See README.md and PROJECT_STATUS.md for the current implementation.
 
 Baseline: JARVIS-1.1.0-dev-bf-workbench-20261003T003234040275Z-source.zip
 

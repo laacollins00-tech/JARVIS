@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current": "Semantic Response Contract v1 implemented and bounded qualification passed; next is model bake-off v3, then production inference qualification and Section 10; Section 9 deferred",
+  "current": "Semantic Response Contract v1 remains implemented with bounded qualification; Projection Field UI and Windows launcher are merged and locally reviewed. Gemma 4 E4B is configured but live generation remains unqualified. Next: local inference and conversation testing, then governed capability integration. Section 9 deferred.",
   "scope": "Single-PC non-sensitive core; persistent local access; documented recovery limits",
   "milestones": [
     {

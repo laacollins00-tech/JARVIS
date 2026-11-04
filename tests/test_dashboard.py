@@ -1,6 +1,5 @@
 import http.client
 import json
-from pathlib import Path
 import shutil
 import threading
 import unittest

@@ -1,6 +1,5 @@
 from copy import deepcopy
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import replace
 import json
 from pathlib import Path
 import shutil
@@ -12,7 +11,6 @@ import unittest
 from uuid import uuid4
 
 from jarvis.configuration import Configuration
-from jarvis.contracts import canonical
 from jarvis.memory import Memory
 from jarvis.memory_fixtures import candidate, perform, request_for, run_memory_checks, seed_memory
 from jarvis.policy import Denied, Policy, digest
@@ -149,7 +147,7 @@ class MemoryTests(unittest.TestCase):
 
     def test_delete_excludes_before_cleanup_and_purges_all_versions_and_derivatives(self):
         source = self.add()
-        summary = self.add(kind="summary", provenance="derived", parents=[{"id": source["id"], "version": 1}])
+        self.add(kind="summary", provenance="derived", parents=[{"id": source["id"], "version": 1}])
         self.do("memory.correct", {"expected_version": 1, "candidate": {**source, "content": "Updated"}})
         excluded = self.do("memory.exclude", {"id": source["id"]})
         self.assertEqual(excluded["state"], "excluded_cleanup_pending")
