@@ -1,0 +1,60 @@
+name: JARVIS Projection Field Review
+on:
+  pull_request:
+    paths:
+      - 'jarvis/ui/projection.js'
+      - 'jarvis/ui/projection.css'
+      - 'jarvis/ui/index.html'
+      - 'jarvis/dashboard.py'
+      - 'tests/projection_field.browser.cjs'
+      - 'tests/test_projection_assets.py'
+      - '.github/workflows/projection-field.yml'
+jobs:
+  static-and-existing-controls:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare test temp directory
+        shell: pwsh
+        run: |
+          $dir = Join-Path (Get-Location) '.runtime\ci-temp'
+          New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          "TMP=$dir" >> $env:GITHUB_ENV
+          "TEMP=$dir" >> $env:GITHUB_ENV
+          "TMPDIR=$dir" >> $env:GITHUB_ENV
+      - name: Check JavaScript syntax
+        run: node --check jarvis/ui/projection.js
+      - name: Check projection asset contracts
+        run: python -m unittest -v tests.test_projection_assets
+      - name: Run existing dashboard security regressions
+        run: python -m unittest -v tests.test_dashboard
+      - name: Preserve voice privacy control contract
+        run: node tests/voice_controls.cjs
+  interaction-browser-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser test runtime
+        run: npm install --no-save playwright@1.56.0
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Verify real dashboard projection interactions
+        run: node tests/projection_field.browser.cjs
