@@ -96,7 +96,7 @@ class GovernedAppAgent:
                 return {"state": "cancelled", "steps": index, "receipts": receipts}
             inspect = ComputerAction(ComputerActionKind.UIA_INSPECT, target=app_id)
             try:
-                read_permit = self.authorizations(index, inspect)
+                read_permit = self.authorizations(2 * index + int(launch), inspect)
                 observation = self.computer.execute(inspect, authorization=read_permit)
                 if not isinstance(observation, dict) or observation.get("state") != "observed":
                     return {"state": "blocked_observation", "steps": index, "receipts": receipts}
@@ -133,7 +133,10 @@ class GovernedAppAgent:
                 verify_effect=self.verify_effect,
                 stop_requested=self.stop_requested,
             )
-            outcome = runner.execute([AppWorkflowStep(action, "model proposal")])
+            outcome = runner.execute(
+                [AppWorkflowStep(action, "model proposal")],
+                index_base=2 * index + int(launch) + 1,
+            )
             receipts.extend(outcome["receipts"])
             if outcome["state"] != "verified":
                 return {"state": outcome["state"], "steps": index + 1, "receipts": receipts}
