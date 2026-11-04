@@ -4,7 +4,6 @@ import sys,json,shutil
 from uuid import uuid4
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from jarvis.dashboard import Dashboard,ROOT
-from jarvis.relevance import select_context
 root=ROOT/'.runtime'/('memory-live-'+str(uuid4()));root.mkdir()
 for name in ['project_status.json','local_model.json']:shutil.copyfile(ROOT/name,root/name)
 app=Dashboard(root)
