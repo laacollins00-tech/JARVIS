@@ -1,12 +1,10 @@
 """Fixed local-only adapter. No proxy, redirects, tools, cloud or fallback."""
 import http.client
-import json
 import socket
 from threading import Timer
 
 from .contracts import canonical, strict_json
 from .errors import FoundationError
-from .intelligence import Route
 from .policy import AI_OPERATIONS, check, digest
 
 # Shared with the synthetic-policy route gate; changing providers may not reuse old grants.
