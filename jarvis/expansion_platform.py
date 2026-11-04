@@ -163,6 +163,74 @@ class ExpansionPlatform:
         )
         self.quest = register_quest(self.endpoints)
 
+    def configure_preview_app_permission_authority(self, authority):
+        """Explicit trusted-host preview only; never override existing security.
+
+        This does not authenticate a Windows user or create production rights.
+        Only opt in after local operator enrollment; launch/UIA also require
+        explicit app enrollment, scoped grants and per-action permits.
+        """
+        from .app_permissions import ApplicationPermissionAuthority
+        if not isinstance(authority, ApplicationPermissionAuthority):
+            raise TypeError("ApplicationPermissionAuthority required")
+        if self.computer.authorizer is not None:
+            raise PermissionError("existing computer authorizer cannot be replaced")
+        if self.computer.driver is None:
+            raise RuntimeError("computer driver unavailable")
+        status = authority.status()
+        if not status["enrolled"] or status["stopped"]:
+            raise PermissionError("active trusted operator enrollment required")
+        self.computer.authorizer = authority.authorize
+        return self.computer
+
+    def configure_approved_app_launch(self, catalog, *, foreground_identity=None):
+        """Trusted-host opt-in only; no model-facing setup or new authority.
+
+        The existing independent computer authorizer stays mandatory.
+        Enrolled executable identity must match foreground process identity
+        immediately before keyboard or pointer input is submitted.
+        """
+        from .app_launch import ApprovedAppCatalog, ApprovedWindowsAppDriver
+        from .foreground_app_guard import ForegroundAppGuard
+        from .uia_app_driver import UIAutomationDispatchDriver
+        if not isinstance(catalog, ApprovedAppCatalog):
+            raise TypeError("ApprovedAppCatalog required")
+        if self.computer.authorizer is None or self.computer.driver is None:
+            raise PermissionError("qualified driver and external authorizer required")
+        if isinstance(
+            self.computer.driver, (ApprovedWindowsAppDriver, UIAutomationDispatchDriver)
+        ):
+            raise RuntimeError("app launch already configured")
+        guarded = ForegroundAppGuard(
+            self.computer.driver, catalog, identity=foreground_identity
+        )
+        self.computer.driver = ApprovedWindowsAppDriver(guarded, catalog)
+        return self.computer
+
+    def configure_approved_app_uia(self, catalog, *, foreground_identity=None,
+                                   uia_backend=None):
+        """Trusted-host opt-in to semantic UI controls; authorization stays external.
+
+        Requires launch/input guard configuration to be complete first.
+        Does not enroll apps, grant rights, expose a model tool, or start a process.
+        """
+        from .app_launch import ApprovedAppCatalog, ApprovedWindowsAppDriver
+        from .uia_app_driver import GovernedUIAutomationDriver, UIAutomationDispatchDriver
+        if not isinstance(catalog, ApprovedAppCatalog):
+            raise TypeError("ApprovedAppCatalog required")
+        if self.computer.authorizer is None:
+            raise PermissionError("external computer authorizer required")
+        current = self.computer.driver
+        if not isinstance(current, ApprovedWindowsAppDriver):
+            raise RuntimeError("configure_approved_app_launch must run first")
+        if current.catalog is not catalog:
+            raise PermissionError("catalog identity must match launch guard")
+        uia = GovernedUIAutomationDriver(
+            catalog, identity=foreground_identity, backend=uia_backend
+        )
+        self.computer.driver = UIAutomationDispatchDriver(current, uia)
+        return self.computer
+
     def configure_perception_stop(self, stop_requested):
         self.advanced_perception.stop_requested = stop_requested
         return self.advanced_perception

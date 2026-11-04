@@ -15,6 +15,10 @@ class ComputerActionKind(str, Enum):
     TYPE_TEXT = "type_text"
     KEY_PRESS = "key_press"
 
+    UIA_INSPECT = "uia_inspect"
+    UIA_INVOKE = "uia_invoke"
+    UIA_SET_VALUE = "uia_set_value"
+
 
 @dataclass(frozen=True)
 class ComputerAction:
