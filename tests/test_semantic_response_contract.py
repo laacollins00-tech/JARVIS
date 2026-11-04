@@ -249,14 +249,14 @@ def test_no_private_context_or_policy_access_in_renderer():
     assert 'secret' not in json.dumps(out.metadata())
 
 
-def test_production_model_and_configuration_preserved():
+def test_selected_local_model_and_configuration_are_consistent():
     from jarvis.local_ai import MODEL,local_request,SYSTEM
     root=Path(__file__).resolve().parents[1]
-    assert MODEL == 'qwen3.5:0.8b'
+    assert MODEL == 'gemma4:e4b-it-q4_K_M'
     assert json.loads((root/'local_model.json').read_text())['model']==MODEL
     assert '11435' in inspect.getsource(local_request)
     assert '11434' not in inspect.getsource(local_request)
-    assert 'You are JARVIS, a small local text assistant.' in SYSTEM
+    assert 'You are JARVIS, a local text assistant.' in SYSTEM
 
 
 def test_unavailable_is_explicit():
