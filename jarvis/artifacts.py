@@ -8,7 +8,6 @@ import re
 from uuid import uuid4
 
 from .contracts import canonical, identifier
-from .errors import FoundationError
 from .policy import FILE_OPERATIONS, Request, check, digest
 
 
