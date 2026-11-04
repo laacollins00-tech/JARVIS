@@ -73,7 +73,8 @@ class ConversationRecoveryTests(unittest.TestCase):
         messages = self.backend.calls[-1][0]
         self.assertEqual([m["role"] for m in messages],
                          ["system", "user", "assistant", "user"])
-        self.assertIn("Copper", messages[-2]["content"])
+        self.assertIn("Copper", messages[-3]["content"])
+        self.assertEqual(messages[-2]["role"], "assistant")
         turns = self.app.chat_preview.view(token)["turns"]
         self.assertEqual(len(turns), 2)
 
