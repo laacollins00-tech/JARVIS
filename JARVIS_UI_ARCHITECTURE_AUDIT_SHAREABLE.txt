@@ -1,4 +1,6 @@
-JARVIS UI ARCHITECTURE AUDIT
+JARVIS UI ARCHITECTURE AUDIT (HISTORICAL PHASE A)
+
+Historical October 2, 2026 reference. The original SpatialField/CompositionEngine browser implementation was retired after the Projection Field became the active interface. For current code, see jarvis/ui/projection.js and jarvis/ui/projection.css.
 
 PHASE A REPOSITORY AUDIT
 
