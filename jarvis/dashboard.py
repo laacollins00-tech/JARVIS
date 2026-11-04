@@ -523,7 +523,10 @@ class Handler(BaseHTTPRequestHandler):
         url = urlsplit(self.path)
         app = self.server.app
         try:
-            if url.path == '/api/state':
+            if url.path == '/api/chat-status':
+                from .local_ai import local_model_health
+                self.reply(200, local_model_health(app.root))
+            elif url.path == '/api/state':
                 self.reply(200, app.state())
             elif url.path == '/api/health':
                 self.reply(200, app.maintenance.health())
