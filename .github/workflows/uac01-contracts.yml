@@ -8,6 +8,7 @@ on:
       - 'jarvis/app_workflow.py'
       - 'jarvis/app_agent.py'
       - 'jarvis/app_permissions.py'
+      - 'jarvis/app_proposer.py'
       - 'jarvis/computer_interaction.py'
       - 'jarvis/expansion_platform.py'
       - 'tests/test_app_launch.py'
@@ -15,6 +16,7 @@ on:
       - 'tests/test_app_workflow.py'
       - 'tests/test_app_agent.py'
       - 'tests/test_app_permissions.py'
+      - 'tests/test_app_proposer.py'
       - 'tests/test_uac01_readiness.py'
       - 'tools/check_uac01_windows_readiness.py'
       - '.github/workflows/uac01-contracts.yml'
@@ -33,9 +35,9 @@ jobs:
         with:
           python-version: '3.12'
       - name: Compile modified modules
-        run: python -m py_compile jarvis/app_launch.py jarvis/foreground_app_guard.py jarvis/uia_app_driver.py jarvis/app_workflow.py jarvis/app_agent.py jarvis/app_permissions.py jarvis/computer_interaction.py jarvis/expansion_platform.py
+        run: python -m py_compile jarvis/app_launch.py jarvis/foreground_app_guard.py jarvis/uia_app_driver.py jarvis/app_workflow.py jarvis/app_agent.py jarvis/app_permissions.py jarvis/app_proposer.py jarvis/computer_interaction.py jarvis/expansion_platform.py
       - name: Focused security contract tests
-        run: python -m unittest -v tests.test_app_launch tests.test_uia_app_driver tests.test_app_workflow tests.test_app_agent tests.test_app_permissions tests.test_uac01_readiness
+        run: python -m unittest -v tests.test_app_launch tests.test_uia_app_driver tests.test_app_workflow tests.test_app_agent tests.test_app_permissions tests.test_app_proposer tests.test_uac01_readiness
 
   regression:
     runs-on: windows-latest
