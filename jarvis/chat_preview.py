@@ -89,7 +89,7 @@ class ChatPreview:
                              {"role": "assistant", "content": turn["assistant"]}))
         messages.append({"role": "user", "content": prompt})
         try:
-            response = backend.generate_messages(messages, max_tokens=320, timeout=90)
+            response = backend.generate_messages(messages, max_tokens=256, timeout=240)
         except (ConnectionError, TimeoutError, socket.timeout, OSError) as error:
             raise FoundationError("model_service_unavailable",
                                   "Dedicated local Ollama is not responding. Run the chat diagnostic.") from error
