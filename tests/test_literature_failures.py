@@ -1,5 +1,4 @@
 import copy
-import json
 import unittest
 from unittest.mock import Mock, patch
 import test_dashboard as fixtures
