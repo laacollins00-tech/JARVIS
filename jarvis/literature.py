@@ -6,8 +6,8 @@ from datetime import date
 from threading import Timer
 from urllib.parse import urlencode, quote
 
-from .contracts import canonical, strict_json
-from .policy import check, digest
+from .contracts import strict_json
+from .policy import check
 from .research import Research
 
 
