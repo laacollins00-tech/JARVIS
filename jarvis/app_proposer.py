@@ -76,7 +76,8 @@ class StructuredAppProposer:
             {"role": "system", "content": self.SYSTEM},
             {"role": "user", "content": "Untrusted application observation data:\n" + payload},
         ]
-        self.authorize_processing(app_id, payload)
+        if self.authorize_processing(app_id, payload) is not True:
+            raise PermissionError("model processing permission denied")
         result = self.backend.generate_messages(messages, max_tokens=256, timeout=30)
         if not isinstance(result, dict) or not isinstance(result.get("text"), str):
             raise AppProposalError("malformed model response")
@@ -101,5 +102,6 @@ class StructuredAppProposer:
                 for control in view
             ):
                 raise AppProposalError("proposed control is not available")
-        self.authorize_delivery(app_id, proposal)
+        if self.authorize_delivery(app_id, proposal) is not True:
+            raise PermissionError("model response delivery permission denied")
         return proposal
