@@ -1,6 +1,5 @@
 from copy import deepcopy
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import replace
 import json
 from pathlib import Path
 import shutil
@@ -12,7 +11,6 @@ import unittest
 from uuid import uuid4
 
 from jarvis.configuration import Configuration
-from jarvis.contracts import canonical
 from jarvis.memory import Memory
 from jarvis.memory_fixtures import candidate, perform, request_for, run_memory_checks, seed_memory
 from jarvis.policy import Denied, Policy, digest
@@ -100,7 +98,7 @@ class MemoryTests(unittest.TestCase):
 
     def test_correction_invalidates_all_summary_descendants_and_retains_identity(self):
         source = self.add()
-        summary = self.add(kind="summary", provenance="derived", parents=[{"id": source["id"], "version": 1}])
+        self.add(kind="summary", provenance="derived", parents=[{"id": source["id"], "version": 1}])
         descendant = self.add(kind="summary", provenance="derived", parents=[{"id": summary["id"], "version": 1}])
         corrected = {**source, "content": "Corrected codename Indigo"}
         self.do("memory.correct", {"expected_version": 1, "candidate": corrected})
