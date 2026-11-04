@@ -19,16 +19,14 @@ The launcher:
 - opens only `http://127.0.0.1:8765/` with the fixed `--app` argument; and
 - writes dashboard startup output to `.runtime/endpoint/dashboard.log`.
 
-The resulting window contains Overview, Chat, Files, Voice, Research, Tasks,
-Projects/Writing, Memory, Operations, and Evidence. A separate Tk status panel is
-retained only as a diagnostic option through
-`.venv\Scripts\python.exe -m jarvis.windows_endpoint --control`.
+The full app now uses the same **Projection Field** dashboard as the browser:
+it starts empty, permits intentional non-overlapping summon, top-edge drag,
+custom geometry, Inspect/Return, Minimize/Restore and Stow. Its instruments
+continue using existing backend controls and their permission boundaries.
 
-The default route is a compact **JARVIS Home** with eight large shortcuts: Chat,
-Files, Voice, Research, Tasks, Projects, Memory, and System. A shortcut displays
-only that focused workspace in the same window. The header and sidebar Home links
-restore the shortcut grid. Progress, Evidence, and Research Review remain
-available from the sidebar without crowding the home grid.
+A separate historical Tk status panel remains available **for diagnostics only**
+through `.venv\\Scripts\\python.exe -m jarvis.windows_endpoint --control`;
+it is not the full application interface.
 
 The loopback server refuses address reuse, preventing multiple dashboard
 instances from binding port 8765. The existing single-thread control model is
@@ -64,3 +62,34 @@ the workflow inside the same app window, Home restored the shortcut grid, and th
 desktop and compact navigation layouts were inspected after the sidebar
 correction. A live listener check confirmed one healthy server and rejection of a
 second bind.
+
+## Ensuring the Windows app matches the new dashboard
+
+The Windows launcher verifies the actual server responses for `/`,
+`/projection.js`, and `/projection.css` match the files in **this
+repository checkout**. A different or outdated JARVIS instance listening
+on port 8765 is rejected with an actionable error, not silently displayed.
+The launcher does not force-stop another server or enlarge its permissions.
+
+The full app runs in a dedicated persistent Microsoft Edge profile in
+`.runtime/endpoint/edge-projection-profile/`. It opens
+`http://127.0.0.1:8765/?ui=projection` in standalone app mode. This
+avoids reusing an old installed Edge/PWA app session. The standalone app
+profile has its own UI-local preferences and window geometry, but it connects
+to the exact same local backend, tasks, and records as the normal Edge page.
+This does not imply cloud sync.
+
+If an older Windows shortcut still opens a previous app installation,
+replace or re-pin that shortcut to **Jarvis Windows Endpoint.cmd** from the
+up-to-date JARVIS repository. Updating source does not rewrite previously
+installed Windows Start menu or taskbar shortcuts.
+
+After merge: switch GitHub Desktop to `main`, fetch/pull, stop the old
+dashboard process (Ctrl+C in its terminal), then open
+`Jarvis Windows Endpoint.cmd`. The launcher checks the actual served UI.
+For an error, review `.runtime/endpoint/app-error.log` and the Windows
+error dialog. Investigate an occupied port rather than killing an unknown
+process.
+
+The historical `--control` window is titled **Legacy Endpoint Diagnostics**
+so its native status panel cannot be confused with the projection UI.
