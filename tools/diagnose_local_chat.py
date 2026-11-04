@@ -25,7 +25,7 @@ def diagnose(root=ROOT, *, probe=False):
         response = backend.generate_messages(
             [{"role": "system", "content": "Answer briefly. This is a local connection probe."},
              {"role": "user", "content": "Say hello."}],
-            max_tokens=96, timeout=90,
+            max_tokens=96, timeout=240,
         )
         if (type(response) is not dict
                 or type(response.get("text")) is not str or not response["text"].strip()
@@ -36,7 +36,7 @@ def diagnose(root=ROOT, *, probe=False):
                 "next_step": "Local model responded; now validate the browser conversation flow."}
     except TimeoutError:
         return {**report, "state": "generation_timeout", "generation_tested": True,
-                "next_step": "CPU inference exceeded 90 seconds. Review model size and context budget."}
+                "next_step": "CPU inference exceeded 240 seconds. Review model size and context budget."}
     except (OSError, ValueError, KeyError, TypeError, ConnectionError):
         return {**report, "state": "generation_failed", "generation_tested": True,
                 "next_step": "Read the dedicated Ollama stderr log; no automatic retry attempted."}
