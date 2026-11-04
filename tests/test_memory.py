@@ -98,7 +98,7 @@ class MemoryTests(unittest.TestCase):
 
     def test_correction_invalidates_all_summary_descendants_and_retains_identity(self):
         source = self.add()
-        self.add(kind="summary", provenance="derived", parents=[{"id": source["id"], "version": 1}])
+        summary = self.add(kind="summary", provenance="derived", parents=[{"id": source["id"], "version": 1}])
         descendant = self.add(kind="summary", provenance="derived", parents=[{"id": summary["id"], "version": 1}])
         corrected = {**source, "content": "Corrected codename Indigo"}
         self.do("memory.correct", {"expected_version": 1, "candidate": corrected})
@@ -147,7 +147,7 @@ class MemoryTests(unittest.TestCase):
 
     def test_delete_excludes_before_cleanup_and_purges_all_versions_and_derivatives(self):
         source = self.add()
-        summary = self.add(kind="summary", provenance="derived", parents=[{"id": source["id"], "version": 1}])
+        self.add(kind="summary", provenance="derived", parents=[{"id": source["id"], "version": 1}])
         self.do("memory.correct", {"expected_version": 1, "candidate": {**source, "content": "Updated"}})
         excluded = self.do("memory.exclude", {"id": source["id"]})
         self.assertEqual(excluded["state"], "excluded_cleanup_pending")
