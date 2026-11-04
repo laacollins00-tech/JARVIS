@@ -1,6 +1,5 @@
 """Repository hygiene guardrails: no retired UI at runtime, no broken asset graph."""
 from __future__ import annotations
-import importlib.util
 import json
 from pathlib import Path
 import subprocess
