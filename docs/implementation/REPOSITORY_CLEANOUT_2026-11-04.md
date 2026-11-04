@@ -9,7 +9,7 @@
 - Checked file hashes for exact duplicates, Python AST syntax and repeat definitions, client-side scripts/styles referenced by HTML and dynamic script injection, tracked cache/binary junk, and static Python import references.
 - Reviewed the executable entry points in `jarvis/ui/index.html`, `jarvis/dashboard.py`, `jarvis/ui/app.js`, and the Windows launcher; checked live-module ownership of chat, file confirmation, tasks, research, voice and persistent Stop controls.
 - Recorded Python "orphan" findings as **review candidates only**; reflection, subprocess invocation and plugin wiring are legitimate dynamic uses and must not be mass-deleted.
-- Added an advisory Ruff F401/F811/F841 pass for unused imports and definitions. The build remains governed by behavior and regression tests, not by an automatic autofix.
+- Ran Ruff across `jarvis/`, `tests/`, and `tools/` with F401/F811/F841. The initial 43 findings were reviewed and addressed: unused imports, a redundant function-local import, dead test variables, and a callback whose exception binding was made explicit. Ruff is now a required CI gate. No broad automatic code deletion was used.
 
 ## Verified removed code
 
@@ -31,6 +31,10 @@ The **10 deleted UI files** account for **43,699 source characters**. Removed la
 - **`jarvis/voice_engine.py`** is not statically imported, but is invoked by `jarvis/voice.py` as `python -m jarvis.voice_engine`. It is *active*, not junk. The audit now accounts for such dynamic module references.
 - **Historical blueprints, evidence JSON, test transcripts, and handoff documents** are intentionally retained. Deleting them would erase provenance and compromise audits; dated headers now distinguish older instructions from current source.
 - `.runtime/`, `.venv/`, `deliverables/`, `backups/`, voice models, user files and account permissions were not touched. These are outside Git and cannot be audited through a GitHub-only source pass.
+
+## Additional Python cleanout
+
+The first Ruff inventory identified **43** F401/F811/F841 findings across production modules, tests, and tools. These were addressed selectively, preserving the side effects of test setup calls. In `dashboard.py`, a redundant local `canonical` import was removed in favor of the existing top-level import. In the model qualification harness, an exception captured by a callback is now bound as a default argument, preventing later exception-scope clearing from invalidating it. All three lint rule classes are now enforced by CI.
 
 ## Repository-wide findings
 
