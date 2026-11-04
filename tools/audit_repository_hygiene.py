@@ -111,6 +111,9 @@ def audit(root: Path = ROOT):
                 py_syntax_errors.append({"file": rel, "line": exc.lineno, "error": exc.msg})
                 continue
             python_referenced |= _python_refs(tree)
+            # Python subprocess entrypoints (python -m jarvis.voice_engine) and
+            # importlib imports are code dependencies even without a static import.
+            python_referenced.update(re.findall(r'jarvis\.([A-Za-z_][A-Za-z0-9_]*)', text))
             duplicates = []
             _duplicates_in_scope(tree.body, rel, duplicates)
             for d in duplicates:
