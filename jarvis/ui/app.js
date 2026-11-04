@@ -57,7 +57,7 @@ let chatAbort=null;
 let sessionToken=sessionStorage.getItem('jarvis-session')||localStorage.getItem('jarvis-saved-session')||'';
 let previewToken='';
 const isConversation=()=>$('chat-mode').value==='conversation';
-async function post(path,data,signal=AbortSignal.timeout(100000)){
+async function post(path,data,signal=AbortSignal.timeout(265000)){
   const response=await fetch(path,{
     method:'POST',
     headers:{'Content-Type':'application/json','X-Jarvis-Token':chatToken},
@@ -164,13 +164,13 @@ $('chat-form').onsubmit=async event=>{
   $('refresh').disabled=true;$('new-chat').disabled=true;
   showChatTool(null);
   $('answer').textContent='Processing your request…';
-  $('chat-status').textContent=preview?'Local text-only inference · up to 90 seconds':
-    'Governed command processing · up to 90 seconds';
+  $('chat-status').textContent=preview?'Local Gemma conversation · up to 4 minutes':
+    'Governed command processing · up to 4 minutes';
   const interactionSource=window.pendingInteractionSource||'text';
   window.pendingInteractionSource='text';
   const prompt=$('prompt').value;
   try{
-    const signal=AbortSignal.any([chatAbort.signal,AbortSignal.timeout(100000)]);
+    const signal=AbortSignal.any([chatAbort.signal,AbortSignal.timeout(265000)]);
     if(preview){
       const prepared=await post('/api/chat-preview',{action:'prepare',session:previewToken||null},signal);
       previewToken=prepared.session;

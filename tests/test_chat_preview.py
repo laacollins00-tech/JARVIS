@@ -60,7 +60,8 @@ class ConversationRecoveryTests(unittest.TestCase):
         self.assertEqual(len(self.backend.calls), 1)
         messages, options = self.backend.calls[0]
         self.assertNotIn("tools", options)
-        self.assertEqual(options["max_tokens"], 320)
+        self.assertEqual(options["max_tokens"], 256)
+        self.assertEqual(options["timeout"], 240)
         self.assertEqual([m["role"] for m in messages], ["system", "user"])
         self.assertNotIn("synthetic_memory", str(messages))
         self.assertNotIn("personal_memory", str(messages))
