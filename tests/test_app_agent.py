@@ -100,6 +100,16 @@ class AgentTests(unittest.TestCase):
         self.assertEqual(len(self.driver.effects), 1)
         self.assertEqual(self.driver.effects[0].kind, ComputerActionKind.OPEN_APPROVED_APP)
 
+
+    def test_unique_authorization_indices_across_launch_reads_effects(self):
+        numbers = []
+        def authority(index, action):
+            numbers.append(index)
+            return action.kind.value
+        response = self.agent(auth=authority).run("Save", "example", launch=True)
+        self.assertEqual(response["state"], "verified")
+        self.assertEqual(numbers, [0, 1, 2, 3])
+
     def test_stop_prevents_read_and_effect(self):
         response = self.agent(stop=lambda: True).run("Save", "example")
         self.assertEqual(response["state"], "cancelled")
