@@ -2,7 +2,7 @@ from dataclasses import replace
 import unittest
 
 from jarvis.errors import FoundationError
-from jarvis.intelligence import Conversation, Route, Limits
+from jarvis.intelligence import Conversation, Route
 
 
 class Backend:
