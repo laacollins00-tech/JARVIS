@@ -68,7 +68,6 @@ def _python_refs(tree):
 
 def audit(root: Path = ROOT):
     files = source_paths(root)
-    reported = {}
     by_sha = defaultdict(list)
     bytes_by_group = defaultdict(int)
     python_modules = set()
