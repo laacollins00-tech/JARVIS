@@ -1,6 +1,6 @@
 # UAC-01 — Governed Windows Application Control
 
-Status: **feature branch implementation / draft PR #3; not qualified on the user's Windows machine; not production enabled**.
+Status: **reviewable development component in PR #3; opt-in and disabled by default; not qualified for production or live autonomous app control**.
 
 ## Intended user outcome
 
@@ -61,17 +61,32 @@ Any caller-supplied planner or verification callback is only as trustworthy as t
 ## Verification commands
 
 ```
-python -m py_compile jarvis/app_launch.py jarvis/foreground_app_guard.py jarvis/uia_app_driver.py jarvis/app_workflow.py jarvis/computer_interaction.py jarvis/expansion_platform.py
-python -m unittest -v tests.test_app_launch tests.test_uia_app_driver tests.test_app_workflow tests.test_app_agent
+python -m py_compile jarvis/app_launch.py jarvis/foreground_app_guard.py jarvis/uia_app_driver.py jarvis/app_workflow.py jarvis/app_agent.py jarvis/app_permissions.py jarvis/app_proposer.py jarvis/computer_interaction.py jarvis/expansion_platform.py
+python -m unittest -v tests.test_app_launch tests.test_uia_app_driver tests.test_app_workflow tests.test_app_agent tests.test_app_permissions tests.test_app_proposer tests.test_uac01_readiness
 python -m unittest discover -s tests
+python -m pytest -q tests/test_semantic_response_contract.py
 ```
 
-**Verification evidence:** The test cases and workflow are committed, but a passing CI run or local Windows test result has not yet been obtained. Do not merge or deploy on the strength of test source alone.
+**Verification evidence:** Windows CI passed on prior branch revisions. Recheck the latest commit's focused, full-unittest, and pytest jobs in the PR before merging. These do **not** replace live Windows desktop qualification or security review.
 
-## Merge-readiness evidence (2026-11-03)
+## Development merge acceptance (2026-11-03)
 
 GitHub Actions has produced passing focused and repository-level Windows suites on prior branch revisions; current HEAD must pass again after any change. A passing CI suite is necessary but not sufficient for production authorization or real UI control.
 
 The opt-in diagnostic `python tools/check_uac01_windows_readiness.py` is read-only: it only confirms the optional pywinauto provider can be constructed and reports whether the foreground HWND/PID can be observed on the owner's actual Windows desktop. It does not launch apps, inspect private controls, or authorize effects. Run it from the repository root with JARVIS's Python environment after separately installing the optional `pywinauto` dependency on a trusted host. Its `ready_for_live_effects` field remains false even when both diagnostic checks pass.
 
 **Merge decision:** this PR can be reviewed as an inert, opt-in, permission-gated *development substrate* after all CI checks pass and an experienced reviewer checks the trust boundaries. It cannot be merged with a release claim of universal autonomy, production-ready application permissions, or complete real-device qualification. The app-control feature must remain off by default; production enablement requires its separate milestones and documented operator acceptance.
+
+
+### Definition of development-ready (NOT production-ready)
+- [x] All new effectful paths remain off by default; trusted-host enrollment is explicit.
+- [x] No LLM-generated text is executed as a shell command or treated as authorization.
+- [x] Existing ComputerInteractionService authorization is required and cannot be overwritten by the preview authority.
+- [x] Unrecognized/mismatched app targets fail closed; the driver does not claim observed success for submitted inputs.
+- [x] Automated unit and regression checks exist on Windows CI, including expiry, replay, revocation, stop and malformed AI proposals.
+- [ ] Latest PR-head CI passes all required jobs (verify after the last commit).
+- [ ] At least one human/security reviewer accepts the opt-in preview-only scope.
+- [ ] Repository owner authorizes merge. Merging must not activate preview grants or deploy a live agent.
+
+### After development merge (tracked separately)
+Do not market this component as universal autonomous control. Production authorization, operating-system identity, live GUI evaluation and verified effect receipts are prerequisites for enabling it. Do not automatically enroll apps or mint owner credentials from an AI/HTTP request.
