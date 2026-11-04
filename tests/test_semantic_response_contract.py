@@ -4,7 +4,6 @@ from dataclasses import replace
 import inspect
 import json
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 
@@ -23,7 +22,6 @@ from jarvis.capability_registry import CapabilityRegistry
 from jarvis.intelligence import Conversation, Route
 from jarvis.response_assembler import ResponseAssembler
 from jarvis.unified_jarvis import UnifiedJarvis
-from jarvis.errors import FoundationError
 
 
 @pytest.mark.parametrize('state', list(S))
