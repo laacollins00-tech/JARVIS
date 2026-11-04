@@ -569,7 +569,7 @@ class Handler(BaseHTTPRequestHandler):
                 if body.startswith((b'\xff\xfe', b'\xfe\xff')):
                     body = body.decode('utf-16').encode('utf-8')
                 self.reply(200, body, 'text/plain')
-            elif url.path in {'/', '/app.js', '/extensions.js', '/voice.js', '/research-workbench.js', '/workbench.js', '/research-review.js', '/style.css', '/phase-b.css', '/complete-ui.css', '/ui-state.js', '/spatial-object.js', '/spatial-field.js', '/composition-engine.js', '/primitives.js', '/transitions.js', '/workspace-shell.js', '/complete-ui.js'}:
+            elif url.path in {'/', '/app.js', '/extensions.js', '/voice.js', '/research-workbench.js', '/workbench.js', '/research-review.js', '/style.css', '/phase-b.css', '/complete-ui.css', '/ui-state.js', '/spatial-object.js', '/spatial-field.js', '/composition-engine.js', '/primitives.js', '/transitions.js', '/workspace-shell.js', '/complete-ui.js', '/projection.css', '/projection.js'}:
                 name = 'index.html' if url.path == '/' else url.path[1:]
                 mime = 'text/html' if name=='index.html' else 'text/css' if name.endswith('.css') else 'text/javascript'
                 self.reply(200, (ROOT / 'jarvis/ui' / name).read_bytes(), mime)
