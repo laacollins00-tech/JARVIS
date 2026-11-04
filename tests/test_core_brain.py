@@ -1,4 +1,3 @@
-from types import SimpleNamespace
 from jarvis.orchestration_models import *
 from jarvis.capability_registry import default_registry
 from jarvis.intent_router import IntentRouter
