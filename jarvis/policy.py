@@ -14,6 +14,7 @@ from uuid import uuid4
 
 from .contracts import canonical, fields, identifier, positive, strict_json
 from .errors import FoundationError
+from .local_model_identity import PROCESSING as LOCAL_MODEL_PROCESSING
 
 POLICY_VERSION = "synthetic-policy-v2"
 OPERATIONS = {"fixture.read", "fixture.output"}
@@ -197,7 +198,7 @@ class Policy:
               and request.audience in resource["audiences"], "privacy_denied")
         # No private/cloud routes exist in this qualification slice, even if a fixture grant names one.
         eligible_route = (request.processing == "local-fixture" if request.operation not in AI_OPERATIONS
-                          else request.processing == "local-ollama-qwen3.5-0.8b")
+                          else request.processing == LOCAL_MODEL_PROCESSING)
         if request.operation in FILE_OPERATIONS:
             eligible_route = request.processing == 'local-deliverables'
         if request.operation in DEVICE_OPERATIONS:
