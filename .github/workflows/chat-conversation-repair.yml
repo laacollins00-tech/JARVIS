@@ -45,6 +45,19 @@ jobs:
         run: python -m compileall -q jarvis tools tests
       - name: Syntax-check browser application
         run: node --check jarvis/ui/app.js
+      - name: Existing voice and UI controls regression
+        run: node tests/voice_controls.cjs
+      - name: Parse PowerShell dashboard launcher without executing it
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $errors = $null
+          $target = (Resolve-Path 'Start Dashboard.ps1').Path
+          [System.Management.Automation.Language.Parser]::ParseFile($target, [ref]$tokens, [ref]$errors) | Out-Null
+          if ($errors.Count -gt 0) {
+            $errors | ForEach-Object { Write-Error $_.Message }
+            exit 1
+          }
       - name: Dedicated conversation and service diagnostic contracts
         run: python -m unittest -v tests.test_chat_preview
       - name: Full Python unittest regression
