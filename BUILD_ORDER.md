@@ -1,9 +1,17 @@
-# Current development sequence — 2026-10-18
+# JARVIS development sequence — updated 2026-11-04
 
-`PROJECT_STATUS.md` is the canonical current reference. The ordered next work is
-repository baseline repair, Semantic Response Contract v1, model bake-off v3,
-production inference integration and qualification, then Section 10 personality.
-Section 9 remains deferred. Production stays `qwen3.5:0.8b` on port 11435.
+`PROJECT_STATUS.md` is the canonical current reference. Repository baseline
+repair and Semantic Response Contract v1 have been implemented and boundedly
+qualified. The Projection Field interface and matched Windows launcher are
+merged on `main`. The next work is real local-model generation qualification,
+governed capability integration, and then the remaining production inference
+and Section 10 personality milestones; Section 9 remains deferred.
+
+The current *configured development model* is `gemma4:e4b-it-q4_K_M`
+on loopback port 11435. This is **not** a claim that real on-PC generation,
+model bake-off v3, or production inference qualification has passed.
+Older Qwen references below are historical and do not override
+`local_model.json`.
 
 The canonical GitHub-linked checkout is `C:\Users\dakur\Documents\GitHub\JARVIS`.
 `main` has an initial commit and an `origin` remote. Ignored local stores are not
