@@ -65,10 +65,13 @@ class AppWorkflowRunner:
             if not isinstance(step.action.target, str) or not step.action.target:
                 raise AppWorkflowError("every step requires an enrolled target app")
 
-    def execute(self, steps):
+    def execute(self, steps, *, index_base=0):
         self._validate(steps)
+        if type(index_base) is not int or not 0 <= index_base <= 1000:
+            raise AppWorkflowError("bounded step index required")
         receipts = []
-        for index, step in enumerate(steps):
+        for relative_index, step in enumerate(steps):
+            index = index_base + relative_index
             fingerprint = self._identifier(step)
             if self.stop_requested():
                 return {"state": "cancelled", "next_step": index, "receipts": receipts}
@@ -104,4 +107,4 @@ class AppWorkflowRunner:
             })
             if not verified:
                 return {"state": "uncertain", "next_step": index, "receipts": receipts}
-        return {"state": "verified", "next_step": len(steps), "receipts": receipts}
+        return {"state": "verified", "next_step": index_base + len(steps), "receipts": receipts}
