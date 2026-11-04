@@ -10,7 +10,10 @@ class ProjectionContracts(unittest.TestCase):
         html = (UI / 'index.html').read_text(encoding='utf-8')
         self.assertIn('<link rel="stylesheet" href="/projection.css">', html)
         self.assertIn('<script src="/projection.js" defer></script>', html)
-        self.assertLess(html.index('/complete-ui.js'), html.index('/projection.js'))
+        self.assertLess(html.index('/app.js'), html.index('/projection.js'))
+        self.assertNotIn('/complete-ui.js', html)
+        self.assertNotIn('/phase-b.css', html)
+        self.assertNotIn('/workspace-shell.js', html)
 
     def test_projections_use_real_existing_controls(self):
         script = (UI / 'projection.js').read_text(encoding='utf-8')
