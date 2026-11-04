@@ -1,0 +1,26 @@
+name: JARVIS Windows Projection App
+on:
+  pull_request:
+    paths:
+      - 'jarvis/windows_endpoint.py'
+      - 'Jarvis Windows Endpoint.cmd'
+      - 'tests/test_windows_endpoint.py'
+      - 'docs/implementation/windows-endpoint.md'
+      - '.github/workflows/windows-projection-app.yml'
+jobs:
+  windows-launch-contract:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Compile Windows endpoint
+        run: python -m py_compile jarvis/windows_endpoint.py
+      - name: Verify Windows app and UI consistency contracts
+        run: python -m unittest discover -s tests -p test_windows_endpoint.py -v
+      - name: Confirm projection assets and route allowlist
+        run: python -m unittest discover -s tests -p test_projection_assets.py -v
