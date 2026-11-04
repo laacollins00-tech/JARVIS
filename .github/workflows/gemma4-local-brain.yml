@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'jarvis/local_ai.py'
+      - 'jarvis/local_model_identity.py'
+      - 'jarvis/policy.py'
       - 'jarvis/dashboard.py'
       - 'jarvis/chat_preview.py'
       - 'jarvis/ui/app.js'
@@ -49,7 +51,9 @@ jobs:
       - name: Verify JavaScript syntax
         run: node --check jarvis/ui/app.js
       - name: Verify pinned Gemma contract and conversation
-        run: python -m unittest -v tests.test_gemma_model_pin tests.test_local_ai tests.test_chat_preview
+        run: python -m unittest -v tests.test_gemma_model_pin tests.test_chat_preview
+      - name: Verify local model policy integration
+        run: python -m unittest discover -s tests -p test_local_ai.py -v
       - name: Full unittest regression
         run: python -m unittest discover -s tests
       - name: Full pytest regression
