@@ -13,10 +13,10 @@ For explicit core-only setup use `py -3.13 tools/setup_pc.py --core-only`.
 For local AI without optional voice setup use `py -3.13 tools/setup_pc.py --skip-voice`.
 Setup creates a new `.venv/`; never copy an environment from another checkout.
 
-The production model remains `qwen3.5:0.8b`, with its exact digest pinned in
+The selected development model is `gemma4:e4b-it-q4_K_M`, with its exact digest pinned in
 `local_model.json`. Ollama must serve on loopback `127.0.0.1:11435`, with
 `OLLAMA_NO_CLOUD=1` and a model store belonging to this installation. The default
-Ollama instance on 11434 is unrelated. Setup refuses an unavailable pinned digest.
+Ollama instance on 11434 is unrelated. Setup refuses an unavailable pinned digest. The new Gemma E4B model is significantly larger than the former Qwen 0.8B model; on a 16 GB Intel Iris Xe laptop it can generate slowly or fail under memory pressure. JARVIS initially uses 4K context and a 240-second conversation inference deadline. Keep the old Qwen model installed until real Gemma generation and the dashboard follow-up test pass; model deletion remains a separate operator action.
 Stop any superseded dedicated service deliberately before starting the new one;
 an existing service must not silently point into the legacy runtime.
 
@@ -42,4 +42,4 @@ Browser automation, devices, smart home, camera/OCR/depth and other real provide
 remain `REQUIRES_SETUP` where documented. Quest/Unity/Meta SDK work remains deferred;
 no SDK or model installation belongs in Git. Section 9 remains deferred and
 Section 10 has not started. The test-only inference v2 adapter does not replace
-the production conversation route; no tested model has passed its hard gates.
+the production conversation route; changing the pinned model does not qualify it for autonomous tool use, prove Windows CPU performance, or certify the historic bake-off gates.
