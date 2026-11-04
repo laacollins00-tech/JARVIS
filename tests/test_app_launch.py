@@ -1,6 +1,8 @@
 """Contract tests for governed application launching; no real processes spawned."""
+import os
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -188,6 +190,26 @@ class AppLaunchTests(unittest.TestCase):
         )
         self.assertEqual(result["state"], "observed")
         self.assertEqual(result["controls"], [])
+
+    def test_launch_does_not_leak_parent_environment_secrets(self):
+        authorized = ComputerInteractionService(
+            self.driver,
+            authorizer=lambda action, token: token == "explicit-permit",
+        )
+        with patch.dict(os.environ, {
+            "JARVIS_API_KEY": "private-token-not-for-child",
+            "OPENAI_API_KEY": "private-openai-key",
+            "SystemRoot": "C:\\Windows",
+        }):
+            authorized.execute(self.action, authorization="explicit-permit")
+        self.assertEqual(len(self.launches), 1)
+        command, kwargs = self.launches[0]
+        self.assertNotIn("JARVIS_API_KEY", kwargs["env"])
+        self.assertNotIn("OPENAI_API_KEY", kwargs["env"])
+        self.assertEqual(kwargs["env"]["SystemRoot"], "C:\\Windows")
+        self.assertIs(kwargs["stdin"], __import__("subprocess").DEVNULL)
+        self.assertIs(kwargs["stdout"], __import__("subprocess").DEVNULL)
+        self.assertIs(kwargs["stderr"], __import__("subprocess").DEVNULL)
 
     def test_non_launch_input_passes_through(self):
         result = self.driver.execute(ComputerAction(ComputerActionKind.KEY_PRESS, key="enter"))
