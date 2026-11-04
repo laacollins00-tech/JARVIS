@@ -3,7 +3,6 @@ from __future__ import annotations
 from dataclasses import dataclass, field, asdict
 from threading import RLock
 from time import time
-from uuid import uuid4
 
 from .endpoint_protocol import (
     EndpointMessage,
