@@ -39,6 +39,32 @@ async function run(){
   await page.waitForSelector('html.jarvis-projection-ready',{timeout:15000});
   const comms=page.locator('.pj-projection[data-key="comms"]');
   const systems=page.locator('.pj-projection[data-key="systems"]');
+  // Regression for removing the old spatial presentation layer: every live
+  // capability must still be mounted in its projection, including workspaces
+  // injected asynchronously by the research and project extension scripts.
+  await page.waitForSelector('.pj-projection[data-key="projects"] #workbench',{timeout:15000});
+  await page.waitForSelector('.pj-projection[data-key="comparison"] #research-review',{timeout:15000});
+  const sources={
+    comms:'chat',systems:'inventory',activity:'pj-activity-panel',files:'files',
+    voice:'voice',research:'research',tasks:'tasks',projects:'workbench',
+    memory:'memory',operations:'operations',evidence:'evidence',type:'pj-type-panel',
+    build:'build',comparison:'research-review',checkpoint:'overview'
+  };
+  assert.equal(await page.locator('.pj-projection').count(),Object.keys(sources).length,
+    'All 15 modules must remain registered');
+  for(const [key,id] of Object.entries(sources)){
+    const content=page.locator('.pj-projection[data-key="'+key+'"] .pj-viewport > #'+id);
+    assert.equal(await content.count(),1,key+' must own its live control section');
+    assert.equal(await content.getAttribute('hidden'),null,key+' source must not be hidden');
+  }
+  assert.equal(await page.locator('body > main').isVisible(),false,'Legacy main must be visually hidden');
+  assert.equal(await page.locator('body > aside').isVisible(),false,'Legacy sidebar must be visually hidden');
+  assert.equal(await page.locator('#pj-shell #chat-form').count(),1);
+  assert.equal(await page.locator('#pj-shell #voice-private').count(),1);
+  assert.equal(await page.locator('#pj-shell #system-stop').count(),1);
+  assert.equal(await page.locator('#pj-shell #file-commit').count(),1);
+  assert.equal(await page.locator('#pj-shell #research-fetch').count(),1);
+  assert.equal(await page.locator('#pj-shell #task-confirm').count(),1);
   assert.equal(await page.locator('.pj-projection[data-open="true"]').count(),0,'Startup must be empty');
   assert.equal(await page.locator('#pj-idle').isVisible(),true,'Idle state must be visible');
   await page.locator('[data-quick="comms"]').click();
