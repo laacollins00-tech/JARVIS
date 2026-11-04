@@ -70,6 +70,7 @@ async function run(){
   assert.equal(await comms.getAttribute('data-open'),'true','Tray restores projection');
   await comms.locator('[data-pj-action="stow"]').click();
   assert.equal(await comms.getAttribute('data-open'),'false','Stow withdraws projection');
+  await delay(900); // Reflow transition must finish before measuring a manual drag.
   await systems.locator('.pj-name').hover();
   const grab=await systems.locator('.pj-name').boundingBox();
   const before=await systems.boundingBox();
@@ -77,8 +78,9 @@ async function run(){
   await page.mouse.down();
   await page.mouse.move(grab.x+grab.width/2+42,grab.y+grab.height/2+30,{steps:8});
   await page.mouse.up();
-  await delay(50);
+  await delay(850);
   const after=await systems.boundingBox();
+  console.log('Top-edge drag coordinates:',JSON.stringify({before,after}));
   assert.ok(after.x>before.x+18,'Top-heading drag must move the instrument');
   assert.ok(after.y>before.y+12,'Top-heading drag must move vertically');
   await page.locator('#pj-toggle-editor').click();
