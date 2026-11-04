@@ -18,7 +18,7 @@ from .storage import Store
 from .policy import Policy
 from .memory import Memory
 from .memory_fixtures import seed_memory, candidate, perform
-from .intelligence import Conversation, Route
+from .intelligence import Conversation, Route, Limits
 from .local_ai import MODEL, PROCESSING, configured_backend, enable_synthetic_route, authorize
 from .sessions import Sessions
 from .chat_preview import ChatPreview
@@ -265,7 +265,8 @@ class Dashboard:
                     selected['matured_context']=self.orchestrator.context.assemble(mature_request).matured_context.model_context()
                 return selected
         engine = Conversation(route, self.backend, context,
-                              lambda *args: authorize(self.policy, self.fixture, *args))
+                              lambda *args: authorize(self.policy, self.fixture, *args),
+                              limits=Limits(deadline_seconds=240))
         result = engine.turn(prompt, cancelled)
         if cancelled():
             raise FoundationError('conversation_cancelled', 'Reply cancelled; no conversation turn was saved.')
