@@ -20,6 +20,8 @@ on:
       - 'tests/test_uac01_readiness.py'
       - 'tools/check_uac01_windows_readiness.py'
       - '.github/workflows/uac01-contracts.yml'
+      - 'docs/implementation/UAC-01-APP-LAUNCH.md'
+      - 'jarvis/evidence_registry.py'
 concurrency:
   group: uac01-pr-${{ github.event.pull_request.number }}
   cancel-in-progress: true
