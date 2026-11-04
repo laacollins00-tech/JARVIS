@@ -192,11 +192,14 @@ class ExpansionPlatform:
         """
         from .app_launch import ApprovedAppCatalog, ApprovedWindowsAppDriver
         from .foreground_app_guard import ForegroundAppGuard
+        from .uia_app_driver import UIAutomationDispatchDriver
         if not isinstance(catalog, ApprovedAppCatalog):
             raise TypeError("ApprovedAppCatalog required")
         if self.computer.authorizer is None or self.computer.driver is None:
             raise PermissionError("qualified driver and external authorizer required")
-        if isinstance(self.computer.driver, ApprovedWindowsAppDriver):
+        if isinstance(
+            self.computer.driver, (ApprovedWindowsAppDriver, UIAutomationDispatchDriver)
+        ):
             raise RuntimeError("app launch already configured")
         guarded = ForegroundAppGuard(
             self.computer.driver, catalog, identity=foreground_identity
