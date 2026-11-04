@@ -150,6 +150,65 @@ def authorize(policy, fixture, stage, route, payload):
                           (stage + '_authorized_only', request.action_id))
 
 
+
+
+def local_model_health(root, *, request=None):
+    """Read-only readiness of the dedicated 127.0.0.1:11435 Ollama instance.
+
+    No generation, pulling, model replacement, authority mutation or cloud
+    fallback. Results intentionally omit token material, filesystem paths and
+    raw provider replies.
+    """
+    import re
+    from pathlib import Path
+
+    base = {"model": MODEL, "host": "127.0.0.1", "port": 11435,
+            "generation_tested": False, "tools_executed": False}
+    try:
+        config = strict_json((Path(root) / "local_model.json").read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, ValueError, FoundationError):
+        return {**base, "state": "configuration_unavailable",
+                "next_step": "Restore the original local_model.json from Git; do not clear runtime data."}
+    if (type(config) is not dict or set(config) != {"model", "digest", "enabled"}
+            or config.get("model") != MODEL or config.get("enabled") is not True
+            or type(config.get("digest")) is not str
+            or re.fullmatch("[0-9a-f]{64}", config["digest"]) is None):
+        return {**base, "state": "configuration_mismatch",
+                "next_step": "Check local_model.json; the pinned model is not eligible. Do not automatically unpin it."}
+    provider = request if request is not None else local_request
+    try:
+        tags = provider("/api/tags", timeout=3)
+    except (ConnectionError, TimeoutError, socket.timeout, OSError):
+        return {**base, "state": "service_unavailable",
+                "next_step": "Start dedicated Ollama on 127.0.0.1:11435 using Start Dashboard.ps1."}
+    except (ValueError, FoundationError, TypeError):
+        return {**base, "state": "service_invalid",
+                "next_step": "Check the process bound to port 11435; it must be a compatible local Ollama API."}
+    if (type(tags) is not dict or type(tags.get("models")) is not list):
+        return {**base, "state": "service_invalid",
+                "next_step": "Ollama returned unexpected model inventory data."}
+    available = [m for m in tags["models"] if isinstance(m, dict) and m.get("name") == MODEL]
+    if len(available) != 1:
+        return {**base, "state": "model_missing",
+                "next_step": "Run Setup Jarvis.cmd or pull the pinned model into JARVIS's dedicated Ollama store."}
+    if available[0].get("digest") != config["digest"]:
+        return {**base, "state": "model_digest_mismatch",
+                "next_step": "Model digest differs from the recorded pin. Review the change before authorizing any replacement."}
+    try:
+        details = provider("/api/show", {"model": MODEL}, timeout=5)
+    except (ConnectionError, TimeoutError, socket.timeout, OSError, ValueError, FoundationError, TypeError):
+        return {**base, "state": "model_metadata_unavailable",
+                "next_step": "Ollama cannot inspect this model. Check the dedicated service logs."}
+    if type(details) is not dict:
+        return {**base, "state": "model_metadata_unavailable",
+                "next_step": "Model metadata is invalid."}
+    if details.get("remote_model") or details.get("remote_host"):
+        return {**base, "state": "remote_model_blocked",
+                "next_step": "Only the pinned on-device model can be used by the local preview."}
+    return {**base, "state": "ready", "configured": True,
+            "next_step": "Run the explicit local model generation probe to verify actual responses."}
+
+
 def configured_backend(root):
     try:
         config = strict_json((root / 'local_model.json').read_text(encoding='utf-8'))

@@ -55,12 +55,163 @@ $('refresh').onclick=refresh;refresh();setInterval(refresh,15000);setInterval(()
 
 let chatAbort=null;
 let sessionToken=sessionStorage.getItem('jarvis-session')||localStorage.getItem('jarvis-saved-session')||'';
-async function post(path,data,signal=AbortSignal.timeout(100000)){const response=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-Jarvis-Token':chatToken},body:JSON.stringify(data),signal});const result=await response.json();if(!response.ok){const error=new Error(result.message||result.error);error.code=result.error;error.reason=result.reason;throw error;}return result;}
-async function showHistory(){if(!sessionToken)return;try{const view=await post('/api/session',{action:'view',session:sessionToken});if(view.reset_for_context_change)$('answer').textContent='Project or memory context changed. Previous answers were cleared.';$('transcript').textContent=view.turns.map(t=>'YOU: '+t.user+'\nJARVIS: '+t.assistant).join('\n\n')||'No eligible previous turns.';$('session-status').textContent=(view.saved?(view.expires===null?'Saved on this PC until cleared':'Saved locally until '+new Date(view.expires*1000).toLocaleString()):'Temporary: lost when the server stops')+' · Recent turns only.'+(view.reset_for_context_change?' Context changed; previous turns were cleared.':'');}catch(e){if(e.code==='session_unavailable'){sessionToken='';sessionStorage.removeItem('jarvis-session');localStorage.removeItem('jarvis-saved-session');$('session-status').textContent='Previous conversation is unavailable. Your next Send starts a fresh chat.';}$('transcript').textContent='Conversation unavailable: '+e.message;$('answer').textContent='No cached answer shown. Clear and start a new chat if the session expired.';}}
-$('new-chat').onclick=async()=>{if(chatBusy||busy)return;try{if(sessionToken)await post('/api/session',{action:'clear',session:sessionToken});sessionToken='';sessionStorage.removeItem('jarvis-session');localStorage.removeItem('jarvis-saved-session');$('transcript').textContent='No conversation yet.';$('answer').textContent='Ready for a new conversation.';$('session-status').textContent='New chat will use the selected save setting.';}catch(e){$('session-status').textContent='Could not clear conversation: '+e.message;}};
-$('chat-form').onsubmit=async event=>{event.preventDefault();if(chatBusy||busy||!chatToken)return;chatBusy=true;chatAbort=new AbortController();$('cancel-chat').disabled=false;$('send').disabled=true;$('refresh').disabled=true;$('new-chat').disabled=true;showChatTool(null);$('answer').textContent='Processing your request…';$('chat-status').textContent='Working · up to 90 seconds';const interactionSource=window.pendingInteractionSource||'text';window.pendingInteractionSource='text';try{const signal=AbortSignal.any([chatAbort.signal,AbortSignal.timeout(100000)]);const prepared=await post('/api/session',{action:'prepare',session:sessionToken||null,saved:$('save-chat').checked},signal);sessionToken=prepared.session;sessionStorage.setItem('jarvis-session',sessionToken);if(prepared.saved)localStorage.setItem('jarvis-saved-session',sessionToken);if(prepared.reset){$('transcript').textContent='Previous temporary or expired conversation is unavailable. A fresh chat has started.';$('session-status').textContent='Fresh conversation; previous history was not recovered.';}if(signal.aborted)throw new DOMException('Cancelled','AbortError');const result=await post('/api/chat',{prompt:$('prompt').value,session:sessionToken,endpoint_id:interactionSource==='voice'?'voice-desktop':'desktop-main',interaction_source:interactionSource},AbortSignal.any([chatAbort.signal,AbortSignal.timeout(100000)]));$('answer').textContent=result.answer+'\n\n'+result.history;showChatTool(result.tool);if(!result.tool)await showHistory();}catch(error){$('answer').textContent=error.name==='AbortError'?'Reply cancelled. Local computation may still finish. No automatic retry.':'No answer delivered: '+error.message+'\nNo automatic retry. The local model may have processed the request.';}finally{chatBusy=false;chatAbort=null;$('cancel-chat').disabled=true;$('new-chat').disabled=false;await refresh();}};
+let previewToken='';
+const isConversation=()=>$('chat-mode').value==='conversation';
+async function post(path,data,signal=AbortSignal.timeout(100000)){
+  const response=await fetch(path,{
+    method:'POST',
+    headers:{'Content-Type':'application/json','X-Jarvis-Token':chatToken},
+    body:JSON.stringify(data),signal
+  });
+  const result=await response.json();
+  if(!response.ok){
+    const error=new Error(result.message||result.error||'Request failed');
+    error.code=result.error;error.reason=result.reason;throw error;
+  }
+  return result;
+}
+async function showHistory(){
+  const preview=isConversation();
+  const token=preview?previewToken:sessionToken;
+  if(!token){
+    $('transcript').textContent='No conversation yet.';
+    $('session-status').textContent=preview?
+      'Temporary text-only conversation · cleared when JARVIS restarts. No private memory or tools.':
+      'Governed command history is separate. Existing access rules still apply.';
+    return;
+  }
+  try{
+    const view=await post(preview?'/api/chat-preview':'/api/session',{
+      action:'view',session:token
+    });
+    if(preview !== isConversation())return;
+    if(view.reset_for_context_change)$('answer').textContent='Conversation context changed. Old replies were cleared.';
+    $('transcript').textContent=view.turns.map(t=>'YOU: '+t.user+'\nJARVIS: '+t.assistant).join('\n\n')||'No eligible previous turns.';
+    $('session-status').textContent=preview?
+      'Temporary text-only conversation · up to six recent turns · not saved to disk.':
+      (view.saved?(view.expires===null?'Saved on this PC until cleared':'Saved locally until '+new Date(view.expires*1000).toLocaleString()):
+       'Temporary: lost when the server stops')+' · Recent turns only.';
+  }catch(e){
+    if(e.code==='session_unavailable'){
+      if(preview)previewToken='';
+      else {
+        sessionToken='';
+        sessionStorage.removeItem('jarvis-session');
+        localStorage.removeItem('jarvis-saved-session');
+      }
+      $('session-status').textContent='Session unavailable. Send a new message to create a fresh chat.';
+    }
+    $('transcript').textContent='Conversation unavailable: '+e.message;
+  }
+}
+$('chat-mode').onchange=()=>{
+  if(chatBusy)return;
+  const preview=isConversation();
+  $('save-chat').disabled=preview;
+  if(preview)$('save-chat').checked=false;
+  $('chat-mode-hint').textContent=preview?
+    'Natural local conversation only. No tools, private memory, or verified action claims. Temporary chat is not saved.':
+    'Existing command mode: explicit previews and tool receipts. Requires current governed access.';
+  $('answer').textContent=preview?'Ready for a temporary text-only conversation.':'Ready for a governed command.';
+  $('transcript').textContent='Loading selected conversation…';
+  void showHistory();
+};
+$('chat-mode').onchange();
+$('new-chat').onclick=async()=>{
+  if(chatBusy||busy)return;
+  const preview=isConversation();
+  try{
+    const token=preview?previewToken:sessionToken;
+    if(token)await post(preview?'/api/chat-preview':'/api/session',{action:'clear',session:token});
+    if(preview)previewToken='';
+    else{
+      sessionToken='';
+      sessionStorage.removeItem('jarvis-session');
+      localStorage.removeItem('jarvis-saved-session');
+    }
+    $('transcript').textContent='No conversation yet.';
+    $('answer').textContent='Ready for a new conversation.';
+    $('session-status').textContent=preview?
+      'New temporary chat: no private memory, no tools.':
+      'New governed chat will use the selected save setting.';
+  }catch(e){$('session-status').textContent='Could not clear conversation: '+e.message;}
+};
+$('chat-health-check').onclick=async()=>{
+  if(chatBusy)return;
+  $('chat-health-check').disabled=true;
+  $('chat-health-result').textContent='Checking the dedicated local Ollama service…';
+  try{
+    const r=await fetch('/api/chat-status',{
+      cache:'no-store',signal:AbortSignal.timeout(12000)
+    });
+    if(!r.ok)throw new Error('Diagnostic endpoint unavailable');
+    const status=await r.json();
+    $('chat-health-result').textContent='Model: '+status.model+
+      ' · Port: '+status.port+' · State: '+status.state+'. '+status.next_step+
+      (status.generation_tested?'':' This check does not run inference.');
+  }catch(e){
+    $('chat-health-result').textContent='Health check unavailable: '+e.message+
+      '. Run tools/diagnose_local_chat.py from the JARVIS checkout.';
+  }finally{$('chat-health-check').disabled=false;}
+};
+$('chat-form').onsubmit=async event=>{
+  event.preventDefault();
+  if(chatBusy||busy||!chatToken)return;
+  chatBusy=true;chatAbort=new AbortController();
+  const preview=isConversation();
+  $('chat-mode').disabled=true;
+  $('cancel-chat').disabled=false;$('send').disabled=true;
+  $('refresh').disabled=true;$('new-chat').disabled=true;
+  showChatTool(null);
+  $('answer').textContent='Processing your request…';
+  $('chat-status').textContent=preview?'Local text-only inference · up to 90 seconds':
+    'Governed command processing · up to 90 seconds';
+  const interactionSource=window.pendingInteractionSource||'text';
+  window.pendingInteractionSource='text';
+  const prompt=$('prompt').value;
+  try{
+    const signal=AbortSignal.any([chatAbort.signal,AbortSignal.timeout(100000)]);
+    if(preview){
+      const prepared=await post('/api/chat-preview',{action:'prepare',session:previewToken||null},signal);
+      previewToken=prepared.session;
+      if(prepared.reset)$('transcript').textContent='Old temporary conversation expired. A new session started.';
+      if(signal.aborted)throw new DOMException('Cancelled','AbortError');
+      const result=await post('/api/chat-preview',{
+        action:'send',session:previewToken,prompt
+      },signal);
+      $('answer').textContent=result.answer+'\n\n'+result.history+
+        '\nGenerated text is not verified evidence of any external action.';
+      await showHistory();
+    }else{
+      const prepared=await post('/api/session',{
+        action:'prepare',session:sessionToken||null,saved:$('save-chat').checked
+      },signal);
+      sessionToken=prepared.session;
+      sessionStorage.setItem('jarvis-session',sessionToken);
+      if(prepared.saved)localStorage.setItem('jarvis-saved-session',sessionToken);
+      if(prepared.reset)$('transcript').textContent='Previous session expired; started a fresh governed chat.';
+      if(signal.aborted)throw new DOMException('Cancelled','AbortError');
+      const result=await post('/api/chat',{
+        prompt,session:sessionToken,
+        endpoint_id:interactionSource==='voice'?'voice-desktop':'desktop-main',
+        interaction_source:interactionSource
+      },signal);
+      $('answer').textContent=result.answer+'\n\n'+result.history;
+      showChatTool(result.tool);
+      if(!result.tool)await showHistory();
+    }
+  }catch(error){
+    $('answer').textContent=error.name==='AbortError'?
+      'Reply cancelled. Local inference may still finish; no automatic retry.':
+      'No answer delivered: '+error.message+'\nNo automatic retry. Check local model health if necessary.';
+  }finally{
+    chatBusy=false;chatAbort=null;
+    $('chat-mode').disabled=false;
+    $('cancel-chat').disabled=true;$('new-chat').disabled=false;
+    await refresh();
+  }
+};
 setInterval(()=>{if(!chatBusy&&!busy&&chatToken)showHistory();},15000);
-
 $('cancel-chat').onclick=()=>{if(chatAbort)chatAbort.abort();};
 
 let filePlan=null,lastArtifact=sessionStorage.getItem('jarvis-last-artifact')||null,fileBusy=false;

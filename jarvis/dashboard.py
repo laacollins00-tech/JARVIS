@@ -21,6 +21,7 @@ from .memory_fixtures import seed_memory, candidate, perform
 from .intelligence import Conversation, Route
 from .local_ai import MODEL, PROCESSING, configured_backend, enable_synthetic_route, authorize
 from .sessions import Sessions
+from .chat_preview import ChatPreview
 from .policy_fixtures import Fixture
 from .contracts import canonical, strict_json
 from .relevance import select_context
@@ -84,6 +85,12 @@ class Dashboard:
             raise
         self.csrf = secrets.token_urlsafe(32)
         self.sessions = Sessions(runtime / 'conversations.sqlite3')
+        # Separate, in-memory only; no synthetic permissions or private memory.
+        self.preview_sessions = Sessions(':memory:')
+        self.chat_preview = ChatPreview(
+            self.preview_sessions, lambda: self.backend,
+            stopped=lambda: self.policy.status()['stopped'],
+        )
         from .personal_memory import PersonalMemory
         self.personal_memory = PersonalMemory(self)
         self.artifacts=Artifacts(self.root,self.policy,self.fixture)
@@ -308,7 +315,9 @@ class Dashboard:
     def state(self):
         checkpoint = json.loads((self.root / 'project_status.json').read_text())
         return {'checkpoint': checkpoint, 'observed_at': datetime.now(timezone.utc).isoformat(),
-                'chat': {'configured': bool(self.backend), 'model': MODEL, 'csrf': self.csrf},
+                'chat': {'configured': bool(self.backend), 'model': MODEL, 'csrf': self.csrf,
+                         'text_preview': 'available_when_model_healthy',
+                         'tool_mode': 'requires_existing_permissions'},
                 'files': {'enabled':self.artifact_enabled,'directory':str(self.artifacts.root)},
                 'access': {'expires': self.policy._get('grant',self.fixture.grant)['expires']},
                 'orchestration':self.orchestration_state(),
@@ -352,7 +361,7 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
     def do_POST(self):
-        if self.path not in {'/api/chat', '/api/session', '/api/artifact', '/api/schedule', '/api/research', '/api/voice', '/api/maintenance', '/api/workbench', '/api/personal-memory'}:
+        if self.path not in {'/api/chat', '/api/chat-preview', '/api/session', '/api/artifact', '/api/schedule', '/api/research', '/api/voice', '/api/maintenance', '/api/workbench', '/api/personal-memory'}:
             self.reply(501, {'error': 'unsupported_operation'})
             return
         expected = '127.0.0.1:' + str(self.server.server_port)
@@ -445,6 +454,22 @@ class Handler(BaseHTTPRequestHandler):
                     result=getattr(app.artifacts,data['action'])(data['id'])
                 else:
                     raise ValueError()
+            elif self.path == '/api/chat-preview':
+                # Separate text-only route. Never dispatches the existing tool
+                # router and never reads protected fixture/personal memory.
+                action = data.get('action')
+                if action == 'prepare' and set(data) == {'action', 'session'}:
+                    result = app.chat_preview.prepare(data['session'])
+                elif action == 'send' and set(data) == {'action', 'session', 'prompt'}:
+                    result = app.chat_preview.send(
+                        data['prompt'], data['session'], self.disconnected
+                    )
+                elif action == 'view' and set(data) == {'action', 'session'}:
+                    result = app.chat_preview.view(data['session'])
+                elif action == 'clear' and set(data) == {'action', 'session'}:
+                    result = app.chat_preview.clear(data['session'])
+                else:
+                    raise ValueError()
             elif self.path == '/api/chat':
                 allowed={'prompt','session','endpoint_id','interaction_source'}
                 if 'prompt' not in data or not set(data)<=allowed:
@@ -498,7 +523,10 @@ class Handler(BaseHTTPRequestHandler):
         url = urlsplit(self.path)
         app = self.server.app
         try:
-            if url.path == '/api/state':
+            if url.path == '/api/chat-status':
+                from .local_ai import local_model_health
+                self.reply(200, local_model_health(app.root))
+            elif url.path == '/api/state':
                 self.reply(200, app.state())
             elif url.path == '/api/health':
                 self.reply(200, app.maintenance.health())
@@ -566,6 +594,7 @@ def serve(port=8765):
         server.server_close()
         server.app.store.close()
         server.app.sessions.close()
+        server.app.preview_sessions.close()
 
 
 if __name__ == '__main__':
