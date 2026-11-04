@@ -19,8 +19,8 @@ class ProposerTests(unittest.TestCase):
         self.events = []
         self.proposer = StructuredAppProposer(
             self.backend,
-            authorize_processing=lambda *args: self.events.append("process"),
-            authorize_delivery=lambda *args: self.events.append("deliver"),
+            authorize_processing=lambda *args: self.events.append("process") or True,
+            authorize_delivery=lambda *args: self.events.append("deliver") or True,
         )
         self.controls = (
             {"automation_id": "save", "control_type": "Button",
@@ -65,6 +65,23 @@ class ProposerTests(unittest.TestCase):
     def test_model_done_requires_later_completion_verification(self):
         self.backend.proposal = '{"kind":"done"}'
         self.assertEqual(self.proposer("Save", "editor", self.controls, ()), {"kind": "done"})
+
+    def test_privacy_gate_must_return_explicit_true(self):
+        proposer = StructuredAppProposer(
+            self.backend, authorize_processing=lambda *_: None,
+            authorize_delivery=lambda *_: True,
+        )
+        with self.assertRaises(PermissionError):
+            proposer("Save", "editor", self.controls, ())
+        self.assertFalse(self.backend.messages)
+
+    def test_delivery_denial_discards_proposal(self):
+        proposer = StructuredAppProposer(
+            self.backend, authorize_processing=lambda *_: True,
+            authorize_delivery=lambda *_: False,
+        )
+        with self.assertRaises(PermissionError):
+            proposer("Save", "editor", self.controls, ())
 
     def test_privacy_gate_denial_prevents_generation(self):
         proposer = StructuredAppProposer(
