@@ -1,15 +1,13 @@
 import hashlib
 import json
-import sqlite3
 import unittest
 from pathlib import Path
-from tempfile import TemporaryDirectory
 import test_dashboard as fixtures
 from jarvis.dashboard import Dashboard
 from jarvis.recovery import resume
 from jarvis.errors import FoundationError
 from jarvis.storage import SCHEMA_VERSION
-from jarvis.checkpoint import create, verify, recover_new
+from jarvis.checkpoint import create, recover_new
 from uuid import uuid4
 import shutil
 
