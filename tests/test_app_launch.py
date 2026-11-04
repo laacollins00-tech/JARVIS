@@ -206,7 +206,8 @@ class AppLaunchTests(unittest.TestCase):
         command, kwargs = self.launches[0]
         self.assertNotIn("JARVIS_API_KEY", kwargs["env"])
         self.assertNotIn("OPENAI_API_KEY", kwargs["env"])
-        self.assertEqual(kwargs["env"]["SystemRoot"], "C:\\Windows")
+        allowed = {key.upper(): value for key, value in kwargs["env"].items()}
+        self.assertEqual(allowed["SYSTEMROOT"], "C:\\Windows")
         self.assertIs(kwargs["stdin"], __import__("subprocess").DEVNULL)
         self.assertIs(kwargs["stdout"], __import__("subprocess").DEVNULL)
         self.assertIs(kwargs["stderr"], __import__("subprocess").DEVNULL)
