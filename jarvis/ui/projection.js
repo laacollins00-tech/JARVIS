@@ -364,14 +364,14 @@
     const width=b.w-2*b.margin,usable=b.h-b.top-b.bottom;
     const slots=[];
     if(n===1){
-      slots.push([b.margin+width*.16,b.top+usable*.085,width*.68,usable*.83]);
+      slots.push([b.margin+width*.16,b.top+usable*.13,width*.68,usable*.70]);
     }else if(b.compact){
       const height=(usable-b.gap*(n-1))/n;
       for(let i=0;i<n;i++)slots.push([b.margin,b.top+(height+b.gap)*i,width,height]);
     }else if(n===2){
       const item=(width-b.gap)/2;
-      slots.push([b.margin,b.top+usable*.055,item,usable*.89]);
-      slots.push([b.margin+item+b.gap,b.top+usable*.055,item,usable*.89]);
+      slots.push([b.margin,b.top+usable*.12,item,usable*.74]);
+      slots.push([b.margin+item+b.gap,b.top+usable*.12,item,usable*.74]);
     }else{
       const item=(width-b.gap)/2,height=(usable-b.gap)/2;
       for(let i=0;i<n;i++)slots.push([b.margin+(i%2)*(item+b.gap),b.top+Math.floor(i/2)*(height+b.gap),item,height]);
@@ -429,7 +429,7 @@
     const s=states[key],b=dimensions();
     if(!s.open||s.min)return;
     inspected={key,rect:{x:s.x,y:s.y,w:s.w,h:s.h}};
-    s.x=b.margin;s.y=b.top+4;s.w=b.w-2*b.margin;s.h=b.h-b.top-b.bottom-8;
+    s.x=b.margin;s.y=b.top+54;s.w=b.w-2*b.margin;s.h=b.h-b.top-b.bottom-62;
     s.z=++z;selected=key;sync();toast(moduleByKey[key].name+' / INSPECTION');
   }
   function exitInspect() {
