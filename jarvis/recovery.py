@@ -1,7 +1,6 @@
 """Local operator recovery; no automatic replay or grant reinstatement."""
 import json
 import math
-import time
 from .contracts import strict_json
 from .policy import check
 
