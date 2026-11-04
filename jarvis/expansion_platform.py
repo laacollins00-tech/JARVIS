@@ -163,6 +163,26 @@ class ExpansionPlatform:
         )
         self.quest = register_quest(self.endpoints)
 
+    def configure_preview_app_permission_authority(self, authority):
+        """Explicit trusted-host preview only; never override existing security.
+
+        This does not authenticate a Windows user or create production rights.
+        Only opt in after local operator enrollment; launch/UIA also require
+        explicit app enrollment, scoped grants and per-action permits.
+        """
+        from .app_permissions import ApplicationPermissionAuthority
+        if not isinstance(authority, ApplicationPermissionAuthority):
+            raise TypeError("ApplicationPermissionAuthority required")
+        if self.computer.authorizer is not None:
+            raise PermissionError("existing computer authorizer cannot be replaced")
+        if self.computer.driver is None:
+            raise RuntimeError("computer driver unavailable")
+        status = authority.status()
+        if not status["enrolled"] or status["stopped"]:
+            raise PermissionError("active trusted operator enrollment required")
+        self.computer.authorizer = authority.authorize
+        return self.computer
+
     def configure_approved_app_launch(self, catalog, *, foreground_identity=None):
         """Trusted-host opt-in only; no model-facing setup or new authority.
 
