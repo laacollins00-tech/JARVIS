@@ -83,7 +83,7 @@ class Ollama:
         return {'text': message['content'], 'finish': result.get('done_reason'),
                 'input_tokens': result['prompt_eval_count'], 'output_tokens': result['eval_count']}
 
-    def generate_messages(self, messages, model_override=None, max_tokens=512, timeout=90):
+    def generate_messages(self, messages, model_override=None, max_tokens=512, timeout=240):
         """Test/qualification entry for an already-built ordered message tuple."""
         model = MODEL if model_override is None else model_override
         if not isinstance(model, str) or not model or len(model) > 128:
