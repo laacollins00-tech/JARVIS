@@ -7,6 +7,7 @@ No shell, arbitrary arguments, UAC bypass, or success assertion is provided.
 from __future__ import annotations
 
 import hashlib
+import os
 from pathlib import Path
 import subprocess
 from threading import RLock
@@ -77,6 +78,16 @@ class ApprovedAppCatalog:
 class ApprovedWindowsAppDriver:
     """Adds application launch to an existing input driver, without bypassing its guard."""
 
+    # Do not hand the app arbitrary JARVIS process env entries (e.g. API tokens).
+    # These Windows runtime variables support common desktop app startup.
+    # This is hygiene, not isolation from other files owned by the same user.
+    ENV_ALLOWLIST = frozenset({
+        "SYSTEMROOT", "WINDIR", "PATH", "PATHEXT", "COMSPEC",
+        "TEMP", "TMP", "USERPROFILE", "APPDATA", "LOCALAPPDATA",
+        "PROGRAMDATA", "PUBLIC", "HOMEDRIVE", "HOMEPATH",
+        "USERNAME", "USERDOMAIN", "PROCESSOR_ARCHITECTURE",
+    })
+
     def __init__(self, input_driver, catalog, *, popen=None):
         self.input_driver = input_driver
         self.catalog = catalog
@@ -94,9 +105,15 @@ class ApprovedWindowsAppDriver:
                (action.text, action.key, action.x, action.y, action.metadata)):
             raise ValueError("launch parameters are not supported")
         executable = self.catalog.require(action.target)
+        safe_env = {
+            key: value for key, value in os.environ.items()
+            if key.upper() in self.ENV_ALLOWLIST
+        }
         process = self.popen(
             [str(executable)], cwd=str(executable.parent), shell=False,
-            close_fds=True,
+            close_fds=True, stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            env=safe_env,
         )
         return {
             "state": "requested",
