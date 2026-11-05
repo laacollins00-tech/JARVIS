@@ -47,7 +47,7 @@ if (-not (Test-Path $secretPath)) {
 if ($InstallStartup) {
     $principalName = "$env:USERDOMAIN\$env:USERNAME"
     $script = Join-Path $root 'Start Test Agent.ps1'
-    $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -ExecutionPolicy Bypass -File \`"$script\`""
+    $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument ('-NoProfile -ExecutionPolicy Bypass -File "{0}"' -f $script)
     $trigger = New-ScheduledTaskTrigger -AtLogOn -User $principalName
     $settings = New-ScheduledTaskSettingsSet -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Seconds 0)
     $principal = New-ScheduledTaskPrincipal -UserId $principalName -LogonType Interactive -RunLevel Limited
