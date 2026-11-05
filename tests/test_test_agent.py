@@ -1,6 +1,7 @@
 """No GitHub token, network, model calls, or real eight-minute waits."""
 from datetime import datetime, timedelta, timezone
 import json
+import sqlite3
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -270,3 +271,54 @@ class TransportTests(unittest.TestCase):
             with self.subTest(path=path):
                 with self.assertRaises(ValueError):
                     client.call(method, path)
+
+
+class DurableStopLocationTests(unittest.TestCase):
+    """The guard must read the same database used by the live dashboard."""
+
+    def setUp(self):
+        self.temp = TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.configuration = self.root / ".runtime" / "dashboard" / "config.json"
+        self.configuration.parent.mkdir(parents=True)
+        self.configuration.write_text(json.dumps({
+            "schema_version": 1,
+            "environment": "synthetic",
+            "database": ".runtime/foundation.sqlite3"
+        }), encoding="utf-8")
+        self.actual_database = self.configuration.parent / ".runtime" / "foundation.sqlite3"
+
+    def test_reads_live_dashboard_configuration_not_guessed_path(self):
+        self.actual_database.parent.mkdir(parents=True)
+        with sqlite3.connect(self.actual_database) as db:
+            db.execute(
+                "CREATE TABLE policy_control "
+                "(id INTEGER PRIMARY KEY, epoch INTEGER, stopped INTEGER, last_time REAL)"
+            )
+            db.execute("INSERT INTO policy_control VALUES (1, 4, 0, 0)")
+            db.commit()
+        self.assertTrue(service.policy_allows_model(self.root))
+        with sqlite3.connect(self.actual_database) as db:
+            db.execute("UPDATE policy_control SET stopped=1 WHERE id=1")
+            db.commit()
+        self.assertFalse(service.policy_allows_model(self.root))
+
+    def test_missing_real_database_refuses_without_creating_it(self):
+        wrong = self.root / ".runtime" / "foundation.sqlite3"
+        with sqlite3.connect(wrong) as db:
+            db.execute("CREATE TABLE policy_control (id INTEGER, stopped INTEGER)")
+            db.execute("INSERT INTO policy_control VALUES (1, 0)")
+            db.commit()
+        self.assertFalse(self.actual_database.exists())
+        self.assertFalse(service.policy_allows_model(self.root))
+        self.assertFalse(self.actual_database.exists())
+
+    def test_missing_config_and_invalid_config_fail_closed(self):
+        self.configuration.unlink()
+        self.assertFalse(service.policy_allows_model(self.root))
+        self.configuration.write_text(json.dumps({
+            "schema_version": 1, "environment": "synthetic",
+            "database": "../../../../something-else.sqlite3"
+        }), encoding="utf-8")
+        self.assertFalse(service.policy_allows_model(self.root))
