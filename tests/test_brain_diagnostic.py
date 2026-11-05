@@ -166,7 +166,7 @@ class BrainDiagnosticHTTPTests(TestCase):
         self.app.store.close()
         shutil.rmtree(self.root)
 
-    def request(self, path, *, data=None, origin=True, token=True):
+    def request(self, path, *, data=None, origin=True, token=True, method=None):
         server = HTTPServer(("127.0.0.1", 0), Handler)
         server.app = self.app
         replies = []
@@ -180,7 +180,7 @@ class BrainDiagnosticHTTPTests(TestCase):
             headers["Content-Type"] = "application/json"
         def client():
             connection = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=5)
-            connection.request("POST" if data is not None else "GET", path,
+            connection.request(method or ("POST" if data is not None else "GET"), path,
                                body=None if data is None else json.dumps(data), headers=headers)
             response = connection.getresponse()
             replies.append((response.status, json.loads(response.read())))
@@ -202,8 +202,10 @@ class BrainDiagnosticHTTPTests(TestCase):
     def test_post_rejects_missing_csrf_or_foreign_origin(self):
         self.app.brain_diagnostic.start = Mock()
         for opts in ({"token": False}, {"origin": False}):
+            # A bodyless denied POST ensures Windows HTTPServer can return its
+            # 403 without a socket reset from unread request-body bytes.
             status, _ = self.request(
-                "/api/brain-diagnostic", data={"action": "start"}, **opts
+                "/api/brain-diagnostic", method="POST", **opts
             )
             self.assertEqual(status, 403)
         self.app.brain_diagnostic.start.assert_not_called()
