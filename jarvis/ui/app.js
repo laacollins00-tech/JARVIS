@@ -42,6 +42,56 @@ async function post(path,data,signal=AbortSignal.timeout(265000)){
   }
   return result;
 }
+async function postPreviewStream(data,signal){
+  const response=await fetch('/api/chat-preview-stream',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','X-Jarvis-Token':chatToken},
+    body:JSON.stringify(data),signal
+  });
+  if(!response.ok){
+    const failure=await response.json();
+    throw new Error(failure.message||failure.error||'Streaming request rejected');
+  }
+  if(!response.body)throw new Error('Streaming response is unavailable');
+  const reader=response.body.getReader(),decoder=new TextDecoder('utf-8',{fatal:true});
+  let pending='',draft='',result=null,finished=false;
+  function frame(line){
+    if(!line.trim())return;
+    const event=JSON.parse(line);
+    if(event.type==='delta'){
+      if(finished||typeof event.text!=='string')throw new Error('Invalid stream fragment');
+      draft+=event.text;
+      if(draft.length>3500)throw new Error('Response exceeded display limit');
+      $('answer').textContent=draft+'\n\nGenerating locally · unverified text until complete…';
+    }else if(event.type==='complete'){
+      if(finished||!event.result||typeof event.result.answer!=='string'||
+         event.result.answer!==draft)throw new Error('Stream completion mismatch');
+      result=event.result;finished=true;
+    }else if(event.type==='error'){
+      throw new Error(event.message||event.error||'Streaming generation failed');
+    }else throw new Error('Unsupported local stream event');
+  }
+  try{
+    while(true){
+      const {done,value}=await reader.read();
+      if(done)break;
+      pending+=decoder.decode(value,{stream:true});
+      if(pending.length>16000)throw new Error('Oversized stream frame');
+      let index;
+      while((index=pending.indexOf('\n'))>=0){
+        const line=pending.slice(0,index);pending=pending.slice(index+1);
+        frame(line);
+      }
+    }
+    pending+=decoder.decode();
+    if(pending.trim())frame(pending);
+    if(!finished||!result)throw new Error('Local generation ended before completion');
+    return result;
+  }finally{
+    reader.releaseLock();
+  }
+}
+
 async function showHistory(){
   const preview=isConversation();
   const token=preview?previewToken:sessionToken;
@@ -230,8 +280,8 @@ $('chat-form').onsubmit=async event=>{
       previewToken=prepared.session;
       if(prepared.reset)$('transcript').textContent='Old temporary conversation expired. A new session started.';
       if(signal.aborted)throw new DOMException('Cancelled','AbortError');
-      const result=await post('/api/chat-preview',{
-        action:'send',session:previewToken,prompt
+      const result=await postPreviewStream({
+        session:previewToken,prompt
       },signal);
       $('answer').textContent=result.answer+'\n\n'+result.history+
         '\nGenerated text is not verified evidence of any external action.';
