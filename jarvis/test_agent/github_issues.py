@@ -74,5 +74,5 @@ class GithubIssueClient:
         encoded = json.dumps(report, sort_keys=True, indent=2, allow_nan=False)
         if len(encoded) > 12000:
             raise ValueError("Test report exceeded safe output limit")
-        body = RESULT_MARKER + "\nJARVIS local test report:\n\n\`\`\`json\n" + encoded + "\n\`\`\`"
+        body = RESULT_MARKER + "\nJARVIS local test report:\n\n```json\n" + encoded + "\n```"
         return self.call("POST", f"/issues/{number}/comments", {"body": body})
