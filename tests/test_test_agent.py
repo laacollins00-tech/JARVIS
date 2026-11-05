@@ -7,6 +7,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 from jarvis.test_agent import protocol, service, tests_builtin
+from jarvis.test_agent.github_issues import GithubIssueClient, RESULT_MARKER
 from jarvis.test_agent.registry import TestSpec
 
 
@@ -218,3 +219,54 @@ class BuiltinTests(unittest.TestCase):
             tests_builtin.resident_state(
                 request=lambda *args, **kwargs: {
                     "models": [{"name": tests_builtin.MODEL}]})
+
+
+class TransportTests(unittest.TestCase):
+    def test_issues_only_api_and_sanitized_result_comment(self):
+        class FakeReply:
+            def __init__(self, payload):
+                self.payload = payload
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                return False
+            def read(self, maxbytes):
+                return json.dumps(self.payload).encode()
+        class FakeOpener:
+            def __init__(self):
+                self.requests = []
+            def open(self, request, timeout):
+                self.requests.append(request)
+                if request.full_url.endswith("/issues?state=open&per_page=100&page=1"):
+                    return FakeReply([issue()])
+                if "/comments?per_page=" in request.full_url:
+                    return FakeReply([])
+                return FakeReply({"id": 888})
+        opener = FakeOpener()
+        client = GithubIssueClient("test-token-at-least-sixteen-characters",
+                                   opener=opener)
+        self.assertEqual(len(client.open_issues()), 1)
+        self.assertFalse(client.has_result_comment(12))
+        client.post_report(12, {"result": {"status": "completed",
+                                         "measurements": {"first_text_s": 1.2}}})
+        posted = opener.requests[-1]
+        self.assertEqual(posted.get_method(), "POST")
+        self.assertIn("/issues/12/comments", posted.full_url)
+        self.assertIn("Bearer ", posted.get_header("Authorization"))
+        payload = json.loads(posted.data)
+        self.assertTrue(payload["body"].startswith(RESULT_MARKER))
+        self.assertIn("```json", payload["body"])
+        self.assertNotIn("secret-token", payload["body"])
+
+    def test_deny_code_write_api(self):
+        client = GithubIssueClient("test-token-at-least-sixteen-characters",
+                                   opener=Mock())
+        for method, path in (
+            ("POST", "/contents/README.md"),
+            ("DELETE", "/issues"),
+            ("POST", "/issues/1/comments/2"),
+            ("GET", "/git/refs/heads/main"),
+        ):
+            with self.subTest(path=path):
+                with self.assertRaises(ValueError):
+                    client.call(method, path)
