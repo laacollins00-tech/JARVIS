@@ -1,0 +1,54 @@
+name: JARVIS Local Brain Diagnostic
+on:
+  pull_request:
+    paths:
+      - 'jarvis/brain_diagnostic.py'
+      - 'jarvis/dashboard.py'
+      - 'jarvis/ui/**'
+      - 'tests/test_brain_diagnostic.py'
+      - 'tests/brain_diagnostic.browser.cjs'
+      - 'docs/BRAIN_DIAGNOSTIC.md'
+      - '.github/workflows/brain-diagnostic.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  python-contracts:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        python: ['3.12', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Compile diagnostic and dashboard
+        run: python -m py_compile jarvis/brain_diagnostic.py jarvis/dashboard.py
+      - name: Check explicit diagnostic, model pin and API contracts
+        shell: pwsh
+        run: |
+          python -m unittest discover -s tests -p test_brain_diagnostic.py -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m unittest discover -s tests -p test_gemma_model_pin.py -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m unittest discover -s tests -p test_dashboard.py -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+  chromium-acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.56.0
+      - run: npx playwright install --with-deps chromium
+      - name: Verify app script syntax
+        run: node --check jarvis/ui/app.js && node --check tests/brain_diagnostic.browser.cjs
+      - name: Test opt-in local probe through real browser
+        run: node tests/brain_diagnostic.browser.cjs
