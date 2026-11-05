@@ -1,4 +1,5 @@
 """No GitHub token, network, model calls, or real eight-minute waits."""
+from contextlib import closing
 from datetime import datetime, timedelta, timezone
 import json
 import sqlite3
@@ -291,7 +292,7 @@ class DurableStopLocationTests(unittest.TestCase):
 
     def test_reads_live_dashboard_configuration_not_guessed_path(self):
         self.actual_database.parent.mkdir(parents=True)
-        with sqlite3.connect(self.actual_database) as db:
+        with closing(sqlite3.connect(self.actual_database)) as db:
             db.execute(
                 "CREATE TABLE policy_control "
                 "(id INTEGER PRIMARY KEY, epoch INTEGER, stopped INTEGER, last_time REAL)"
@@ -299,14 +300,14 @@ class DurableStopLocationTests(unittest.TestCase):
             db.execute("INSERT INTO policy_control VALUES (1, 4, 0, 0)")
             db.commit()
         self.assertTrue(service.policy_allows_model(self.root))
-        with sqlite3.connect(self.actual_database) as db:
+        with closing(sqlite3.connect(self.actual_database)) as db:
             db.execute("UPDATE policy_control SET stopped=1 WHERE id=1")
             db.commit()
         self.assertFalse(service.policy_allows_model(self.root))
 
     def test_missing_real_database_refuses_without_creating_it(self):
         wrong = self.root / ".runtime" / "foundation.sqlite3"
-        with sqlite3.connect(wrong) as db:
+        with closing(sqlite3.connect(wrong)) as db:
             db.execute("CREATE TABLE policy_control (id INTEGER, stopped INTEGER)")
             db.execute("INSERT INTO policy_control VALUES (1, 0)")
             db.commit()
