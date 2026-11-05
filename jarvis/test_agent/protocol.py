@@ -97,7 +97,7 @@ def validate_configuration(config):
     if type(config["target"]) is not str or not TARGET_PATTERN.fullmatch(config["target"]):
         raise ValueError("Invalid agent target")
     if (type(config["authors"]) is not list or not 1 <= len(config["authors"]) <= 4
-            or not all(type(a) is str and re.fullmatch(r"[a-zA-Z0-9-]{1,39}", a)
+            or not all(type(a) is str and re.fullmatch(r"[a-zA-Z0-9-]{1,39}(?:\[bot\])?", a)
                        for a in config["authors"])):
         raise ValueError("Invalid authorized GitHub authors")
     if not all(a.lower() == a for a in config["authors"]):
