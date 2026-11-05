@@ -5,7 +5,7 @@ $python = Join-Path $root '.venv\Scripts\python.exe'
 if (-not (Test-Path $secret) -or -not (Test-Path $python)) {
     throw 'Agent is not installed. Run Setup Test Agent.ps1 first.'
 }
-$secure = Get-Content -Raw $secret | ConvertTo-SecureString
+$secure = (Get-Content -Raw $secret).Trim() | ConvertTo-SecureString
 $bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
 try {
     $env:JARVIS_TEST_AGENT_TOKEN = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($bstr)
