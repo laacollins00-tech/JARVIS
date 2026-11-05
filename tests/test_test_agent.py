@@ -1,0 +1,221 @@
+"""No GitHub token, network, model calls, or real eight-minute waits."""
+from datetime import datetime, timedelta, timezone
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import Mock, patch
+
+from jarvis.test_agent import protocol, service, tests_builtin
+from jarvis.test_agent.ledger import Ledger
+from jarvis.test_agent.registry import TestSpec
+
+
+NOW = datetime(2026, 11, 5, 12, 0, tzinfo=timezone.utc)
+CONFIG = {"repo": "laacollins00-tech/JARVIS", "target": "windows-primary",
+          "authors": ["laacollins00-tech"], "poll_seconds": 30}
+
+
+def issue(test_id="environment_health", *, number=12, author="laacollins00-tech",
+          body=None, target="windows-primary", nonce="a" * 32):
+    if body is None:
+        body = {"schema": 1, "kind": "jarvis_test_request", "target": target,
+                "test_id": test_id, "nonce": nonce, "parameters": {},
+                "expires_at": (NOW + timedelta(hours=1)).isoformat().replace("+00:00", "Z")}
+    return {"number": number, "title": protocol.PREFIX + test_id,
+            "user": {"login": author}, "body": json.dumps(body)}
+
+
+class ProtocolTests(unittest.TestCase):
+    def test_valid_request_with_fixed_registry(self):
+        item = issue()
+        result = protocol.parse_issue(
+            item, authors={"laacollins00-tech"}, target="windows-primary",
+            known_tests={"environment_health": None}, now=NOW)
+        self.assertEqual(result.test_id, "environment_health")
+        self.assertEqual(result.issue_number, 12)
+
+    def test_untrusted_authors_commands_and_params_denied(self):
+        for candidate in (
+            issue(author="untrusted-account"),
+            issue(test_id="execute_shell"),
+            issue(body={"schema": 1, "kind": "jarvis_test_request",
+                        "target": "windows-primary", "test_id": "environment_health",
+                        "nonce": "a"*32,
+                        "expires_at": "2026-11-05T13:00:00Z",
+                        "parameters": {"command": "whoami"}}),
+            {**issue(), "title": "[JARVIS TEST] model_residency"},
+            {**issue(), "body": '{"schema":1,"schema":1}'},
+        ):
+            with self.subTest(candidate=candidate["title"]):
+                with self.assertRaises(protocol.RejectedRequest):
+                    protocol.parse_issue(candidate, authors={"laacollins00-tech"},
+                                         target="windows-primary",
+                                         known_tests={"environment_health": None}, now=NOW)
+
+    def test_expired_request_denied(self):
+        with self.assertRaises(protocol.RejectedRequest):
+            protocol.parse_issue(issue(), authors={"laacollins00-tech"},
+                                 target="windows-primary",
+                                 known_tests={"environment_health": 1},
+                                 now=NOW + timedelta(days=1))
+
+    def test_config_rejects_unknown_repo_and_bad_author(self):
+        self.assertEqual(protocol.validate_configuration(CONFIG), CONFIG)
+        with self.assertRaises(ValueError):
+            protocol.validate_configuration({**CONFIG, "repo": "evil/repo"})
+        with self.assertRaises(ValueError):
+            protocol.validate_configuration({**CONFIG, "authors": ["bad name"]})
+
+
+class FakeIssues:
+    def __init__(self, issues):
+        self.issues = issues
+        self.comments = {}
+        self.posts = []
+        self.fail_post_once = False
+
+    def open_issues(self):
+        return self.issues
+
+    def has_result_comment(self, number):
+        return number in self.comments
+
+    def post_report(self, number, report):
+        if self.fail_post_once:
+            self.fail_post_once = False
+            raise OSError("simulated GitHub outage")
+        self.posts.append((number, report))
+        self.comments[number] = report
+
+
+class ServiceTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.client = FakeIssues([issue()])
+        self.agent = service.Agent(root=self.root, config=CONFIG,
+                                   client=self.client, log=lambda _: None)
+        self._patch = patch.dict(service.SPECS, {
+            "environment_health": TestSpec(
+                "environment_health", "mock health",
+                lambda ctx: {"ok": True}, 10),
+        }, clear=False)
+        self._patch.start()
+        self.addCleanup(self._patch.stop)
+        # Issue timestamps must be fresh at execution time (not historical NOW).
+        fresh = datetime.now(timezone.utc) + timedelta(hours=1)
+        body = json.loads(self.client.issues[0]["body"])
+        body["expires_at"] = fresh.isoformat().replace("+00:00", "Z")
+        self.client.issues[0]["body"] = json.dumps(body)
+
+    def test_executes_once_and_reports_without_raw_issue_body(self):
+        self.assertTrue(self.agent.cycle())
+        self.assertFalse(self.agent.cycle())
+        self.assertEqual(len(self.client.posts), 1)
+        result = self.client.posts[0][1]
+        self.assertEqual(result["result"]["status"], "completed")
+        self.assertEqual(result["result"]["measurements"], {"ok": True})
+        self.assertFalse(result["automatic_retry"])
+        self.assertEqual(self.agent.ledger.get(12)["state"], "reported")
+
+    def test_untrusted_issue_never_runs_or_posts(self):
+        self.client.issues[0]["user"]["login"] = "unknown"
+        self.assertFalse(self.agent.cycle())
+        self.assertEqual(self.client.posts, [])
+
+    def test_local_stop_refuses_even_polling(self):
+        self.agent.stopfile.write_text("STOP")
+        self.assertFalse(self.agent.cycle())
+        self.assertEqual(self.client.posts, [])
+
+    def test_crash_does_not_replay_model_calls(self):
+        self.agent.ledger.set(12, {
+            "state": "started", "nonce": "a" * 32,
+            "test_id": "model_residency", "started_at": "2026-11-05T12:00:00Z"})
+        self.assertFalse(self.agent.cycle())
+        self.assertEqual(self.client.posts[0][1]["result"]["status"], "uncertain")
+
+    def test_comment_upload_failure_does_not_rerun(self):
+        self.client.fail_post_once = True
+        with self.assertRaises(OSError):
+            self.agent.cycle()
+        self.assertEqual(self.agent.ledger.get(12)["state"], "report_pending")
+        self.assertFalse(self.agent.cycle())
+        self.assertEqual(len(self.client.posts), 1)
+        self.assertEqual(self.agent.ledger.get(12)["state"], "reported")
+
+    def test_duplicate_nonce_does_not_run(self):
+        self.agent.ledger.set(11, {"state": "reported", "nonce": "a" * 32,
+                                   "report": {"previous_result": True}})
+        self.agent.cycle()
+        self.assertEqual(self.client.posts[0][1]["result"]["error"], "duplicate_nonce")
+
+    def test_model_stop_check_blocks_generation(self):
+        body = json.loads(self.client.issues[0]["body"])
+        body["test_id"] = "model_residency"
+        self.client.issues[0]["title"] = protocol.PREFIX + "model_residency"
+        self.client.issues[0]["body"] = json.dumps(body)
+        with patch.object(service, "policy_allows_model", return_value=False):
+            self.agent.cycle()
+        self.assertEqual(self.client.posts[0][1]["result"]["status"], "blocked")
+
+    def test_invalid_issue_is_rejected_not_executed(self):
+        body = json.loads(self.client.issues[0]["body"])
+        body["parameters"] = {"shell": "never"}
+        self.client.issues[0]["body"] = json.dumps(body)
+        self.agent.cycle()
+        self.assertEqual(self.client.posts[0][1]["result"]["error"], "parameters_not_supported")
+
+
+class BuiltinTests(unittest.TestCase):
+    def test_residency_checks_before_third_request(self):
+        ticks = [0.0]
+        def clock():
+            return ticks[0]
+        def pause(seconds):
+            ticks[0] += seconds
+        ctx = tests_builtin.TestContext(Path("."), lambda: False,
+                                        report=lambda _: None,
+                                        clock=clock, pause=pause)
+        backend = Mock(expected_digest="b" * 64)
+        history = []
+        def generate(ctx_arg, backend_arg, label, prompt):
+            self.assertIn("fictional", prompt.lower())
+            history.append(label)
+            return {"step": label, "first_text_s": 0.3,
+                    "total_s": 1.0, "output_tokens": 12}
+        def inventory():
+            history.append("check")
+            return {"loaded": True, "expires_at": "2030-01-01T00:00:00Z"}, "b" * 64
+        with patch.object(tests_builtin, "memory_snapshot",
+                          return_value={"available": True}):
+            result = tests_builtin.run_residency(
+                ctx, backend=backend, inventory=inventory, generate=generate)
+        self.assertEqual(history, ["initial", "immediate", "check",
+                                   "check", "after_idle"])
+        self.assertTrue(result["model_stayed_loaded"])
+        self.assertGreaterEqual(ticks[0], 480)
+        backend.verify.assert_called_once()
+
+    def test_residency_cancel_during_wait(self):
+        state = {"stop": False}
+        ctx = tests_builtin.TestContext(Path("."), lambda: state["stop"],
+                                        report=lambda _: None,
+                                        clock=lambda: 0,
+                                        pause=lambda _: state.update(stop=True))
+        backend = Mock(expected_digest="b" * 64)
+        with patch.object(tests_builtin, "memory_snapshot",
+                          return_value={"available": False}):
+            with self.assertRaises(tests_builtin.Cancelled):
+                tests_builtin.run_residency(
+                    ctx, backend=backend,
+                    inventory=lambda: ({"loaded": False}, None),
+                    generate=lambda *_: {"output_tokens": 2})
+
+    def test_inventory_rejects_model_digest_missing(self):
+        with self.assertRaises(ValueError):
+            tests_builtin.resident_state(
+                request=lambda *args, **kwargs: {
+                    "models": [{"name": tests_builtin.MODEL}]})
