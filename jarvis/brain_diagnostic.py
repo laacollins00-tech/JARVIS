@@ -162,13 +162,15 @@ class BrainDiagnostic:
 
             self._update(stage="conversation_followup",
                          message="Checking two-turn fictional conversation continuity.")
-            messages.extend([
+            # Keep the first call's message snapshot immutable: the follow-up
+            # uses a new list with only this synthetic conversation appended.
+            messages = messages + [
                 {"role": "assistant", "content": first["text"][:2000]},
                 {"role": "user", "content": (
                     "What was the station signal color in the earlier fictional instruction? "
                     "Answer with only the color."
                 )},
-            ])
+            ]
             began = self.clock()
             second = backend.generate_messages(messages, max_tokens=96, timeout=240)
             second_seconds = max(0.001, self.clock() - began)
