@@ -1,7 +1,6 @@
 """Minimal GitHub Issues API transport; no repository-code write permissions."""
 import json
 import re
-from urllib.error import HTTPError, URLError
 from urllib.request import (HTTPRedirectHandler, HTTPSHandler, ProxyHandler,
                             Request, build_opener)
 
