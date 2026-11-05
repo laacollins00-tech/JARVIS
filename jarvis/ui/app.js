@@ -126,6 +126,88 @@ $('chat-health-check').onclick=async()=>{
       '. Run tools/diagnose_local_chat.py from the JARVIS checkout.';
   }finally{$('chat-health-check').disabled=false;}
 };
+// Opt-in diagnostic: only the explicit Start button sends a POST.
+ // GET status on page load is read-only and never starts inference.
+let brainDiagnosticPoll=null;
+function renderBrainDiagnostic(status){
+  const running=status.state==='running';
+  $('brain-diag-start').disabled=running;
+  $('brain-diag-cancel').disabled=!running||Boolean(status.cancellation_requested);
+  const stage=status.stage?(' / '+status.stage.replaceAll('_',' ')):'';
+  $('brain-diag-status').textContent=(status.state||'unavailable').replaceAll('_',' ').toUpperCase()+
+    stage+' — '+(status.message||'No diagnostic result available.');
+  const metrics=[
+    'Model: '+(status.model||'unknown'),
+    'Local generation attempted: '+(status.generation_tested?'yes':'no'),
+    'Executed tools: no',
+    'Personal data used: no',
+    'Production qualified: no'
+  ];
+  for(const [field,label,unit] of [
+    ['first_seconds','First generation',' s'],
+    ['first_output_tokens','First output tokens',''],
+    ['first_tokens_per_second','First token rate',' tokens/s'],
+    ['followup_seconds','Follow-up generation',' s'],
+    ['followup_output_tokens','Follow-up output tokens',''],
+    ['followup_tokens_per_second','Follow-up token rate',' tokens/s'],
+    ['total_seconds','Total elapsed',' s'],
+    ['total_input_tokens','Total input tokens',''],
+    ['total_output_tokens','Total output tokens','']
+  ])if(typeof status[field]==='number')metrics.push(label+': '+status[field]+unit);
+  if(typeof status.continuity_passed==='boolean'){
+    metrics.push('Fictional two-turn continuity: '+(status.continuity_passed?'PASS':'FAIL'));
+  }
+  if(status.health_state)metrics.push('Pinned model health: '+status.health_state);
+  $('brain-diag-results').textContent=metrics.join('\n');
+  if(running&&!brainDiagnosticPoll){
+    brainDiagnosticPoll=setInterval(refreshBrainDiagnostic,2500);
+  }else if(!running&&brainDiagnosticPoll){
+    clearInterval(brainDiagnosticPoll);brainDiagnosticPoll=null;
+  }
+}
+async function refreshBrainDiagnostic(){
+  try{
+    const r=await fetch('/api/brain-diagnostic',{
+      cache:'no-store',signal:AbortSignal.timeout(8000)
+    });
+    if(!r.ok)throw new Error('Status endpoint unavailable');
+    renderBrainDiagnostic(await r.json());
+  }catch(e){
+    $('brain-diag-status').textContent='Diagnostic status unavailable: '+e.message;
+    if(brainDiagnosticPoll){clearInterval(brainDiagnosticPoll);brainDiagnosticPoll=null;}
+  }
+}
+$('brain-diag-start').onclick=async()=>{
+  if(chatBusy)return;
+  if(!chatToken){
+    $('brain-diag-status').textContent='Dashboard connection is not ready. Refresh JARVIS first.';
+    return;
+  }
+  $('brain-diag-start').disabled=true;
+  $('brain-diag-status').textContent='Requesting two local synthetic generations…';
+  try{
+    renderBrainDiagnostic(await post(
+      '/api/brain-diagnostic',{action:'start'},AbortSignal.timeout(12000)
+    ));
+  }catch(e){
+    $('brain-diag-status').textContent='Could not start local diagnostic: '+e.message;
+    $('brain-diag-start').disabled=false;
+  }
+};
+$('brain-diag-cancel').onclick=async()=>{
+  if(!chatToken)return;
+  $('brain-diag-cancel').disabled=true;
+  try{
+    renderBrainDiagnostic(await post(
+      '/api/brain-diagnostic',{action:'cancel'},AbortSignal.timeout(12000)
+    ));
+  }catch(e){
+    $('brain-diag-status').textContent='Cancellation request failed: '+e.message;
+    $('brain-diag-cancel').disabled=false;
+  }
+};
+refreshBrainDiagnostic();
+
 $('chat-form').onsubmit=async event=>{
   event.preventDefault();
   if(chatBusy||busy||!chatToken)return;
