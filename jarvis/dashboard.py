@@ -364,7 +364,7 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
     def do_POST(self):
-        if self.path not in {'/api/chat', '/api/chat-preview', '/api/brain-diagnostic', '/api/session', '/api/artifact', '/api/schedule', '/api/research', '/api/voice', '/api/maintenance', '/api/workbench', '/api/personal-memory'}:
+        if self.path not in {'/api/chat', '/api/chat-preview', '/api/chat-preview-stream', '/api/brain-diagnostic', '/api/session', '/api/artifact', '/api/schedule', '/api/research', '/api/voice', '/api/maintenance', '/api/workbench', '/api/personal-memory'}:
             self.reply(501, {'error': 'unsupported_operation'})
             return
         expected = '127.0.0.1:' + str(self.server.server_port)
@@ -384,6 +384,11 @@ class Handler(BaseHTTPRequestHandler):
             if type(data) is not dict:
                 raise ValueError()
             app = self.server.app
+            if self.path == '/api/chat-preview-stream':
+                if set(data) != {'session', 'prompt'}:
+                    raise ValueError()
+                self.stream_preview(data)
+                return
             if self.path == '/api/brain-diagnostic':
                 if set(data) != {'action'}:
                     raise ValueError()
@@ -512,6 +517,52 @@ class Handler(BaseHTTPRequestHandler):
             pass
         except (sqlite3.Error, OSError):
             self.reply(503, {'error':'storage_or_service_unavailable','notice':'Do not replay uncertain actions; inspect receipts.'})
+
+    def stream_preview(self, data):
+        """One user-triggered NDJSON reply; never routed to command/tool handlers.
+
+        This is text-only preview, not operational evidence. HTTP/1.0 closes the
+        response after the final frame; no remote clients or credentials.
+        """
+        self.send_response(200)
+        self.send_header('Content-Type', 'application/x-ndjson; charset=utf-8')
+        self.send_header('Cache-Control', 'no-store')
+        self.send_header('X-Content-Type-Options', 'nosniff')
+        self.send_header('Content-Security-Policy',
+                         "default-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'")
+        self.send_header('Connection', 'close')
+        self.end_headers()
+        self.close_connection = True
+
+        def emit(frame):
+            if self.disconnected():
+                raise ConnectionAbortedError("Browser disconnected")
+            message = (canonical(frame) + '\n').encode('utf-8')
+            self.wfile.write(message)
+            self.wfile.flush()
+
+        try:
+            result = self.server.app.chat_preview.send_stream(
+                data['prompt'], data['session'],
+                lambda part: emit({'type': 'delta', 'text': part}),
+                cancelled=self.disconnected,
+            )
+            emit({'type': 'complete', 'result': result})
+        except FoundationError as error:
+            try:
+                emit({'type': 'error', **error.result()})
+            except (BrokenPipeError, ConnectionError, OSError):
+                pass
+        except (BrokenPipeError, ConnectionError, OSError):
+            pass
+        except Exception:
+            # A failed stream never returns model text or authorizes an effect.
+            try:
+                emit({'type': 'error', 'error': 'stream_unavailable',
+                      'message': 'Stream failed. No automatic retry.',
+                      'automatic_retry': False})
+            except (BrokenPipeError, ConnectionError, OSError):
+                pass
 
     def reply(self, code, body, mime='application/json'):
         if not isinstance(body, bytes):

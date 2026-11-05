@@ -1,0 +1,53 @@
+name: JARVIS Progressive Local Conversation
+on:
+  pull_request:
+    paths:
+      - 'jarvis/streaming_preview.py'
+      - 'jarvis/chat_preview.py'
+      - 'jarvis/dashboard.py'
+      - 'jarvis/ui/app.js'
+      - 'tests/test_streaming_preview.py'
+      - 'tests/streaming_preview.browser.cjs'
+      - 'docs/PROGRESSIVE_CONVERSATION.md'
+      - '.github/workflows/progressive-local-conversation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  python-contracts:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.12', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Python syntax
+        run: python -m py_compile jarvis/streaming_preview.py jarvis/chat_preview.py jarvis/dashboard.py tests/test_streaming_preview.py
+      - name: Stream, origin, cancellation and session contracts
+        run: python -m unittest discover -s tests -p test_streaming_preview.py -v
+      - name: Existing conversation regression
+        run: python -m unittest discover -s tests -p test_chat_preview.py -v
+      - name: Local model pin regression
+        run: python -m unittest discover -s tests -p test_gemma_model_pin.py -v
+  chromium-acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.56.0
+      - run: npx playwright install --with-deps chromium
+      - name: Check JavaScript syntax
+        run: node --check jarvis/ui/app.js && node --check tests/streaming_preview.browser.cjs
+      - name: Exercise streamed Communications UI
+        run: node tests/streaming_preview.browser.cjs
