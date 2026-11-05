@@ -11,6 +11,7 @@ import socket
 
 from .errors import FoundationError
 from .local_ai import MODEL
+from .streaming_preview import stream_model
 
 
 SYSTEM = (
@@ -124,3 +125,56 @@ class ChatPreview:
             "usage": {"input_tokens": response.get("input_tokens", 0),
                       "output_tokens": response.get("output_tokens", 0)},
         }
+
+
+    def send_stream(self, prompt, token, on_chunk, cancelled=lambda: False):
+        """Progressive unverified text; append history only after complete output."""
+        self._guard()
+        if (type(prompt) is not str or not prompt.strip() or len(prompt) > self.MAX_INPUT
+                or any(ord(c) < 32 and c not in "\n\t" for c in prompt)
+                or not callable(on_chunk)):
+            raise FoundationError("conversation_input", "Invalid streaming conversation request.")
+        if cancelled():
+            raise FoundationError("conversation_cancelled", "Reply cancelled; no turn saved.")
+        existing = self.sessions.view(token, self.CONTEXT)
+        backend = self.backend_provider()
+        if backend is None:
+            raise FoundationError("intelligence_unavailable",
+                                  "Local model configuration unavailable. Run the chat diagnostic.")
+        messages = [{"role": "system", "content": SYSTEM}]
+        for turn in existing["turns"]:
+            messages.extend(({"role": "user", "content": turn["user"]},
+                             {"role": "assistant", "content": turn["assistant"]}))
+        messages.append({"role": "user", "content": prompt})
+        try:
+            response = stream_model(backend, messages, on_chunk, cancelled,
+                                    max_tokens=256, timeout=240)
+        except ConnectionAbortedError as error:
+            raise FoundationError("conversation_cancelled",
+                                  "Reply cancelled; no turn saved.") from error
+        except (ConnectionError, TimeoutError, socket.timeout, OSError) as error:
+            raise FoundationError("model_service_unavailable",
+                                  "Dedicated local Ollama or streaming connection failed.") from error
+        except (ValueError, KeyError, TypeError) as error:
+            raise FoundationError("model_configuration_or_output",
+                                  "Local model or stream response failed validation.") from error
+        except Exception as error:
+            raise FoundationError("provider_failed",
+                                  "Local stream failed. No automatic retry was made.") from error
+        if cancelled():
+            raise FoundationError("conversation_cancelled",
+                                  "Reply cancelled; no turn saved.")
+        self._guard()
+        if (type(response) is not dict or type(response.get("text")) is not str
+                or not response["text"].strip() or len(response["text"]) > self.MAX_OUTPUT
+                or response.get("finish") != "stop"):
+            raise FoundationError("model_output_unavailable",
+                                  "Model did not finish a valid answer.")
+        answer = response["text"]
+        self.sessions.append(token, self.CONTEXT, existing["fingerprint"], prompt, answer)
+        return {"answer": answer, "model": MODEL, "mode": "text_only_preview",
+                "history": "Recent temporary turns are included. No private memory or tools were accessed.",
+                "tools_executed": False, "automatic_retry": False,
+                "unverified_generated_text": True,
+                "usage": {"input_tokens": response.get("input_tokens", 0),
+                          "output_tokens": response.get("output_tokens", 0)}}
