@@ -65,7 +65,8 @@ class Agent:
             "test_id": request.test_id, "started_at": started_at})
         result = {"status": "failed", "error": "test_error"}
         def disallowed():
-            return self.stopped() or (self.clock() - begun > spec.maximum_seconds)
+            return (self.stopped() or (self.clock() - begun > spec.maximum_seconds)
+                    or (spec.touches_model and not policy_allows_model(self.root)))
         try:
             if disallowed():
                 raise Cancelled()
