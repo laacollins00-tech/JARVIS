@@ -7,7 +7,6 @@ import unittest
 from unittest.mock import Mock, patch
 
 from jarvis.test_agent import protocol, service, tests_builtin
-from jarvis.test_agent.ledger import Ledger
 from jarvis.test_agent.registry import TestSpec
 
 
