@@ -37,7 +37,7 @@ async function run(){
       assert.equal(post.prompt,'Compare two fictional machines.');
       assert.equal(typeof post.session,'string');
       assert.equal(Object.keys(post).length,2,'No tools, remote provider or privileges');
-      assert.equal(new URL(req.url()).hostname,'127.0.0.1');
+      assert.equal(new globalThis.URL(req.url()).hostname,'127.0.0.1');
       const result={answer:'First machine works. Second machine works.',
         history:'Recent temporary turns are included. No private memory or tools were accessed.',
         model:'gemma4:e4b-it-q4_K_M',mode:'text_only_preview',
