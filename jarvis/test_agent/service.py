@@ -6,7 +6,7 @@ import sqlite3
 from time import monotonic, sleep
 
 from .ledger import Ledger
-from .protocol import PREFIX, RejectedRequest, candidate, parse_issue
+from .protocol import RejectedRequest, candidate, parse_issue
 from .registry import SPECS
 from .tests_builtin import Cancelled, TestContext
 
