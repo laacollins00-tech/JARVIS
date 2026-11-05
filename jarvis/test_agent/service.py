@@ -3,6 +3,9 @@ from datetime import datetime, timezone
 import json
 from pathlib import Path
 import sqlite3
+
+from jarvis.configuration import Configuration
+from jarvis.errors import FoundationError
 from time import monotonic, sleep
 
 from .ledger import Ledger
@@ -12,15 +15,27 @@ from .tests_builtin import Cancelled, TestContext
 
 
 def policy_allows_model(root):
-    """Read-only check of existing durable Stop. Missing state fails closed."""
-    path = (Path(root) / ".runtime" / "foundation.sqlite3").resolve()
-    if not path.is_file():
-        return False
+    """Read the dashboard's authoritative Stop state without modifying it.
+
+    Dashboard resolves its configured database relative to
+    .runtime/dashboard/config.json. Never infer a different path and never
+    initialize a replacement database when the actual controls are missing.
+    """
     try:
+        root = Path(root).resolve()
+        config = root / ".runtime" / "dashboard" / "config.json"
+        configuration = Configuration.load(config)
+        path = configuration.database
+        expected = (root / ".runtime" / "dashboard" /
+                    ".runtime" / "foundation.sqlite3").resolve()
+        if path != expected or not path.is_file():
+            return False
         with sqlite3.connect(path.as_uri() + "?mode=ro", uri=True, timeout=3) as db:
-            result = db.execute("SELECT stopped FROM policy_control WHERE id=1").fetchone()
-            return result is not None and result[0] == 0
-    except (sqlite3.Error, OSError, ValueError):
+            control = db.execute(
+                "SELECT stopped FROM policy_control WHERE id=1"
+            ).fetchone()
+            return control is not None and control[0] == 0
+    except (FoundationError, sqlite3.Error, OSError, ValueError):
         return False
 
 
