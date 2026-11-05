@@ -19,6 +19,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from jarvis.contracts import canonical, strict_json
+from jarvis.errors import FoundationError
 from jarvis.local_ai import configured_backend
 from jarvis.local_model_identity import MODEL, CONTEXT_TOKENS
 
@@ -81,7 +82,10 @@ def stream_benchmark(*, connection_factory=http.client.HTTPConnection,
                 raise ValueError("Oversized local provider response")
             if not line.strip():
                 continue
-            event = strict_json(line.decode("utf-8"))
+            try:
+                event = strict_json(line.decode("utf-8"))
+            except (FoundationError, UnicodeError) as exc:
+                raise ValueError("Malformed local JSON stream") from exc
             if type(event) is not dict or event.get("model") != MODEL:
                 raise ValueError("Local provider model mismatch")
             msg = event.get("message")
