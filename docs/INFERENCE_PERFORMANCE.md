@@ -11,7 +11,7 @@ generation and narrow fictional continuity, not real-world responsiveness.
    launcher. Keep the existing pinned Gemma E4B on 127.0.0.1:11435.
 3. From the repository root, open PowerShell and run the command below.
 
-    .venv\Scripts\python.exe tools\benchmark_streaming_inference.py --run
+    .\.venv\Scripts\python.exe tools\benchmark_streaming_inference.py --run
 
 The benchmark explicitly executes **two** fixed synthetic, no-tool prompts
 targeting approximately 150 words each. It runs only when --run is supplied,
