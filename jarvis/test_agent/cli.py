@@ -26,7 +26,7 @@ def main(argv=None):
         print("JARVIS agent not installed. Run Setup Test Agent.ps1.")
         return 1
     try:
-        config = validate_configuration(json.loads(config_path.read_text(encoding="utf-8")))
+        config = validate_configuration(json.loads(config_path.read_text(encoding="utf-8-sig")))
         token = os.environ.get("JARVIS_TEST_AGENT_TOKEN")
         if not token:
             print("GitHub Issues token is unavailable. Use Start Test Agent.cmd.")
