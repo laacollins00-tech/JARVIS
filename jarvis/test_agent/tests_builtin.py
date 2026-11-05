@@ -7,7 +7,11 @@ from time import monotonic, sleep
 
 from jarvis.local_ai import configured_backend, local_model_health, local_request
 from jarvis.local_model_identity import MODEL
-from jarvis.streaming_preview import STREAMING_KEEP_ALIVE, stream_model
+from jarvis import streaming_preview
+
+stream_model = streaming_preview.stream_model
+# Current main uses a literal 5m; PR #13 proposes a named 30m setting.
+STREAMING_KEEP_ALIVE = getattr(streaming_preview, "STREAMING_KEEP_ALIVE", "5m")
 
 EIGHT_MINUTES = 480
 PROMPTS = (
