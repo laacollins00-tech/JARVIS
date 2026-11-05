@@ -1,0 +1,30 @@
+name: JARVIS Inference Streaming Benchmark
+on:
+  pull_request:
+    paths:
+      - 'tools/benchmark_streaming_inference.py'
+      - 'tests/test_streaming_inference_benchmark.py'
+      - 'docs/INFERENCE_PERFORMANCE.md'
+      - '.github/workflows/inference-streaming-benchmark.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pinned-local-synthetic-tests:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.12', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Verify syntax
+        run: python -m py_compile tools/benchmark_streaming_inference.py tests/test_streaming_inference_benchmark.py
+      - name: Run mocked streaming performance contract tests
+        run: python -m unittest discover -s tests -p test_streaming_inference_benchmark.py -v
+      - name: Verify pinned-model protection has not regressed
+        run: python -m unittest discover -s tests -p test_gemma_model_pin.py -v
