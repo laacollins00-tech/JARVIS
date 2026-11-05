@@ -11,151 +11,67 @@ New-Item -ItemType Directory -Force -Path $state | Out-Null
 $configPath = Join-Path $state 'config.json'
 $secretPath = Join-Path $state 'token.dpapi'
 
+function Read-TrustedAuthor {
+    param([string]$prompt)
+    $answer = Read-Host $prompt
+    if (-not $answer) { return '' }
+    if ($answer -notmatch '^[a-zA-Z0-9-]{1,39}(\[bot\])?$') {
+        throw 'Invalid trusted GitHub author login.'
+    }
+    return $answer.ToLowerInvariant()
+}
+
 if (-not (Test-Path $configPath)) {
-    Write-Host 'JARVIS Test Agent setup — fixed private repository: laacollins00-tech/JARVIS'
-    $target = Read-Host 'Agent target ID (press Enter for windows-primary)'
+    Write-Host 'JARVIS Test Agent — private repo: laacollins00-tech/JARVIS'
+    $target = Read-Host 'Agent target ID (Enter for windows-primary)'
     if (-not $target) { $target = 'windows-primary' }
     if ($target -cnotmatch '^[a-z][a-z0-9-]{2,47}$') {
         throw 'Invalid target ID: use 3–48 lowercase letters, numbers and hyphens.'
     }
-    $extra = Read-Host 'Additional trusted GitHub request author, if known (otherwise Enter)'
     $authors = @('laacollins00-tech')
-    if ($extra) {
-        if ($extra -notmatch '^[a-zA-Z0-9-]{1,39}(\[bot\])? {
-            throw 'Invalid GitHub account name.'
-        }
-        $authors += $extra.ToLowerInvariant()
+    $extra = Read-TrustedAuthor 'Additional trusted GitHub request author (Enter for none)'
+    if ($extra) { $authors += $extra }
+    $config = @{
+        repo = 'laacollins00-tech/JARVIS'
+        target = $target
+        authors = @($authors | Select-Object -Unique)
+        poll_seconds = 30
     }
-    $config = @{repo='laacollins00-tech/JARVIS'; target=$target; authors=$authors; poll_seconds=30}
     $config | ConvertTo-Json -Depth 4 | Set-Content -Encoding UTF8 $configPath
     Write-Host "Agent target ID: $target"
 } else {
-    Write-Host 'Existing local agent configuration preserved.'
+    Write-Host 'Existing local agent settings preserved.'
     $existing = Get-Content -Raw $configPath | ConvertFrom-Json
-    $extra = Read-Host 'Add an explicitly trusted GitHub request author (or Enter to keep)'
+    $extra = Read-TrustedAuthor 'Add an explicitly trusted request author (Enter to keep)'
     if ($extra) {
-        if ($extra -notmatch '^[a-zA-Z0-9-]{1,39}(\[bot\])?
-    Write-Host 'Create a fine-grained GitHub PAT, scoped only to this private repository.'
-    Write-Host 'Required permission: Issues = Read and write; Metadata = Read (automatic).'
-    Write-Host 'Do not grant Contents write or repository administration.'
-    $token = Read-Host 'Paste PAT (input hidden, encrypted for your Windows user)' -AsSecureString
-    if ($token.Length -lt 16) { throw 'Token was not provided.' }
-    $token | ConvertFrom-SecureString | Set-Content -Encoding ASCII $secretPath
-    $token.Dispose()
-    Write-Host 'Encrypted local token stored under ignored .runtime/test-agent.'
-} else {
-    Write-Host 'Existing Windows DPAPI-encrypted token preserved.'
-}
-if ($InstallStartup) {
-    $principalName = "$env:USERDOMAIN\$env:USERNAME"
-    $script = Join-Path $root 'Start Test Agent.ps1'
-    $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument ('-NoProfile -ExecutionPolicy Bypass -File "{0}"' -f $script)
-    $trigger = New-ScheduledTaskTrigger -AtLogOn -User $principalName
-    $settings = New-ScheduledTaskSettingsSet -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Seconds 0)
-    $principal = New-ScheduledTaskPrincipal -UserId $principalName -LogonType Interactive -RunLevel Limited
-    Register-ScheduledTask -TaskName 'JARVIS Local Test Agent' -Action $action -Trigger $trigger -Settings $settings -Principal $principal -Force | Out-Null
-    Write-Host 'Scheduled task installed. It runs in your Windows user session at sign-in.'
-}
-Write-Host 'Setup completed. To run now, double-click Start Test Agent.cmd.'
-) {
-            throw 'Invalid GitHub account name.'
-        }
-        $authors += $extra.ToLowerInvariant()
-    }
-    $config = @{repo='laacollins00-tech/JARVIS'; target=$target; authors=$authors; poll_seconds=30}
-    $config | ConvertTo-Json -Depth 4 | Set-Content -Encoding UTF8 $configPath
-    Write-Host "Agent target ID: $target"
-} else {
-    Write-Host 'Existing local agent configuration preserved.'
-}
-if (-not (Test-Path $secretPath)) {
-    Write-Host 'Create a fine-grained GitHub PAT, scoped only to this private repository.'
-    Write-Host 'Required permission: Issues = Read and write; Metadata = Read (automatic).'
-    Write-Host 'Do not grant Contents write or repository administration.'
-    $token = Read-Host 'Paste PAT (input hidden, encrypted for your Windows user)' -AsSecureString
-    if ($token.Length -lt 16) { throw 'Token was not provided.' }
-    $token | ConvertFrom-SecureString | Set-Content -Encoding ASCII $secretPath
-    $token.Dispose()
-    Write-Host 'Encrypted local token stored under ignored .runtime/test-agent.'
-} else {
-    Write-Host 'Existing Windows DPAPI-encrypted token preserved.'
-}
-if ($InstallStartup) {
-    $principalName = "$env:USERDOMAIN\$env:USERNAME"
-    $script = Join-Path $root 'Start Test Agent.ps1'
-    $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument ('-NoProfile -ExecutionPolicy Bypass -File "{0}"' -f $script)
-    $trigger = New-ScheduledTaskTrigger -AtLogOn -User $principalName
-    $settings = New-ScheduledTaskSettingsSet -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Seconds 0)
-    $principal = New-ScheduledTaskPrincipal -UserId $principalName -LogonType Interactive -RunLevel Limited
-    Register-ScheduledTask -TaskName 'JARVIS Local Test Agent' -Action $action -Trigger $trigger -Settings $settings -Principal $principal -Force | Out-Null
-    Write-Host 'Scheduled task installed. It runs in your Windows user session at sign-in.'
-}
-Write-Host 'Setup completed. To run now, double-click Start Test Agent.cmd.'
-) {
-            throw 'Invalid GitHub request author login.'
-        }
-        $authors = @($existing.authors) + @($extra.ToLowerInvariant()) |
-            Select-Object -Unique
-        if ($authors.Count -gt 4) { throw 'At most four authorized authors are supported.' }
-        $existing.authors = @($authors)
+        $authors = @(@($existing.authors) + @($extra) | Select-Object -Unique)
+        if ($authors.Count -gt 4) { throw 'At most four authorized authors.' }
+        $existing.authors = $authors
         $existing | ConvertTo-Json -Depth 4 | Set-Content -Encoding UTF8 $configPath
-        Write-Host 'Authorized author list updated locally.'
+        Write-Host 'Updated trusted author list.'
     }
 }
+
 if (-not (Test-Path $secretPath)) {
-    Write-Host 'Create a fine-grained GitHub PAT, scoped only to this private repository.'
-    Write-Host 'Required permission: Issues = Read and write; Metadata = Read (automatic).'
-    Write-Host 'Do not grant Contents write or repository administration.'
-    $token = Read-Host 'Paste PAT (input hidden, encrypted for your Windows user)' -AsSecureString
+    Write-Host 'Create a fine-grained GitHub PAT for this private repository.'
+    Write-Host 'Grant Issues: Read and write. Do not grant Contents write or admin.'
+    $token = Read-Host 'Enter PAT (hidden; encrypted for your Windows user)' -AsSecureString
     if ($token.Length -lt 16) { throw 'Token was not provided.' }
     $token | ConvertFrom-SecureString | Set-Content -Encoding ASCII $secretPath
     $token.Dispose()
-    Write-Host 'Encrypted local token stored under ignored .runtime/test-agent.'
+    Write-Host 'DPAPI-encrypted local credential saved under ignored .runtime.'
 } else {
-    Write-Host 'Existing Windows DPAPI-encrypted token preserved.'
+    Write-Host 'Existing encrypted credential preserved.'
 }
 if ($InstallStartup) {
     $principalName = "$env:USERDOMAIN\$env:USERNAME"
     $script = Join-Path $root 'Start Test Agent.ps1'
-    $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument ('-NoProfile -ExecutionPolicy Bypass -File "{0}"' -f $script)
+    $arguments = '-NoProfile -ExecutionPolicy Bypass -File "{0}"' -f $script
+    $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument $arguments
     $trigger = New-ScheduledTaskTrigger -AtLogOn -User $principalName
     $settings = New-ScheduledTaskSettingsSet -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Seconds 0)
     $principal = New-ScheduledTaskPrincipal -UserId $principalName -LogonType Interactive -RunLevel Limited
     Register-ScheduledTask -TaskName 'JARVIS Local Test Agent' -Action $action -Trigger $trigger -Settings $settings -Principal $principal -Force | Out-Null
-    Write-Host 'Scheduled task installed. It runs in your Windows user session at sign-in.'
+    Write-Host 'Scheduled startup installed under your existing Windows user.'
 }
-Write-Host 'Setup completed. To run now, double-click Start Test Agent.cmd.'
-) {
-            throw 'Invalid GitHub account name.'
-        }
-        $authors += $extra.ToLowerInvariant()
-    }
-    $config = @{repo='laacollins00-tech/JARVIS'; target=$target; authors=$authors; poll_seconds=30}
-    $config | ConvertTo-Json -Depth 4 | Set-Content -Encoding UTF8 $configPath
-    Write-Host "Agent target ID: $target"
-} else {
-    Write-Host 'Existing local agent configuration preserved.'
-}
-if (-not (Test-Path $secretPath)) {
-    Write-Host 'Create a fine-grained GitHub PAT, scoped only to this private repository.'
-    Write-Host 'Required permission: Issues = Read and write; Metadata = Read (automatic).'
-    Write-Host 'Do not grant Contents write or repository administration.'
-    $token = Read-Host 'Paste PAT (input hidden, encrypted for your Windows user)' -AsSecureString
-    if ($token.Length -lt 16) { throw 'Token was not provided.' }
-    $token | ConvertFrom-SecureString | Set-Content -Encoding ASCII $secretPath
-    $token.Dispose()
-    Write-Host 'Encrypted local token stored under ignored .runtime/test-agent.'
-} else {
-    Write-Host 'Existing Windows DPAPI-encrypted token preserved.'
-}
-if ($InstallStartup) {
-    $principalName = "$env:USERDOMAIN\$env:USERNAME"
-    $script = Join-Path $root 'Start Test Agent.ps1'
-    $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument ('-NoProfile -ExecutionPolicy Bypass -File "{0}"' -f $script)
-    $trigger = New-ScheduledTaskTrigger -AtLogOn -User $principalName
-    $settings = New-ScheduledTaskSettingsSet -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Seconds 0)
-    $principal = New-ScheduledTaskPrincipal -UserId $principalName -LogonType Interactive -RunLevel Limited
-    Register-ScheduledTask -TaskName 'JARVIS Local Test Agent' -Action $action -Trigger $trigger -Settings $settings -Principal $principal -Force | Out-Null
-    Write-Host 'Scheduled task installed. It runs in your Windows user session at sign-in.'
-}
-Write-Host 'Setup completed. To run now, double-click Start Test Agent.cmd.'
+Write-Host 'Setup complete. Run Start Test Agent.cmd to start now.'
