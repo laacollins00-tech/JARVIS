@@ -3,7 +3,6 @@ import argparse
 import json
 import os
 from pathlib import Path
-import sys
 
 from .github_issues import GithubIssueClient
 from .lock import single_agent
