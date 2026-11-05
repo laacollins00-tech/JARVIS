@@ -68,7 +68,7 @@ class Agent:
             return (self.stopped() or (self.clock() - begun > spec.maximum_seconds)
                     or (spec.touches_model and not policy_allows_model(self.root)))
         try:
-            if disallowed():
+            if self.stopped() or self.clock() - begun > spec.maximum_seconds:
                 raise Cancelled()
             if spec.touches_model and not policy_allows_model(self.root):
                 result = {"status": "blocked", "error": "jarvis_persistent_stop_or_unavailable"}
