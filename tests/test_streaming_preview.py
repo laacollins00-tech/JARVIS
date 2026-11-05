@@ -2,7 +2,6 @@
 import http.client
 import json
 from http.server import HTTPServer
-from pathlib import Path
 import shutil
 import threading
 import unittest
@@ -194,6 +193,7 @@ class StreamingHttpTests(unittest.TestCase):
         self.root.mkdir(parents=True)
         shutil.copyfile(ROOT / "project_status.json", self.root / "project_status.json")
         self.app = Dashboard(self.root, persistent=False)
+        self.app.backend = Mock()  # Never require real Ollama for contract tests.
         self.token = self.app.chat_preview.prepare(None)["session"]
 
     def tearDown(self):
