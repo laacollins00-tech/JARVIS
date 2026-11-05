@@ -1,4 +1,5 @@
 """One-at-a-time, idempotent execution of authorized GitHub test issues."""
+from contextlib import closing
 from datetime import datetime, timezone
 import json
 from pathlib import Path
@@ -30,7 +31,7 @@ def policy_allows_model(root):
                     ".runtime" / "foundation.sqlite3").resolve()
         if path != expected or not path.is_file():
             return False
-        with sqlite3.connect(path.as_uri() + "?mode=ro", uri=True, timeout=3) as db:
+        with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True, timeout=3)) as db:
             control = db.execute(
                 "SELECT stopped FROM policy_control WHERE id=1"
             ).fetchone()
