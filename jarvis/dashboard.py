@@ -22,6 +22,7 @@ from .intelligence import Conversation, Route, Limits
 from .local_ai import MODEL, PROCESSING, configured_backend, enable_synthetic_route, authorize
 from .sessions import Sessions
 from .chat_preview import ChatPreview
+from .brain_diagnostic import BrainDiagnostic
 from .policy_fixtures import Fixture
 from .contracts import canonical, strict_json
 from .relevance import select_context
@@ -91,6 +92,8 @@ class Dashboard:
             self.preview_sessions, lambda: self.backend,
             stopped=lambda: self.policy.status()['stopped'],
         )
+        # An opt-in diagnostic, never a periodic/background inference loop.
+        self.brain_diagnostic = BrainDiagnostic(self.root)
         from .personal_memory import PersonalMemory
         self.personal_memory = PersonalMemory(self)
         self.artifacts=Artifacts(self.root,self.policy,self.fixture)
@@ -361,7 +364,7 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
     def do_POST(self):
-        if self.path not in {'/api/chat', '/api/chat-preview', '/api/session', '/api/artifact', '/api/schedule', '/api/research', '/api/voice', '/api/maintenance', '/api/workbench', '/api/personal-memory'}:
+        if self.path not in {'/api/chat', '/api/chat-preview', '/api/brain-diagnostic', '/api/session', '/api/artifact', '/api/schedule', '/api/research', '/api/voice', '/api/maintenance', '/api/workbench', '/api/personal-memory'}:
             self.reply(501, {'error': 'unsupported_operation'})
             return
         expected = '127.0.0.1:' + str(self.server.server_port)
@@ -381,7 +384,18 @@ class Handler(BaseHTTPRequestHandler):
             if type(data) is not dict:
                 raise ValueError()
             app = self.server.app
-            if self.path == '/api/personal-memory':
+            if self.path == '/api/brain-diagnostic':
+                if set(data) != {'action'}:
+                    raise ValueError()
+                if data['action'] == 'start':
+                    result = app.brain_diagnostic.start(
+                        permitted=not app.policy.status()['stopped']
+                    )
+                elif data['action'] == 'cancel':
+                    result = app.brain_diagnostic.cancel()
+                else:
+                    raise ValueError()
+            elif self.path == '/api/personal-memory':
                 if 'action' not in data:raise ValueError()
                 result=app.personal_memory.execute(**data)
             elif self.path == '/api/workbench':
@@ -394,6 +408,7 @@ class Handler(BaseHTTPRequestHandler):
                     result=app.maintenance.restore(data['id'])
                 elif set(data)=={'action'} and data['action']=='stop':
                     app.policy.stop()
+                    app.brain_diagnostic.cancel()
                     result={'state':'stopped','notice':'Persistent stop. Restart does not resume authority.'}
                 else:
                     raise ValueError()
@@ -523,7 +538,9 @@ class Handler(BaseHTTPRequestHandler):
         url = urlsplit(self.path)
         app = self.server.app
         try:
-            if url.path == '/api/chat-status':
+            if url.path == '/api/brain-diagnostic':
+                self.reply(200, app.brain_diagnostic.status())
+            elif url.path == '/api/chat-status':
                 from .local_ai import local_model_health
                 self.reply(200, local_model_health(app.root))
             elif url.path == '/api/state':
