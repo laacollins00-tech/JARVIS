@@ -21,6 +21,10 @@ SPECS = {
         "environment_health",
         "Read-only local model availability and system memory snapshot",
         tests_builtin.environment_health, 30),
+    "memory_breakdown": TestSpec(
+        "memory_breakdown",
+        "Read-only categorized Ollama, Python, Edge and other process memory",
+        tests_builtin.memory_breakdown, 60),
     "model_residency": TestSpec(
         "model_residency",
         "Three synthetic model generations separated by eight idle minutes",
