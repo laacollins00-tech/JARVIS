@@ -6,6 +6,7 @@ import sys
 from time import monotonic, sleep
 
 from jarvis.local_ai import configured_backend, local_model_health, local_request
+from .memory_profile import memory_breakdown as profile_process_memory
 from jarvis.local_model_identity import MODEL
 from jarvis import streaming_preview
 
@@ -94,6 +95,12 @@ def environment_health(ctx):
     return {"model_state": health.get("state", "unknown"),
             "pinned_model": MODEL,
             "ram": memory_snapshot()}
+
+
+def memory_breakdown(ctx):
+    """Read-only categorized memory usage; no individual process names uploaded."""
+    ctx.guard()
+    return {"ram": memory_snapshot(), "processes": profile_process_memory()}
 
 
 def _generate(ctx, backend, label, prompt):
