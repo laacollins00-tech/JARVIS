@@ -11,7 +11,7 @@ from ctypes import wintypes
 from pathlib import Path
 import sys
 
-CATEGORIES = ("ollama", "jarvis_python", "edge", "other")
+CATEGORIES = ("ollama", "python", "edge", "other")
 PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
 PROCESS_QUERY_INFORMATION = 0x0400
 PROCESS_VM_READ = 0x0010
@@ -101,7 +101,7 @@ def _group(exe):
     if "ollama" in exe or "llama-server" in exe or "llama_server" in exe:
         return "ollama"
     if exe.startswith("python") and exe.endswith(".exe"):
-        return "jarvis_python"
+        return "python"
     if exe in {"msedge.exe", "msedgewebview2.exe"}:
         return "edge"
     return "other"
