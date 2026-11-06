@@ -103,6 +103,14 @@ def memory_breakdown(ctx):
     return {"ram": memory_snapshot(), "processes": profile_process_memory()}
 
 
+def _safe_memory_profile():
+    """Optional per-phase diagnostic; never fail inference because a process is hidden."""
+    try:
+        return profile_process_memory()
+    except (RuntimeError, OSError, ValueError):
+        return {"available": False}
+
+
 def _generate(ctx, backend, label, prompt):
     ctx.guard()
     start = ctx.clock()
@@ -139,7 +147,8 @@ def run_residency(ctx, *, backend=None, inventory=resident_state,
     backend.verify()
     ctx.guard()
     report = {"model": MODEL, "stream_keep_alive": STREAMING_KEEP_ALIVE,
-              "idle_s": EIGHT_MINUTES, "memory_before": memory_snapshot()}
+              "idle_s": EIGHT_MINUTES, "memory_before": memory_snapshot(),
+              "process_memory_before": _safe_memory_profile()}
     ctx.report("First synthetic generation")
     report["initial"] = generate(ctx, backend, *PROMPTS[0])
     ctx.report("Second synthetic generation")
@@ -149,6 +158,7 @@ def run_residency(ctx, *, backend=None, inventory=resident_state,
         raise ValueError("Loaded model digest differs from pinned digest")
     report["resident_before_idle"] = before
     report["memory_before_idle"] = memory_snapshot()
+    report["process_memory_before_idle"] = _safe_memory_profile()
     ctx.report("Checking residency after eight idle minutes")
     deadline = ctx.clock() + EIGHT_MINUTES
     while ctx.clock() < deadline:
@@ -160,9 +170,11 @@ def run_residency(ctx, *, backend=None, inventory=resident_state,
         raise ValueError("Loaded model digest differs from pinned digest")
     report["resident_after_idle"] = after
     report["memory_after_idle"] = memory_snapshot()
+    report["process_memory_after_idle"] = _safe_memory_profile()
     ctx.report("Third synthetic generation")
     report["after_idle"] = generate(ctx, backend, *PROMPTS[2])
     report["memory_after_final"] = memory_snapshot()
+    report["process_memory_after_final"] = _safe_memory_profile()
     report["model_stayed_loaded"] = after["loaded"]
     return report
 
