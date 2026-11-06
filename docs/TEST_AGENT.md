@@ -30,8 +30,11 @@ are required before ChatGPT can request real on-PC tests.
 | --- | --- | --- |
 | environment_health | Read-only Ollama readiness + aggregate Windows memory usage | Seconds |
 | model_residency | Three fixed fictional model prompts; record latency/usage, inspect resident model state before and after 8 minutes idle | Around 8–12 minutes |
+| memory_breakdown | Read-only grouped Windows process memory: Ollama, Python, Edge, and other apps. No individual names or IDs sent to GitHub | Seconds |
 
-Both have fixed implementation code. model_residency uses the *installed*
+All built-in tests have fixed implementation code. The memory_breakdown result reports aggregate working-set and private-commit estimates by category, not per-process information. Working-set sums double-count shared pages and are not equal to physical RAM consumption. The Python group may include unrelated Python programs.
+
+model_residency uses the *installed*
 streaming model settings (currently 5m on main; a separate proposed PR tests
 30m retention) and the existing exact model pin. It checks resident status
 **before** the third prompt so that prompt cannot hide premature unloading.
