@@ -3,6 +3,7 @@ from contextlib import closing
 from datetime import datetime, timedelta, timezone
 import json
 import sqlite3
+import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -10,6 +11,7 @@ from unittest.mock import Mock, patch
 
 from jarvis.test_agent import protocol, service, tests_builtin
 from jarvis.test_agent.github_issues import GithubIssueClient, RESULT_MARKER
+from jarvis.test_agent.memory_profile import summarize_processes, memory_breakdown
 from jarvis.test_agent.registry import TestSpec
 
 
@@ -323,3 +325,42 @@ class DurableStopLocationTests(unittest.TestCase):
             "database": "../../../../something-else.sqlite3"
         }), encoding="utf-8")
         self.assertFalse(service.policy_allows_model(self.root))
+
+
+class ReadOnlyMemoryProfilingTests(unittest.TestCase):
+    def test_only_grouped_numbers_and_no_process_name_leak(self):
+        processes = [
+            ("ollama.exe", 1024**3, 900 * 1024**2),
+            ("ollama_llama_server.exe", 2 * 1024**3, 1700 * 1024**2),
+            ("python.exe", 512 * 1024**2, 250 * 1024**2),
+            ("msedge.exe", 400 * 1024**2, 200 * 1024**2),
+            ("personal-app-name-do-not-leak.exe", 700 * 1024**2, 500 * 1024**2),
+            None,
+        ]
+        report = summarize_processes(processes)
+        encoded = json.dumps(report)
+        self.assertEqual(report["categories"]["ollama"]["process_count"], 2)
+        self.assertEqual(report["categories"]["ollama"]["working_set_gib"], 3)
+        self.assertEqual(report["categories"]["python"]["process_count"], 1)
+        self.assertEqual(report["inaccessible_process_count"], 1)
+        self.assertFalse(report["process_names_uploaded"])
+        self.assertFalse(report["process_ids_uploaded"])
+        self.assertNotIn("personal-app-name", encoded)
+        self.assertNotIn("ollama.exe", encoded)
+
+    def test_bounded_synthetic_provider_is_supported(self):
+        report = memory_breakdown(provider=lambda: iter([("ollama.exe", 1024**3, 1024**3)]))
+        self.assertEqual(report["categories"]["ollama"]["private_commit_gib"], 1.0)
+
+    def test_reject_malformed_local_memory_readings(self):
+        for item in (("name", -1, 4), ("name", "1024", 0), ("name", 2)):
+            with self.subTest(item=item):
+                with self.assertRaises(ValueError):
+                    summarize_processes([item])
+
+    @unittest.skipUnless(sys.platform == "win32", "Live API smoke test is Windows-only")
+    def test_windows_read_only_process_inventory(self):
+        report = memory_breakdown()
+        self.assertTrue(report["categories"])
+        self.assertGreaterEqual(report["categories"]["other"]["process_count"], 1)
+        self.assertFalse(report["process_names_uploaded"])
