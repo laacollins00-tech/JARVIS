@@ -109,6 +109,29 @@ class DraftTests(unittest.TestCase):
         self.assertEqual(self.harness().run("a")["state"], "ambiguous_editor")
         self.assertEqual(self.driver.effects, [])
 
+    def test_multiple_visible_tabs_block_every_effect(self):
+        self.driver.controls.extend([
+            {"automation_id": "tab-one", "control_type": "TabItem",
+             "visible": True, "enabled": True},
+            {"automation_id": "tab-two", "control_type": "TabItem",
+             "visible": True, "enabled": True},
+        ])
+        result = self.harness().run("a")
+        self.assertEqual(result["state"], "ambiguous_tabs")
+        self.assertEqual(self.driver.effects, [])
+
+    def test_unavailable_window_binding_denies_before_inspection(self):
+        class NoIdentity:
+            def bind_window(self, app_id):
+                return False
+
+            def matches(self, *args):
+                raise AssertionError("readback must never occur")
+
+        result = self.harness(verifier=NoIdentity()).run("a")
+        self.assertEqual(result["state"], "blocked_identity")
+        self.assertEqual(self.driver.effects, [])
+
     def test_extra_editor_with_no_id_is_still_ambiguous(self):
         self.driver.controls.append({
             "automation_id": "", "control_type": "Edit",
