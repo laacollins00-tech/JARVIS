@@ -1,0 +1,33 @@
+name: UAC-02 supervised Notepad draft contracts
+on:
+  pull_request:
+    paths:
+      - 'jarvis/notepad_acceptance.py'
+      - 'tests/test_notepad_acceptance.py'
+      - 'tools/run_uac02_notepad_draft.py'
+      - 'docs/implementation/UAC-02-NOTEPAD.md'
+      - '.github/workflows/uac02-notepad.yml'
+permissions:
+  contents: read
+jobs:
+  synthetic-contracts:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-24.04]
+        python: ['3.12', '3.13']
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Compile acceptance code
+        run: python -m py_compile jarvis/notepad_acceptance.py tools/run_uac02_notepad_draft.py tests/test_notepad_acceptance.py
+      - name: Run synthetic Notepad acceptance
+        run: python -m unittest -v tests.test_notepad_acceptance
+      - name: Confirm entrypoint refuses non-Windows hosts
+        if: runner.os == 'Linux'
+        run: |
+          python tools/run_uac02_notepad_draft.py --help
