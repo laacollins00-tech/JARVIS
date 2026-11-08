@@ -17,6 +17,9 @@ HOST, PORT = "127.0.0.1", 11435
 MAX_TOTAL_BYTES = 131072
 MAX_CHUNKS = 1024
 MAX_TEXT = 3500
+# Text-only streaming previews request longer residence to reduce repeated cold starts.
+# Ollama may still evict the model for memory pressure; this is not a guarantee.
+STREAMING_KEEP_ALIVE = "30m"
 
 
 def stream_model(backend, messages, on_chunk, cancelled,
@@ -64,7 +67,7 @@ def stream_model(backend, messages, on_chunk, cancelled,
     try:
         request = canonical({
             "model": MODEL, "stream": True, "think": False,
-            "messages": validated, "keep_alive": "5m",
+            "messages": validated, "keep_alive": STREAMING_KEEP_ALIVE,
             "options": {"temperature": 0, "num_ctx": CONTEXT_TOKENS,
                         "num_predict": max_tokens}
         }).encode("utf-8")

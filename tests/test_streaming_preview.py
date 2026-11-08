@@ -88,6 +88,7 @@ class StreamingProviderTests(unittest.TestCase):
         self.assertEqual(sent["model"], MODEL)
         self.assertEqual(sent["options"]["num_ctx"], CONTEXT_TOKENS)
         self.assertEqual(sent["options"]["num_predict"], 256)
+        self.assertEqual(sent["keep_alive"], "30m")
         self.assertNotIn("tools", sent)
 
     def test_cancel_after_partial_output_aborts_and_does_not_finish(self):
