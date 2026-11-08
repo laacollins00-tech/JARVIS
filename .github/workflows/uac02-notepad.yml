@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'jarvis/notepad_acceptance.py'
+      - 'jarvis/evidence_registry.py'
       - 'tests/test_notepad_acceptance.py'
       - 'tools/run_uac02_notepad_draft.py'
       - 'docs/implementation/UAC-02-NOTEPAD.md'
