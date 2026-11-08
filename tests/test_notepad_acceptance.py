@@ -106,6 +106,14 @@ class DraftTests(unittest.TestCase):
         self.assertEqual(self.harness().run("a")["state"], "ambiguous_editor")
         self.assertEqual(self.driver.effects, [])
 
+    def test_extra_editor_with_no_id_is_still_ambiguous(self):
+        self.driver.controls.append({
+            "automation_id": "", "control_type": "Edit",
+            "visible": True, "enabled": True,
+        })
+        self.assertEqual(self.harness().run("a")["state"], "ambiguous_editor")
+        self.assertEqual(self.driver.effects, [])
+
     def test_missing_selector_and_truncated_tree_fail_closed(self):
         self.driver.controls[0]["automation_id"] = ""
         self.assertEqual(self.harness().run("a")["state"], "ambiguous_editor")
