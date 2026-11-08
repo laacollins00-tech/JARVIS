@@ -6,7 +6,7 @@
 
 Prove one precise operator-approved UI effect on an enrolled Windows Notepad instance: an existing **blank** Notepad Edit control receives the fixed test text, and a fresh read of the same foreground app verifies the exact content.
 
-The stage is deliberately **text-only**. A save dialog is not yet automated. We must first observe and qualify the installed Notepad version; new Windows 11 packaged Notepad builds may differ in executable identity and accessibility tree from classic Notepad. We never assume the shell alias `notepad.exe` and actual foreground application image are identical.
+The stage is deliberately **text-only**. A save dialog is not yet automated; modern Notepad may independently preserve unsaved tab content as part of its own session recovery. `file_saved: false` means the harness did not perform a file-save action, not that Windows has made no incidental local writes. We must first observe and qualify the installed Notepad version; new Windows 11 packaged Notepad builds may differ in executable identity and accessibility tree from classic Notepad. We never assume the shell alias `notepad.exe` and actual foreground application image are identical.
 
 ## Relevant source
 
@@ -24,7 +24,7 @@ The stage is deliberately **text-only**. A save dialog is not yet automated. We 
 5. In the repo root run `.venv\Scripts\python.exe -m tools.run_uac02_notepad_draft`. If your foreground Notepad executable is not `C:\Windows\System32\notepad.exe`, run with `--exe "C:\actual\notepad.exe"` only after verifying that exact executable manually.
 6. Read the local consent statement and type `I AUTHORIZE` exactly. Focus the blank Notepad window within six seconds. The demo *will not focus Notepad for you*, issue shell commands, or simulate blind keystrokes.
 7. Observe the Notepad document. Success requires the exact fixed test sentence in the blank editor, `state: verified` printed in the terminal, **no** extra text or modifications, and `file_saved: false`. A blocked or uncertain result is a test failure, not an invitation to repeat blindly.
-8. Test refusal, nonblank-editor protection, identity mismatch, and Ctrl+C cancellation. Do not run the demonstration with private or consequential content.
+8. Test refusal, nonblank-editor protection, and identity mismatch. Ctrl+C only affects the Python process when its console has focus; with Notepad in front it is **not** an independent emergency stop. Do not run the demonstration with private or consequential content.
 9. Save the file **manually** if desired. Record the installed Notepad version and whether the expected UIA Edit exists, without uploading private window content.
 
 ## Stage 2 — next work once stage 1 is accepted
@@ -33,7 +33,8 @@ Implement the exact Notepad **Save As** workflow on the observed app build. Ever
 
 ## Hard boundaries
 
-- In-memory `ApplicationPermissionAuthority` is *not* authenticated Windows principal/session authorization; it is an explicit, supervised **development preview**. No unattended or cloud-driven execution.
+- In-memory `ApplicationPermissionAuthority` is *not* authenticated Windows principal/session authorization; it is an explicit, supervised **development preview**. No unattended or cloud-driven execution. Sensitive Edit-value comparison is performed by trusted local verifier code after console consent, outside the general computer-service action gate; production must give readback its own audited, scoped authorization.
+- The local Stop flag is enforced at workflow checkpoints and the in-memory authority is stopped on script exit. It cannot undo an already-dispatched UIA call; Ctrl+C cannot interrupt the Windows UIA invocation reliably while another window has focus.
 - No screenshot capture, arbitrary typing to another process, shell execution from AI output, existing-note overwrite, broad app discovery, or auto-permission.
 - A single Edit and fixed PID/HWND are not complete proof of which unsaved document is active, especially with tabs or multiple app instances. More than one visible tab is rejected; the operator must still visibly confirm a newly created blank document. A tab switch within the same HWND between reads and writes remains a race.
 - Use the pinned stable `pywinauto==0.6.9` instead of an untested preview release. Run scripts as Python modules (`-m tools...`) from the repository root so the `jarvis` package is discoverable.
