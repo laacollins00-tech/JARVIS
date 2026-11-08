@@ -7,10 +7,10 @@ from types import SimpleNamespace
 from jarvis.app_launch import ApprovedAppCatalog
 from jarvis.app_permissions import ApplicationPermissionAuthority
 from jarvis.computer_interaction import (
-    ComputerActionKind, ComputerInteractionService,
+    ComputerAction, ComputerActionKind, ComputerInteractionService,
 )
 from jarvis.notepad_acceptance import (
-    SupervisedNotepadDraft, WindowsUIAEditVerifier,
+    BlankNotepadEditDriver, SupervisedNotepadDraft, WindowsUIAEditVerifier,
 )
 from jarvis.uia_app_driver import GovernedUIAutomationDriver
 
@@ -43,6 +43,9 @@ class FakeReadback:
     def __init__(self, driver):
         self.driver = driver
         self.calls = []
+
+    def bind_window(self, app_id):
+        return app_id == "notepad"
 
     def matches(self, app_id, selector, expected):
         self.calls.append((app_id, selector.copy(), expected))
@@ -138,6 +141,9 @@ class DraftTests(unittest.TestCase):
 
     def test_readback_failure_does_not_claim_success(self):
         class NeverCompletes:
+            def bind_window(self, app_id):
+                return app_id == "notepad"
+
             def matches(self, app_id, selector, expected):
                 return expected == ""
         result = self.harness(verifier=NeverCompletes()).run("a")
@@ -173,6 +179,8 @@ class FakeControl:
         return True
     def get_value(self):
         return self.value
+    def set_edit_text(self, text):
+        self.value = text
 
 
 class ReadbackTests(unittest.TestCase):
@@ -193,6 +201,46 @@ class ReadbackTests(unittest.TestCase):
         )
         self.verifier = WindowsUIAEditVerifier(self.driver)
         self.selector = {"automation_id": "document", "control_type": "Edit"}
+        self.assertTrue(self.verifier.bind_window("notepad"))
+
+    def test_bound_window_cannot_be_rebound_to_another_session(self):
+        self.assertFalse(self.verifier.bind_window("notepad"))
+        self.assertTrue(self.verifier.matches("notepad", self.selector, "hello"))
+
+    def test_pre_dispatch_guard_refuses_existing_text(self):
+        wrapper = BlankNotepadEditDriver(self.driver, self.verifier)
+        action = ComputerAction(
+            ComputerActionKind.UIA_SET_VALUE, target="notepad",
+            metadata=self.selector, text="replacement",
+        )
+        with self.assertRaises(PermissionError):
+            wrapper.execute(action)
+        self.assertEqual(self.control.get_value(), "hello")
+
+    def test_pre_dispatch_guard_succeeds_once_when_blank(self):
+        self.control.value = ""
+        wrapper = BlankNotepadEditDriver(self.driver, self.verifier)
+        action = ComputerAction(
+            ComputerActionKind.UIA_SET_VALUE, target="notepad",
+            metadata=self.selector, text="test line",
+        )
+        outcome = wrapper.execute(action)
+        self.assertEqual(outcome["state"], "requested")
+        self.assertEqual(self.control.get_value(), "test line")
+        self.assertFalse(self.verifier.matches("notepad", self.selector, ""))
+
+    def test_pre_dispatch_guard_rejects_wrong_target(self):
+        wrapper = BlankNotepadEditDriver(self.driver, self.verifier)
+        action = ComputerAction(
+            ComputerActionKind.UIA_SET_VALUE, target="other",
+            metadata=self.selector, text="replacement",
+        )
+        with self.assertRaises(PermissionError):
+            wrapper.execute(action)
+
+    def test_missing_window_binding_denies_readback(self):
+        unbound = WindowsUIAEditVerifier(self.driver)
+        self.assertFalse(unbound.matches("notepad", self.selector, "hello"))
 
     def test_exact_match_only(self):
         self.assertTrue(self.verifier.matches("notepad", self.selector, "hello"))
