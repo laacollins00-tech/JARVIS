@@ -28,10 +28,13 @@ jobs:
         run: python -m py_compile jarvis/notepad_acceptance.py tools/run_uac02_notepad_draft.py tests/test_notepad_acceptance.py
       - name: Run synthetic Notepad acceptance
         run: python -m unittest -v tests.test_notepad_acceptance
-      - name: Confirm entrypoint refuses non-Windows hosts
-        if: runner.os == 'Linux'
+      - name: Verify runnable CLI module
+        run: python -m tools.run_uac02_notepad_draft --help
+      - name: Verify stable Windows UIA dependency interfaces without GUI effects
+        if: runner.os == 'Windows'
         run: |
-          python tools/run_uac02_notepad_draft.py --help
+          python -m pip install pywinauto==0.6.9
+          python -c "from pywinauto import Desktop; from pywinauto.controls.uia_controls import EditWrapper; assert hasattr(EditWrapper, 'get_value') and hasattr(EditWrapper, 'set_edit_text')"
 
   repository-regression:
     runs-on: windows-latest
