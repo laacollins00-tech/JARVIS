@@ -1,0 +1,50 @@
+# UAC-02 / Stage 1 — supervised Notepad text action
+
+**Status:** development-only acceptance candidate. Not merged or enabled in normal JARVIS. No live-owner-PC result yet. This does **not** satisfy the UAC-02 production-authentication, autonomous planning or full Notepad save-file gates.
+
+## Objective
+
+Prove one precise operator-approved UI effect on an enrolled Windows Notepad instance: an existing **blank** Notepad Edit control receives the fixed test text, and a fresh read of the same foreground app verifies the exact content.
+
+The stage is deliberately **text-only**. A save dialog is not yet automated. We must first observe and qualify the installed Notepad version; new Windows 11 packaged Notepad builds may differ in executable identity and accessibility tree from classic Notepad. We never assume the shell alias `notepad.exe` and actual foreground application image are identical.
+
+## Relevant source
+
+- `jarvis/notepad_acceptance.py`: fails closed unless exactly one uniquely identified visible/enabled Edit control is present. Rechecks blank content before any mutation. The effect uses the existing `ComputerInteractionService` and `AppWorkflowRunner` with a fresh one-use permit. Independent `WindowsUIAEditVerifier` compares the actual foreground UIA Edit value without including the observed value in a result.
+- `tools/run_uac02_notepad_draft.py`: explicit interactive, trusted-host-only local test with fixed non-sensitive text. Requires the operator to type `I AUTHORIZE`, then focus a **new blank Notepad** during the six-second grace period. It creates ephemeral application-scoped grants and calls `stop()` before exiting. No API, model, auto-start or Github issue exposes this command.
+- `tests/test_notepad_acceptance.py`: synthetic assertions for exact target, one-use permits, pre-existing data protection, ambiguous controls, denied/revoked authorization, independent readback, foreground races, safe Stop, and redacted receipts.
+- `.github/workflows/uac02-notepad.yml`: scoped Windows and Linux synthetic CI. GitHub CI runs no live Windows GUI effects.
+
+## Owner-PC acceptance steps
+
+1. Merge **nothing** yet. In the PC repository, check out `feature/uac02-supervised-notepad-draft` only when ready to test the development branch. Keep `main` untouched.
+2. Install optional `pywinauto` in the repository's existing virtual environment. Do not install into system Python. Use `.venv\Scripts\python.exe -m pip install pywinauto` while in `C:\Users\dakur\Documents\GitHub\JARVIS`.
+3. Run `.venv\Scripts\python.exe tools\check_uac01_windows_readiness.py` first. A non-Windows host or inability to inspect a foreground window is a hard blocker. This preflight never grants app control.
+4. Open a **new blank Notepad** and close other Notepad windows. Ensure no valuable unsaved text is present. The demo is not a sandbox and may change an app running as the same Windows user.
+5. In the repo root run `.venv\Scripts\python.exe tools\run_uac02_notepad_draft.py`. If your foreground Notepad executable is not `C:\Windows\System32\notepad.exe`, run with `--exe "C:\actual\notepad.exe"` only after verifying that exact executable manually.
+6. Read the local consent statement and type `I AUTHORIZE` exactly. Focus the blank Notepad window within six seconds. The demo *will not focus Notepad for you*, issue shell commands, or simulate blind keystrokes.
+7. Observe the Notepad document. Success requires the exact fixed test sentence in the blank editor, `state: verified` printed in the terminal, **no** extra text or modifications, and `file_saved: false`. A blocked or uncertain result is a test failure, not an invitation to repeat blindly.
+8. Test refusal, nonblank-editor protection, identity mismatch, and Ctrl+C cancellation. Do not run the demonstration with private or consequential content.
+9. Save the file **manually** if desired. Record the installed Notepad version and whether the expected UIA Edit exists, without uploading private window content.
+
+## Stage 2 — next work once stage 1 is accepted
+
+Implement the exact Notepad **Save As** workflow on the observed app build. Every save target must be previewed and consented, bounded to a local test directory; every file must be independently checked for exact bytes and path before reporting success. Never claim full completion based only on a clicked Save button or driver success flag. UIA dialogs may not share the Notepad process identity; enrollment, distinct dialog scope and revoked consent need evaluation before enabling. Then connect a qualified natural-language planner and persistent action receipts, separately from the model.
+
+## Hard boundaries
+
+- In-memory `ApplicationPermissionAuthority` is *not* authenticated Windows principal/session authorization; it is an explicit, supervised **development preview**. No unattended or cloud-driven execution.
+- No screenshot capture, arbitrary typing to another process, shell execution from AI output, existing-note overwrite, broad app discovery, or auto-permission.
+- A single Edit is necessary but not evidence the correct Notepad tab was selected when multiple tabs or instances are open. The operator must visibly confirm the result.
+- UIA accessibility text may contain confidential data. This implementation sends none to GitHub or an AI and does not print it. The underlying pywinauto library may log Edit text; do not use sensitive acceptance strings, and review local logging before any production use.
+- A focus or content race between observation and the actual mutation remains possible. The test must stop on uncertainty, not retry.
+- Production UAC-02 remains open until real OS identity, per-action authenticated grants, reliable app/window identity, result verification and live multi-app acceptance are completed.
+
+## Qualification
+
+```powershell
+.venv\Scripts\python.exe -m unittest -v tests.test_notepad_acceptance
+.venv\Scripts\python.exe -m unittest discover -s tests
+```
+
+GitHub tests and synthetic mocks do **not** count as live-owner-PC acceptance.
