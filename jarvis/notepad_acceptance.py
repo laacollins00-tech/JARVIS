@@ -24,9 +24,24 @@ class WindowsUIAEditVerifier:
         if not isinstance(driver, GovernedUIAutomationDriver):
             raise TypeError("governed UIA driver required")
         self.driver = driver
+        self._bound_window = None
+
+    def bind_window(self, app_id):
+        """Pin the exact foreground PID/HWND once; do not silently retarget."""
+        if self._bound_window is not None:
+            return False
+        try:
+            window = self.driver._foreground(app_id)
+        except Exception:
+            return False
+        if (not isinstance(window, tuple) or len(window) != 2
+                or any(type(value) is not int or value <= 0 for value in window)):
+            return False
+        self._bound_window = window
+        return True
 
     def matches(self, app_id, selector, expected):
-        if not isinstance(expected, str):
+        if not isinstance(expected, str) or self._bound_window is None:
             return False
         if not isinstance(selector, dict) or set(selector) != {"automation_id", "control_type"}:
             return False
@@ -34,6 +49,8 @@ class WindowsUIAEditVerifier:
             return False
         try:
             before = self.driver._foreground(app_id)
+            if before != self._bound_window:
+                return False
             controls = self.driver._controls(before[1], before[0])
             if len(controls) >= self.driver.MAX_CONTROLS:
                 return False
@@ -53,11 +70,42 @@ class WindowsUIAEditVerifier:
             observed = getter()
             return (
                 isinstance(observed, str)
-                and self.driver._foreground(app_id) == before
+                and self.driver._foreground(app_id) == self._bound_window
                 and compare_digest(observed.encode("utf-8"), expected.encode("utf-8"))
             )
         except Exception:
             return False
+
+
+class BlankNotepadEditDriver:
+    """Defense-in-depth: refuse to write unless the bound Edit is *still* empty.
+
+    This check is performed at the dispatch boundary, after the host has
+    authorized the precise action, and immediately before the underlying UIA
+    provider's own foreground validation. Focus/content races can still exist
+    inside Windows UIA; never consider this a production atomic transaction.
+    """
+
+    def __init__(self, uia_driver, verifier):
+        if not isinstance(uia_driver, GovernedUIAutomationDriver):
+            raise TypeError("governed UIA driver required")
+        if not isinstance(verifier, WindowsUIAEditVerifier):
+            raise TypeError("independent UIA readback required")
+        if verifier.driver is not uia_driver:
+            raise ValueError("readback must observe the same UIA driver")
+        self.driver = uia_driver
+        self.verifier = verifier
+
+    def execute(self, action):
+        if not isinstance(action, ComputerAction) or action.target != "notepad":
+            raise PermissionError("only enrolled Notepad actions supported")
+        if action.kind == ComputerActionKind.UIA_INSPECT:
+            return self.driver.execute(action)
+        if action.kind != ComputerActionKind.UIA_SET_VALUE:
+            raise PermissionError("only exact Notepad Edit writes supported")
+        if not self.verifier.matches(action.target, action.metadata, ""):
+            raise PermissionError("Notepad Edit is no longer verifiably blank")
+        return self.driver.execute(action)
 
 
 class SupervisedNotepadDraft:
@@ -90,6 +138,11 @@ class SupervisedNotepadDraft:
         if self.stop_requested():
             return {"state": "cancelled", "receipts": []}
 
+        if not callable(getattr(self.verifier, "bind_window", None)) or (
+            self.verifier.bind_window(self.APP_ID) is not True
+        ):
+            return {"state": "blocked_identity", "receipts": []}
+
         inspect = ComputerAction(ComputerActionKind.UIA_INSPECT, target=self.APP_ID)
         try:
             permit = self.authorizations(0, inspect)
@@ -109,6 +162,15 @@ class SupervisedNotepadDraft:
             if isinstance(item, dict) and item.get("control_type") == "Edit"
             and item.get("visible") is True and item.get("enabled") is True
         ]
+        # Multiple open Notepad tabs can share an Edit selector. Deny them
+        # rather than guessing which tab is the operator's new blank note.
+        tabs = [
+            item for item in controls
+            if isinstance(item, dict) and item.get("control_type") == "TabItem"
+            and item.get("visible") is True
+        ]
+        if len(tabs) > 1:
+            return {"state": "ambiguous_tabs", "receipts": []}
         if len(edits) != 1:
             return {"state": "ambiguous_editor", "receipts": []}
         aid = edits[0].get("automation_id")
