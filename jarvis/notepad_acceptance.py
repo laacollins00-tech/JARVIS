@@ -102,19 +102,19 @@ class SupervisedNotepadDraft:
         if (not isinstance(controls, list) or len(controls) >= 120
                 or observed.get("truncated") is True):
             return {"state": "blocked_observation", "receipts": []}
+        # An extra visible Edit with a missing/invalid ID is still ambiguous;
+        # never ignore it merely because it cannot be selected safely.
         edits = [
             item for item in controls
             if isinstance(item, dict) and item.get("control_type") == "Edit"
             and item.get("visible") is True and item.get("enabled") is True
-            and isinstance(item.get("automation_id"), str)
-            and 1 <= len(item["automation_id"]) <= 160
         ]
         if len(edits) != 1:
             return {"state": "ambiguous_editor", "receipts": []}
-        selector = {
-            "automation_id": edits[0]["automation_id"],
-            "control_type": "Edit",
-        }
+        aid = edits[0].get("automation_id")
+        if not isinstance(aid, str) or not 1 <= len(aid) <= 160:
+            return {"state": "ambiguous_editor", "receipts": []}
+        selector = {"automation_id": aid, "control_type": "Edit"}
         # No overwriting an operator's existing note, even in a matching window.
         if not self.verifier.matches(self.APP_ID, selector, ""):
             return {"state": "editor_not_blank_or_unverifiable", "receipts": []}
