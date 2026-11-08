@@ -43,12 +43,18 @@ def main(argv=None):
     from jarvis.app_launch import ApprovedAppCatalog
     from jarvis.app_permissions import ApplicationPermissionAuthority
     from jarvis.computer_interaction import ComputerInteractionService
-    from jarvis.notepad_acceptance import SupervisedNotepadDraft, WindowsUIAEditVerifier
+    from jarvis.notepad_acceptance import (
+        BlankNotepadEditDriver, SupervisedNotepadDraft, WindowsUIAEditVerifier,
+    )
     from jarvis.uia_app_driver import GovernedUIAutomationDriver
 
     catalog = ApprovedAppCatalog()
     try:
-        catalog.enroll(APP_ID, args.exe.resolve(strict=True))
+        exe = args.exe.resolve(strict=True)
+        if exe.name.casefold() != "notepad.exe":
+            print("Refusing to enroll an executable not named notepad.exe.")
+            return 1
+        catalog.enroll(APP_ID, exe)
     except Exception as error:
         print("Notepad enrollment failed:", type(error).__name__)
         return 1
@@ -60,13 +66,17 @@ def main(argv=None):
         duration=90,
     )
     driver = GovernedUIAutomationDriver(catalog)
-    computer = ComputerInteractionService(driver, authorizer=authority.authorize)
+    verifier = WindowsUIAEditVerifier(driver)
+    computer = ComputerInteractionService(
+        BlankNotepadEditDriver(driver, verifier),
+        authorizer=authority.authorize,
+    )
     workflow = SupervisedNotepadDraft(
         computer,
         authorizations=lambda index, action: authority.issue(
             operator_secret, action, lifetime=10,
         ),
-        verifier=WindowsUIAEditVerifier(driver),
+        verifier=verifier,
         stop_requested=lambda: authority.status()["stopped"],
     )
     try:
