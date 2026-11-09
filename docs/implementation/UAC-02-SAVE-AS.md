@@ -1,0 +1,81 @@
+# UAC-02 — Shared Save As discovery and independent file verification
+
+**Status:** unmerged development branch; read-only discovery and offline
+verification only. This is the next stage after the owner-PC (2026-11-09)
+successful live Notepad ValuePattern write **and successful live refactor
+regression**. It is NOT an automated Save As implementation.
+
+## Why these components are general rather than Notepad scripts
+
+- `jarvis/uia_dialog_observation.py` is a reusable, foreground-process
+  allowlisted and read-only UI Automation dialog inspector. It reports only a
+  bounded number of control types, safe automation IDs, visibility/enabled,
+  focusability, and supported pattern *flags*. It **never** reads field
+  values, document contents, filenames, file paths, titles, UIA names, or
+  clipboard content; it does not click, type, focus or invoke.
+- `jarvis/file_save_verification.py` implements an independent, one-use
+  verification contract for a trusted, explicitly approved absolute
+  directory, fixed .txt/.md basename, and expected bytes. `arm()` rejects
+  existing files and unsafe links without modifying the filesystem.
+  `verify()` reads a newly created regular file at the expected path,
+  requires exact bytes, and checks parent/file identity and stability.
+  This module cannot write or invoke a Save As dialog.
+- The local command `tools/probe_uac02_save_dialog.py` is a **single
+  Notepad allowlist profile** for the reusable inspector. Future apps can
+  add host-approved allowlist profiles; do not accept paths from model text
+  or GitHub issue payloads.
+
+## Next owner-PC observation (read-only)
+
+The owner has already approved and successfully tested the Notepad Document
+text write. **Do not run that write again.** We need only the Save As dialog
+structure. With the intended Notepad test document still open:
+
+1. Update the existing development branch with `git pull --ff-only`.
+2. In Notepad open **File → Save as**, but **do not click Save**, enter a
+   filename, or change folders.
+3. With PowerShell in the repository root run:
+
+```powershell
+.venv\Scripts\python.exe -m tools.probe_uac02_save_dialog --delay 15
+```
+
+4. During the 15-second countdown, activate the **Save As dialog** and
+   leave it in front. Share the sanitized JSON output, not private filenames.
+5. A result `observed` is structural evidence only, not Save As support.
+   A result `dialog_host_not_approved` means the dialog is hosted by
+   a process **other than the enrolled Notepad executable**. The probe
+   reports only a coarse process family (notepad/explorer/other) and makes
+   no attempt to attach to the unknown process. Do not repeat needlessly or
+   disable the identity gate.
+
+## Acceptance work still required
+
+- Confirm the dialog's OS process identity, ownership/parent relationship,
+  individual UIA controls, focus semantics and verification strategy on the
+  owner's actual Windows installation. Do not trust dialog titles or model
+  descriptions as authority.
+- Establish an explicit local approval of a fixed, newly created test
+  filename and an existing dedicated test directory; block overwrites.
+- Implement a **reusable** typed UIA save-dialog action driver, with
+  independently scoped and one-use permits. No unbounded keyboard shortcuts,
+  shell scripts or model-origin arbitrary paths.
+- Verify the saved file's exact path and bytes with the independent verifier.
+  A matching file alone proves its contents, **not** which application wrote
+  it. Attach causality evidence from the actual approved UI steps before
+  declaring a fully verified save.
+- Deny and report uncertainty if the dialog disappears, focus changes,
+  authorization expires, the target exists, encoding/line endings differ,
+  or the file cannot be read stably. Never automatically retry a file write.
+- Later qualify the same general engine on a second, independently enrolled
+  real application. Production principal/session permissions and live
+  emergency stop remain separate requirements.
+
+## Tests
+
+```powershell
+.venv\Scripts\python.exe -m unittest -v tests.test_file_save_verification tests.test_uia_dialog_observation
+```
+
+Automated CI uses isolated temporary directories and fake UIA controls. It
+does not run a live Save As dialog or perform an end-user save.
