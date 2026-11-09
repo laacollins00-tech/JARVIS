@@ -1,7 +1,8 @@
 """Read-only Windows 11 Notepad UIA structure probe for UAC-02 acceptance.
 
-Prints bounded structural metadata, never UIA names, document contents,
-window titles, paths, screenshots, text patterns, or editable values.
+Prints bounded structural metadata and support flags, never UIA names,
+document contents, window titles, paths, screenshots, or editable values.
+TextPattern support is checked without calling DocumentRange.GetText.
 No enrollment, authorization grant, clicks, typing or save operations.
 This is a *local* supervised diagnostic, not a Test Agent remote plugin.
 """
@@ -53,6 +54,37 @@ def safe_automation_id(item):
     return "<empty-or-redacted>"
 
 
+def document_capabilities(control):
+    """Read only support/focus flags; never retrieve, select or modify text.
+
+    UIA TextPattern allows reading text but does not establish safe write
+    support. A returned True is diagnostic evidence, not authorization.
+    """
+    def read_boolean(method_name):
+        try:
+            method = getattr(control, method_name, None)
+            if not callable(method):
+                return None
+            value = method()
+            return value if type(value) is bool else None
+        except Exception:
+            return None
+
+    def pattern_available(property_name):
+        try:
+            return getattr(control, property_name) is not None
+        except Exception:
+            # pywinauto raises NoPatternInterfaceError for unsupported patterns.
+            return False
+
+    return {
+        "keyboard_focusable": read_boolean("is_keyboard_focusable"),
+        "has_keyboard_focus": read_boolean("has_keyboard_focus"),
+        "text_pattern_available": pattern_available("iface_text"),
+        "value_pattern_available": pattern_available("iface_value"),
+    }
+
+
 def collect_control_summary(controls):
     """Sanitize a bounded UIA snapshot. Never access .name or text/value APIs."""
     summary = Counter()
@@ -79,12 +111,15 @@ def collect_control_summary(controls):
         if kind == "Edit" and visible and enabled:
             visible_edits += 1
         if kind in CANDIDATE_TYPES and len(entries) < MAX_CANDIDATES:
-            entries.append({
+            entry = {
                 "type": kind,
                 "automation_id": safe_automation_id(item),
                 "visible": visible,
                 "enabled": enabled,
-            })
+            }
+            if kind == "Document" and visible and enabled:
+                entry["capabilities"] = document_capabilities(item)
+            entries.append(entry)
     return {
         "controls_examined": count,
         "truncated": truncated,
