@@ -131,7 +131,8 @@ class DocumentTests(unittest.TestCase):
                 self.assertFalse(self.document.iface_value.writes)
                 self.controls.pop()
                 self.verifier = NotepadDocumentVerifier(self.uia)
-                self.dispatch.verifier = self.verifier
+                self.dispatch = NotepadDocumentDispatch(self.uia, self.verifier)
+                self.service.driver = self.dispatch
 
     def test_unfocused_document_denied(self):
         self.document.focused = False
