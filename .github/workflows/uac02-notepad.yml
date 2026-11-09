@@ -4,13 +4,15 @@ on:
     paths:
       - 'jarvis/notepad_acceptance.py'
       - 'jarvis/notepad_document_acceptance.py'
+      - 'jarvis/uia_value_control.py'
       - 'jarvis/evidence_registry.py'
       - 'tests/test_notepad_acceptance.py'
       - 'tests/test_uac02_notepad_document.py'
+      - 'tests/test_uia_value_control.py'
       - 'tools/run_uac02_notepad_draft.py'
       - 'tools/run_uac02_notepad_document.py'
       - 'tools/probe_uac02_notepad_controls.py'
-      - 'tests/test_uac02_notepad_probe.py'
+      - 'tests/test_uac02_notepad_probe.py jarvis/uia_value_control.py tests/test_uia_value_control.py'
       - 'docs/implementation/UAC-02-NOTEPAD.md'
       - '.github/workflows/uac02-notepad.yml'
 permissions:
@@ -32,7 +34,7 @@ jobs:
       - name: Compile acceptance code
         run: python -m py_compile jarvis/notepad_acceptance.py jarvis/notepad_document_acceptance.py tools/run_uac02_notepad_draft.py tools/run_uac02_notepad_document.py tests/test_notepad_acceptance.py tests/test_uac02_notepad_document.py tools/probe_uac02_notepad_controls.py tests/test_uac02_notepad_probe.py
       - name: Run synthetic Notepad acceptance
-        run: python -m unittest -v tests.test_notepad_acceptance tests.test_uac02_notepad_probe tests.test_uac02_notepad_document
+        run: python -m unittest -v tests.test_notepad_acceptance tests.test_uac02_notepad_probe tests.test_uac02_notepad_document tests.test_uia_value_control
       - name: Verify runnable CLI modules
         run: |
           python -m tools.run_uac02_notepad_draft --help
