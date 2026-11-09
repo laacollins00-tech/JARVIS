@@ -6,6 +6,8 @@ on:
       - 'jarvis/evidence_registry.py'
       - 'tests/test_notepad_acceptance.py'
       - 'tools/run_uac02_notepad_draft.py'
+      - 'tools/probe_uac02_notepad_controls.py'
+      - 'tests/test_uac02_notepad_probe.py'
       - 'docs/implementation/UAC-02-NOTEPAD.md'
       - '.github/workflows/uac02-notepad.yml'
 permissions:
@@ -25,11 +27,13 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - name: Compile acceptance code
-        run: python -m py_compile jarvis/notepad_acceptance.py tools/run_uac02_notepad_draft.py tests/test_notepad_acceptance.py
+        run: python -m py_compile jarvis/notepad_acceptance.py tools/run_uac02_notepad_draft.py tests/test_notepad_acceptance.py tools/probe_uac02_notepad_controls.py tests/test_uac02_notepad_probe.py
       - name: Run synthetic Notepad acceptance
-        run: python -m unittest -v tests.test_notepad_acceptance
-      - name: Verify runnable CLI module
-        run: python -m tools.run_uac02_notepad_draft --help
+        run: python -m unittest -v tests.test_notepad_acceptance tests.test_uac02_notepad_probe
+      - name: Verify runnable CLI modules
+        run: |
+          python -m tools.run_uac02_notepad_draft --help
+          python -m tools.probe_uac02_notepad_controls --help
       - name: Verify stable Windows UIA dependency interfaces without GUI effects
         if: runner.os == 'Windows'
         run: |
