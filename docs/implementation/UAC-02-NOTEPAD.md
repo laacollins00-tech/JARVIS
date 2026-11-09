@@ -27,6 +27,35 @@ The stage is deliberately **text-only**. A save dialog is not yet automated; mod
 8. Test refusal, nonblank-editor protection, and identity mismatch. Ctrl+C only affects the Python process when its console has focus; with Notepad in front it is **not** an independent emergency stop. Do not run the demonstration with private or consequential content.
 9. Save the file **manually** if desired. Record the installed Notepad version and whether the expected UIA Edit exists, without uploading private window content.
 
+## Blocked modern Notepad: read-only control probe
+
+If the first test reports `ambiguous_editor`, stop. It means Notepad's
+UI Automation tree does **not** match the assumed exactly one visible,
+enabled Edit with a nonempty automation ID. It is *not* a request to retry
+typing or relax the permission boundary.
+
+For the user's installed Windows 11 packaged Notepad, first run only this
+read-only probe on the current development branch:
+
+```powershell
+git pull --ff-only
+.venv\Scripts\python.exe -m tools.probe_uac02_notepad_controls
+```
+
+After the command prints its six-second countdown, click the empty Notepad
+window. The probe validates that foreground application image is either
+stock System32 Notepad or the expected Microsoft.WindowsNotepad packaged app.
+It reports a bounded selection of UIA **control types, automation IDs,
+visibility and enabled states**, never window titles, control names, document
+text, Edit values, file paths, screenshots, or clipboard contents. No
+authorization tokens, file saves, clicks or keystrokes are performed.
+
+Use the resulting structural inventory to design and test a **precise**
+selector for the installed app. If Edit is absent and Document is present,
+do not assume Document supports the ValuePattern, `set_edit_text`, or safe
+write semantics. No repeat of the effectful test until a new design is
+qualified in synthetic CI and explicitly authorized by the operator.
+
 ## Stage 2 — next work once stage 1 is accepted
 
 Implement the exact Notepad **Save As** workflow on the observed app build. Every save target must be previewed and consented, bounded to a local test directory; every file must be independently checked for exact bytes and path before reporting success. Never claim full completion based only on a clicked Save button or driver success flag. UIA dialogs may not share the Notepad process identity; enrollment, distinct dialog scope and revoked consent need evaluation before enabling. Then connect a qualified natural-language planner and persistent action receipts, separately from the model.
