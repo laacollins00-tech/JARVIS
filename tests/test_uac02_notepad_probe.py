@@ -7,6 +7,7 @@ from tools.probe_uac02_notepad_controls import (
     MAX_CANDIDATES,
     MAX_CONTROLS,
     collect_control_summary,
+    document_capabilities,
     is_expected_notepad_image,
     safe_automation_id,
 )
@@ -34,6 +35,62 @@ class FakeUIAControl:
 
 
 class ProbeTests(unittest.TestCase):
+    def test_document_capabilities_never_read_contents_or_change_focus(self):
+        class Document(FakeUIAControl):
+            @property
+            def iface_text(self):
+                return object()
+
+            @property
+            def iface_value(self):
+                raise RuntimeError("NoPatternInterfaceError")
+
+            def is_keyboard_focusable(self):
+                return True
+
+            def has_keyboard_focus(self):
+                return False
+
+            def set_focus(self):
+                raise AssertionError("must never change focus")
+
+            def get_value(self):
+                raise AssertionError("must never read document contents")
+
+            def texts(self):
+                raise AssertionError("must never read TextPattern content")
+
+        data = collect_control_summary([Document("Document", "")])
+        self.assertEqual(data["candidates"][0]["capabilities"], {
+            "keyboard_focusable": True,
+            "has_keyboard_focus": False,
+            "text_pattern_available": True,
+            "value_pattern_available": False,
+        })
+
+    def test_document_capabilities_missing_interfaces_are_not_assumed(self):
+        result = document_capabilities(FakeUIAControl("Document", ""))
+        self.assertEqual(result, {
+            "keyboard_focusable": None,
+            "has_keyboard_focus": None,
+            "text_pattern_available": False,
+            "value_pattern_available": False,
+        })
+
+    def test_non_document_controls_do_not_probe_patterns(self):
+        class Other(FakeUIAControl):
+            @property
+            def iface_text(self):
+                raise AssertionError("should not probe unrelated controls")
+
+            def has_keyboard_focus(self):
+                raise AssertionError("should not probe unrelated controls")
+        result = collect_control_summary([
+            Other("TabItem", "tab"),
+            Other("Edit", "editor"),
+        ])
+        self.assertTrue(all("capabilities" not in item for item in result["candidates"]))
+
     def test_packaged_notepad_image_allowed_only_in_expected_package(self):
         kwargs = {"system_root": "C:/Windows", "program_files": "C:/Program Files"}
         packaged = Path(
