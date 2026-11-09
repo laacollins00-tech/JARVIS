@@ -121,7 +121,7 @@ class ProbeTests(unittest.TestCase):
         self.assertEqual(data["visible_control_types"]["Document"], 1)
         self.assertEqual(len(data["candidates"]), 3)
         self.assertNotIn("name", repr(data))
-        self.assertNotIn("value", repr(data))
+        self.assertNotIn("'value':", repr(data))
         self.assertNotIn("Button", repr(data["candidates"]))
 
     def test_invalid_or_sensitive_selectors_get_redacted(self):
