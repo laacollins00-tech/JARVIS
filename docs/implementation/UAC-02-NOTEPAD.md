@@ -51,10 +51,23 @@ text, Edit values, file paths, screenshots, or clipboard contents. No
 authorization tokens, file saves, clicks or keystrokes are performed.
 
 Use the resulting structural inventory to design and test a **precise**
-selector for the installed app. If Edit is absent and Document is present,
-do not assume Document supports the ValuePattern, `set_edit_text`, or safe
-write semantics. No repeat of the effectful test until a new design is
-qualified in synthetic CI and explicitly authorized by the operator.
+selector for the installed app. The upgraded probe also reports the single
+Document control's **keyboard_focusable**, **has_keyboard_focus**,
+**text_pattern_available**, and **value_pattern_available** flags. These
+are passive interface checks; it never reads TextPattern contents, sets
+focus, enters text or performs a click.
+
+On the Windows 11 Notepad build observed on November 9, 2026, there were
+45 controls, one visible enabled `Document` with no usable automation ID,
+one `TabItem`, and **zero `Edit` controls**. A new, safely bounded
+Document selection/focus mechanism may be necessary, but only after actual
+capability results have been reviewed.
+
+If Edit is absent and Document is present, do not assume Document supports
+the ValuePattern, `set_edit_text`, or safe write semantics. A positive
+TextPattern flag proves read API availability, **not** write capability.
+Do not repeat the effectful test until a new design is qualified in synthetic
+CI and explicitly authorized by the operator.
 
 ## Stage 2 — next work once stage 1 is accepted
 
