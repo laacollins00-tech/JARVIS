@@ -28,10 +28,10 @@ def is_expected_notepad_image(path, *, system_root=None, program_files=None):
     if not isinstance(path, Path) or path.name.casefold() != "notepad.exe":
         return False
     actual = str(path).casefold().replace("/", "\\")
-    win = str(Path(system_root or os.environ.get("SystemRoot", "C:\\Windows")) / "System32" / "notepad.exe").casefold()
+    win = str(Path(system_root or os.environ.get("SystemRoot", "C:\\Windows")) / "System32" / "notepad.exe").casefold().replace("/", "\\")
     if actual == win:
         return True
-    apps = str(Path(program_files or os.environ.get("ProgramFiles", "C:\\Program Files")) / "WindowsApps").casefold()
+    apps = str(Path(program_files or os.environ.get("ProgramFiles", "C:\\Program Files")) / "WindowsApps").casefold().replace("/", "\\")
     apps = apps.rstrip("\\") + "\\"
     if not actual.startswith(apps):
         return False
