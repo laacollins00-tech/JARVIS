@@ -69,6 +69,60 @@ TextPattern flag proves read API availability, **not** write capability.
 Do not repeat the effectful test until a new design is qualified in synthetic
 CI and explicitly authorized by the operator.
 
+## Windows 11 Notepad Document acceptance — second local stage
+
+**Evidence:** The owner-PC, read-only probe (2026-11-09) returned one visible,
+enabled `Document`, one `TabItem`, zero `Edit` controls, keyboard focus
+present, `TextPattern` available and `ValuePattern` available. No data were
+read or changed by the probe. ValuePattern availability by itself does *not*
+prove the Document is writable: `CurrentIsReadOnly` and actual `SetValue`
+behavior still need direct local qualification.
+
+The old `run_uac02_notepad_draft` test is **incompatible** with this
+packaged Notepad build and must not be retried for this stage. A separate,
+opt-in acceptance harness was added:
+
+- `jarvis/notepad_document_acceptance.py`: one enrolled, foreground
+  Notepad PID/HWND is bound at start. Requires exactly one visible,
+  enabled, keyboard-focused Document with ValuePattern and
+  `CurrentIsReadOnly == false`; refuses multiple visible tabs,
+  visible enabled Edit controls and ambiguity. Requires blank
+  `CurrentValue` once before consented effect execution and a second
+  time at the actual dispatch boundary. Uses ValuePattern `SetValue`
+  (not keyboard injection) for only the fixed text. A separate
+  UIA readback checks exact content; driver confirmation alone is not success.
+- `tools/run_uac02_notepad_document.py`: no automatic startup, no model
+  access, no network access, and no arbitrary command/text parameters. Requires
+  local console phrase `I AUTHORIZE DOCUMENT`. During a 15-second countdown,
+  the operator activates the blank Notepad document. The harness enrolls
+  **only the observed official Microsoft Notepad executable** and issues
+  one-use, app-scoped inspect/write permits. It never opens a Save As dialog.
+- `tests/test_uac02_notepad_document.py`: deterministic negative/positive
+  tests use fake COM UIA controls, no live desktop effects.
+
+**Owner-PC command** (only after the updated PR CI is green, while checked
+out on `feature/uac02-supervised-notepad-draft`):
+
+```powershell
+git pull --ff-only
+.venv\Scripts\python.exe -m tools.run_uac02_notepad_document --delay 15
+```
+
+Close all other Notepad windows and tabs, create a **new blank** tab, and
+activate it during the countdown. Use only the fixed fictional test phrase.
+The expected terminal state is `verified`. If it returns
+`document_not_blank_or_unverifiable`, `blocked_identity`, or `uncertain`,
+**stop** and share the sanitized output; do not repeat without review.
+
+**Remaining risks:** UIA ValuePattern may prove read-only or not correctly
+implement SetValue on the installed Notepad version. Unlike an atomic
+compare-and-swap, the blank check and write can still race if the user or
+Windows changes focus, tabs, or document content. There is no keyboard
+shortcut or fallback on failure. A second native Windows process verification
+path, authenticated principal/session grants, reliable Stop during COM calls,
+independent OS-level outcome evidence, and Save As scope/bytes checks are
+required for production. Notepad may persist its own unsaved-tab recovery data.
+
 ## Stage 2 — next work once stage 1 is accepted
 
 Implement the exact Notepad **Save As** workflow on the observed app build. Every save target must be previewed and consented, bounded to a local test directory; every file must be independently checked for exact bytes and path before reporting success. Never claim full completion based only on a clicked Save button or driver success flag. UIA dialogs may not share the Notepad process identity; enrollment, distinct dialog scope and revoked consent need evaluation before enabling. Then connect a qualified natural-language planner and persistent action receipts, separately from the model.
