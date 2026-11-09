@@ -40,10 +40,17 @@ class ApprovedFileSaveEvidence:
     def __post_init__(self):
         if not isinstance(self.directory, Path):
             raise TypeError("trusted directory must be a Path")
+        if not self.directory.is_absolute():
+            raise ValueError("approved save directory must be absolute")
         if not isinstance(self.filename, str) or not _FILENAME.fullmatch(self.filename):
             raise ValueError("bounded .txt/.md basename required")
         if self.filename in (".", "..") or ".." in self.filename:
             raise ValueError("path traversal and ambiguous filenames are forbidden")
+        stem = self.filename.split(".", 1)[0].casefold()
+        if stem in {"con", "prn", "aux", "nul"} or (
+            len(stem) == 4 and stem[:3] in {"com", "lpt"} and stem[3] in "123456789"
+        ):
+            raise ValueError("Windows reserved device names are forbidden")
         if not isinstance(self.expected_bytes, bytes) or (
             not 1 <= len(self.expected_bytes) <= self.MAX_BYTES
         ):
