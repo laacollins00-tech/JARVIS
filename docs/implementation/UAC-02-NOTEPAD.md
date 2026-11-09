@@ -69,6 +69,44 @@ TextPattern flag proves read API availability, **not** write capability.
 Do not repeat the effectful test until a new design is qualified in synthetic
 CI and explicitly authorized by the operator.
 
+## UAC-02 reusable ValuePattern milestone (2026-11-09)
+
+After the successful owner-PC Notepad Document acceptance, the previously
+Notepad-specific selection, blank check, COM ValuePattern write, and
+independent readback were moved to **`jarvis/uia_value_control.py`**:
+
+- `ValueControlScope`: immutable, host-selected application ID, `Document`
+  or `Edit` type, exact automation ID (including the missing-ID case only
+  when it uniquely resolves), and a bounded maximum visible tab count.
+- `BoundUIAValueSession`: pinned foreground PID/HWND, unique focused control
+  selection, available/writable ValuePattern and comparison with expected
+  text; no document content in receipts.
+- `GovernedUIAValueDispatch`: exact app/selector typed action, routed
+  through **`ComputerInteractionService`** and separately issued, one-use
+  app-scoped permissions; refuses all other effects.
+- `GovernedSingleValueWorkflow`: one authorized write into a *blank*
+  ValuePattern, readback of actual content, stop-on-uncertainty behavior.
+- `jarvis/notepad_document_acceptance.py` remains a **thin compatibility
+  policy**, retaining the previously live-tested CLI and operator approval.
+  It now chooses `notepad / Document / empty ID / one visible tab` and
+  delegates to the reusable engine.
+
+`tests/test_uia_value_control.py` exercises the **same generic engine**
+against synthetic Document and Edit controls representing **two different
+enrolled applications**, alongside revocation, focus/window race,
+ambiguity and failed-result cases. **This is simulated cross-app
+qualification; only Notepad's previous concrete control path has a live
+owner-PC result**. The refactor itself must be accepted on the owner's
+actual Windows environment before attributing live success to it.
+
+This stage is **not a universal-app product**: there is no automatic
+discovery or approved-action planner, no text entry for non-ValuePattern
+controls, no file-save workflow, no production session principal or
+UI privacy authorization, and no other real application acceptance.
+`APP_ID`/scope definitions are made by trusted local code, never model
+output or remote issue text. Roll back the development branch if the
+existing Notepad acceptance regresses.
+
 ## Windows 11 Notepad Document acceptance — second local stage
 
 **Evidence:** The owner-PC, read-only probe (2026-11-09) returned one visible,
