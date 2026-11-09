@@ -65,10 +65,15 @@ class SaveEvidenceTests(unittest.TestCase):
     def test_reject_path_traversal_and_unapproved_types(self):
         for name in ["../other.txt", "foo/bar.txt", "out.exe", "a.txt:stream",
                      "", "..hidden.txt", "secret\\path.txt",
-                     "has spaces.txt", "x" * 100 + ".txt"]:
+                     "has spaces.txt", "x" * 100 + ".txt",
+                     "CON.txt", "nul.md", "COM1.txt", "lpt9.txt"]:
             with self.subTest(name=name):
                 with self.assertRaises(ValueError):
                     self.contract(name)
+
+    def test_reject_relative_approved_directory(self):
+        with self.assertRaises(ValueError):
+            ApprovedFileSaveEvidence(Path("relative"), "uac02-demo.txt", b"a")
 
     def test_reject_empty_or_unbounded_expected_content(self):
         for payload in (b"", b"a" * 16385, "not bytes"):
