@@ -14,6 +14,7 @@ from pathlib import Path
 MAX_CONTROLS = 180
 MAX_CANDIDATES = 60
 ID_PATTERN = re.compile(r"[A-Za-z][A-Za-z0-9_.-]{0,47}\Z")
+NUMERIC_BUTTON_ID_PATTERN = re.compile(r"[0-9]{1,6}\\Z")
 CANDIDATE_TYPES = frozenset({
     "Edit", "Document", "ComboBox", "Button", "List", "Tree",
     "TabItem", "Window", "ToolBar", "DataGrid",
