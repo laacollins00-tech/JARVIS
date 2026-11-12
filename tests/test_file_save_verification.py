@@ -32,6 +32,14 @@ class SaveEvidenceTests(unittest.TestCase):
         self.assertNotIn("JARVIS", str(result))
         self.assertNotIn(str(self.root), str(result))
 
+    def test_ready_to_save_is_false_before_arm_and_after_existing_target(self):
+        request = self.contract()
+        self.assertFalse(request.ready_to_save())
+        request.arm()
+        self.assertTrue(request.ready_to_save())
+        (self.root / "uac02-demo.txt").write_bytes(b"another file")
+        self.assertFalse(request.ready_to_save())
+
     def test_wrong_bytes_cannot_claim_success(self):
         request = self.contract()
         request.arm()
