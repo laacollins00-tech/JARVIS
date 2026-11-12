@@ -52,11 +52,32 @@ def _boolean(control, name):
         return None
 
 
+def _known_button_role(control):
+    """Compare only exact, non-sensitive action labels; never emit UIA names.
+
+    Button names are inspected locally only to recognize Save or Cancel.
+    Unknown names (which can contain private content) are not retained.
+    A label match is structural evidence, never permission to invoke.
+    """
+    info = getattr(control, "element_info", None)
+    name = getattr(info, "name", None)
+    if not isinstance(name, str):
+        return None
+    normalized = name.strip().casefold()
+    return {"save": "save", "&save": "save",
+            "cancel": "cancel", "&cancel": "cancel"}.get(normalized)
+
+
 def summarize_dialog_controls(controls):
     counts = Counter()
     candidates = []
     examined = 0
     truncated = False
+    filename_hosts = []
+    focused_edits = []
+    numeric_button_ids = []
+    button_roles = []
+    unidentified_buttons = 0
     for control in controls:
         if examined >= MAX_CONTROLS:
             truncated = True
@@ -70,68 +91,99 @@ def summarize_dialog_controls(controls):
         enabled = _boolean(control, "is_enabled")
         if visible:
             counts[kind] += 1
-        if (visible and kind in CANDIDATE_TYPES
-                and len(candidates) < MAX_CANDIDATES):
-            detail = {
-                "control_type": kind,
-                "automation_id": safe_control_id(control),
-                "visible": visible,
-                "enabled": enabled,
-            }
-            if kind in ("Edit", "Document", "ComboBox"):
-                detail["keyboard_focusable"] = _boolean(control, "is_keyboard_focusable")
-                detail["has_keyboard_focus"] = _boolean(control, "has_keyboard_focus")
-                detail["value_pattern_available"] = _supported(control, "iface_value")
-            if kind == "Button":
-                detail["invoke_pattern_available"] = _supported(control, "iface_invoke")
+        if not visible:
+            continue
+        # Inspect structural selectors across ALL controls, not only the
+        # first 60 report candidates. The earlier compact summary could
+        # miss the filename host when it appeared late in the UIA tree.
+        aid = safe_control_id(control)
+        detail = {
+            "control_type": kind,
+            "automation_id": aid,
+            "visible": visible,
+            "enabled": enabled,
+        }
+        if kind in ("Edit", "Document", "ComboBox"):
+            detail["keyboard_focusable"] = _boolean(control, "is_keyboard_focusable")
+            detail["has_keyboard_focus"] = _boolean(control, "has_keyboard_focus")
+            detail["value_pattern_available"] = _supported(control, "iface_value")
+        if kind == "Button":
+            detail["invoke_pattern_available"] = _supported(control, "iface_invoke")
+            if NUMERIC_BUTTON_ID_PATTERN.fullmatch(aid):
+                numeric_button_ids.append(aid)
+            if aid == "<empty-or-redacted>":
+                unidentified_buttons += 1
+            role = _known_button_role(control)
+            if role is not None:
+                button_roles.append({
+                    "role": role,
+                    "automation_id": aid,
+                    "enabled": enabled,
+                    "invoke_pattern_available": detail["invoke_pattern_available"],
+                })
+        if (kind == "ComboBox" and aid == "FileNameControlHost"
+                and enabled is True):
+            filename_hosts.append(detail)
+        if kind == "Edit" and detail.get("has_keyboard_focus") is True:
+            focused_edits.append(detail)
+        if kind in CANDIDATE_TYPES and len(candidates) < MAX_CANDIDATES:
             candidates.append(detail)
     return {
         "controls_examined": examined,
         "truncated": truncated,
         "visible_control_types": dict(sorted(counts.items())),
         "candidates": candidates,
+        "dialog_markers": {
+            "filename_host_controls": filename_hosts,
+            "focused_edit_controls": focused_edits,
+            "numeric_button_ids": sorted(set(numeric_button_ids)),
+            "numeric_button_count": len(numeric_button_ids),
+            "unidentified_button_count": unidentified_buttons,
+            "recognized_button_roles": button_roles,
+        },
     }
 
-
 def compact_dialog_summary(observation):
-    """Produce a short structural report from an already sanitized result.
+    """Report only bounded controls that qualify a Save As dialog.
 
-    No additional UIA calls; does not infer that numeric id 1 is 'Save'.
+    A generic UIA observation is NOT proof the Save As dialog is open.
+    No raw UIA names or field values are reported or retained here.
     """
     if not isinstance(observation, dict) or observation.get("state") != "observed":
         return observation
-    candidates = observation.get("candidates", [])
-    buttons = [c for c in candidates if c.get("control_type") == "Button"]
-    numeric_buttons = [
-        c["automation_id"] for c in buttons
-        if NUMERIC_BUTTON_ID_PATTERN.fullmatch(c.get("automation_id", ""))
-    ]
-    file_name_hosts = [
-        c for c in candidates
-        if c.get("control_type") == "ComboBox"
-        and c.get("automation_id") == "FileNameControlHost"
-    ]
-    focused_edits = [
-        c for c in candidates
-        if c.get("control_type") == "Edit"
-        and c.get("has_keyboard_focus") is True
-    ]
-    return {
-        "state": "observed",
+    markers = observation.get("dialog_markers", {})
+    hosts = markers.get("filename_host_controls", [])
+    base = {
         "read_only": observation.get("read_only"),
         "foreground_process_family": observation.get("foreground_process_family"),
         "controls_examined": observation.get("controls_examined"),
         "truncated": observation.get("truncated"),
-        "filename_host_controls": file_name_hosts,
-        "focused_edit_controls": focused_edits,
-        "numeric_button_ids": sorted(set(numeric_buttons)),
-        "numeric_button_count": len(numeric_buttons),
-        "unidentified_button_count": sum(
-            c.get("automation_id") == "<empty-or-redacted>" for c in buttons
-        ),
         "button_ids_are_not_actions": True,
     }
-
+    if observation.get("truncated") is True:
+        return {**base, "state": "blocked",
+                "reason": "dialog_control_inventory_truncated"}
+    if not hosts:
+        return {**base, "state": "blocked",
+                "reason": "save_dialog_filename_host_not_found",
+                "next_step": "verify_save_as_dialog_was_foreground"}
+    if len(hosts) != 1:
+        return {**base, "state": "blocked",
+                "reason": "ambiguous_save_dialog_filename_hosts"}
+    recognized = markers.get("recognized_button_roles", [])
+    save_candidates = [item for item in recognized if item["role"] == "save"]
+    return {
+        **base,
+        "state": "observed",
+        "dialog_structure": "filename_host_present",
+        "filename_host_controls": hosts,
+        "focused_edit_controls": markers.get("focused_edit_controls", []),
+        "numeric_button_ids": markers.get("numeric_button_ids", []),
+        "numeric_button_count": markers.get("numeric_button_count", 0),
+        "unidentified_button_count": markers.get("unidentified_button_count", 0),
+        "recognized_button_roles": recognized,
+        "unique_save_button_label": len(save_candidates) == 1,
+    }
 
 def process_family(path):
     """Coarse category only, never full image path or window title."""
