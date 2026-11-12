@@ -1,8 +1,9 @@
 """Read-only, app-allowlisted UIA inventory for Save As dialog qualification.
 
-No document text, window title, UIA names, selection, clipboard, screenshots,
-file paths, or control values are collected. This is an observer, not an
-app-control or file-save executor. Unsupported dialog hosts are denied.
+No document text, window titles, selection, clipboard, screenshots,
+file paths, or control values are collected. UIA Button names are checked
+locally for exact Save/Cancel labels only; raw names are never emitted.
+This is an observer, not a file-save executor. Unknown hosts are denied.
 """
 from __future__ import annotations
 
