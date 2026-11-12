@@ -83,6 +83,31 @@ class ApprovedFileSaveEvidence:
         self._armed = True
         return {"state": "armed", "target_preexisting": False}
 
+    def ready_to_save(self):
+        """Conservatively recheck no-overwrite scope immediately before UI save.
+
+        This is NOT an atomic lock; only an app with verified exclusive
+        creation can eliminate all same-user filesystem races.
+        """
+        if not self._armed or self._consumed:
+            return False
+        try:
+            if self.directory.is_symlink() or _junction(self.directory):
+                return False
+            if self.directory.resolve(strict=True) != self._root:
+                return False
+            root_stat = self._root.stat()
+            if not stat.S_ISDIR(root_stat.st_mode) or (
+                root_stat.st_dev, root_stat.st_ino
+            ) != self._root_identity:
+                return False
+            target = self._target
+            if target.exists() or target.is_symlink() or _junction(target):
+                return False
+            return True
+        except (OSError, ValueError):
+            return False
+
     def verify(self):
         """Return bounded status. Consumes contract even when verification fails."""
         if not self._armed or self._consumed:
