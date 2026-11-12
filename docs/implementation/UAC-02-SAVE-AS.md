@@ -103,6 +103,55 @@ whether the actual Save As dialog is visible and in front. A screenshot
 showing the empty test dialog may help establish why that UIA tree is
 different. This stage remains strictly read-only.
 
+## Scoped Save As live candidate (2026-11-12)
+
+The owner-PC read-only scan confirmed a complete 114-control Save As tree:
+one filename ComboBox (FileNameControlHost) with ValuePattern, one focused
+unnamed Edit, uniquely labelled Save Button id 1 and Cancel Button id 2.
+The scan did not attempt a save.
+
+The shared, host-configured jarvis/uia_save_dialog.py implementation pins
+an enrolled app's foreground PID/HWND, requalifies the exact uniquely
+identified dialog controls before writing and invoking, and routes the two
+typed effects through separate single-use application permits. The filename
+field accepts ONLY a newly allocated absolute test path. The field must be
+writable and its CurrentValue must match the exact approved path after
+SetValue; otherwise the Save button is never clicked.
+
+Before requesting a Save, the independent file evidence contract is armed
+for a previously nonexistent basename in a newly created random temporary
+directory. The target is rechecked just before invoking Save. The Save button
+is invoked at most once. Afterward a separate read-only filesystem check
+must confirm exact UTF-8 bytes, location, file type and stable identity.
+A successful UIA Invoke by itself is not sufficient. Save As is not yet
+verified on the owner's real Windows session.
+
+The local supervised adapter tools/run_uac02_save_as.py first previews the
+new test filename, folder and fixed sample content, and requires local
+console consent: I AUTHORIZE TEST SAVE. Only then does it create the empty
+test directory, wait 15 seconds for Save As focus and attempt the governed
+Save As transaction. On success, the terminal reports state verified and
+production_ready false.
+
+Owner-PC command on the existing development branch, AFTER CI passes:
+
+    git pull --ff-only
+    .venv\Scripts\python.exe -m tools.run_uac02_save_as --delay 15
+
+Prerequisites: the exact previously tested JARVIS UAC-02 supervised
+Notepad document acceptance. text should still be present as one unsaved
+Notepad document, and its File > Save as dialog should already be OPEN.
+Do not click Save yourself. The CLI creates a new test folder in %TEMP%;
+it never asks for arbitrary content, location or command execution.
+If the filename host ValuePattern rejects the set, blocks, or returns a
+nonmatching value, stop and share the result. Do not retry blindly.
+
+This is a development preview, NOT production file-control. The OS may
+modify text/encoding during Save As, and there are unavoidable races
+between preflight and external Windows COM effects. The in-memory grant
+does not authenticate the Windows principal/session, and there is no
+automatic rollback or always-available Stop. No merge without approval.
+
 ## Acceptance work still required
 
 - Confirm the dialog's OS process identity, ownership/parent relationship,
