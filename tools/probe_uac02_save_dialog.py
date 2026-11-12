@@ -20,6 +20,10 @@ def main(argv=None):
     )
     parser.add_argument("--delay", type=int, default=15, choices=range(5, 31),
                         metavar="5-30", help="seconds to activate Save As; default 15")
+    parser.add_argument(
+        "--compact", action="store_true",
+        help="print only filename controls and numeric button IDs (read-only)",
+    )
     args = parser.parse_args(argv)
     if platform.system() != "Windows":
         print(json.dumps({"state": "blocked", "reason": "windows_required"}))
@@ -33,7 +37,7 @@ def main(argv=None):
     sleep(args.delay)
     from jarvis.foreground_app_guard import WindowsForegroundIdentity
     from jarvis.uia_app_driver import PywinautoDesktop
-    from jarvis.uia_dialog_observation import ReadOnlySaveDialogProbe
+    from jarvis.uia_dialog_observation import ReadOnlySaveDialogProbe, compact_dialog_summary
     from tools.probe_uac02_notepad_controls import is_expected_notepad_image
 
     try:
@@ -43,6 +47,8 @@ def main(argv=None):
             approved_foreground=is_expected_notepad_image,
         )
         outcome = observer.observe()
+        if args.compact:
+            outcome = compact_dialog_summary(outcome)
         print(json.dumps(outcome, indent=2, sort_keys=True))
         return 0 if outcome["state"] == "observed" else 1
     except Exception as exc:
