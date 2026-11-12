@@ -6,6 +6,7 @@ import unittest
 from jarvis.uia_dialog_observation import (
     MAX_CONTROLS, ReadOnlySaveDialogProbe,
     process_family, safe_control_id, summarize_dialog_controls,
+    compact_dialog_summary,
 )
 
 
@@ -115,6 +116,38 @@ class DialogProbeTests(unittest.TestCase):
             with self.subTest(value=value):
                 self.assertEqual(safe_control_id(Control(aid=value)),
                                  "<empty-or-redacted>")
+
+    def test_numeric_button_ids_are_visible_but_never_assumed_to_mean_save(self):
+        self.assertEqual(safe_control_id(Control("Button", "1")), "1")
+        self.assertEqual(safe_control_id(Control("Button", "2")), "2")
+        self.assertEqual(safe_control_id(Control("Edit", "1")), "<empty-or-redacted>")
+        self.assertEqual(safe_control_id(Control("Button", "1234567")), "<empty-or-redacted>")
+        self.assertEqual(safe_control_id(Control("Button", "1 MyDraft.txt")), "<empty-or-redacted>")
+
+    def test_compact_summary_is_small_and_omits_all_control_contents(self):
+        self.backend.control_items = [
+            Control("ComboBox", "FileNameControlHost"),
+            Control("Edit", ""),
+            Control("Button", "1"),
+            Control("Button", "2"),
+            Control("Button", "PERSONAL FILE NAME HIDDEN"),
+        ]
+        self.backend.control_items[1].has_keyboard_focus = lambda: True
+        summary = compact_dialog_summary(self.probe.observe())
+        self.assertEqual(summary["state"], "observed")
+        self.assertEqual(summary["numeric_button_ids"], ["1", "2"])
+        self.assertEqual(summary["filename_host_controls"][0]["automation_id"],
+                         "FileNameControlHost")
+        self.assertEqual(len(summary["focused_edit_controls"]), 1)
+        self.assertEqual(summary["unidentified_button_count"], 1)
+        self.assertTrue(summary["button_ids_are_not_actions"])
+        self.assertNotIn("PERSONAL FILE NAME", str(summary))
+        self.assertNotIn("SaveButton", str(summary))
+        self.assertNotIn("C:/Windows", str(summary))
+
+    def test_compact_summary_preserves_blocks(self):
+        blocked = {"state": "blocked", "reason": "dialog_host_not_approved"}
+        self.assertEqual(compact_dialog_summary(blocked), blocked)
 
     def test_inventory_is_bounded(self):
         result = summarize_dialog_controls(
