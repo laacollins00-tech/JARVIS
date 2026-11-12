@@ -11,10 +11,10 @@ from jarvis.uia_dialog_observation import (
 
 
 class Control:
-    def __init__(self, kind="Edit", aid="FileNameControlHost"):
+    def __init__(self, kind="Edit", aid="FileNameControlHost",
+                 name="PERSONAL FILE NAME MUST NOT LEAK"):
         self.element_info = SimpleNamespace(
-            control_type=kind, automation_id=aid,
-            name="PERSONAL FILE NAME MUST NOT LEAK",
+            control_type=kind, automation_id=aid, name=name,
         )
 
     def is_visible(self):
@@ -148,6 +148,75 @@ class DialogProbeTests(unittest.TestCase):
     def test_compact_summary_preserves_blocks(self):
         blocked = {"state": "blocked", "reason": "dialog_host_not_approved"}
         self.assertEqual(compact_dialog_summary(blocked), blocked)
+
+    def test_notepad_foreground_without_filename_field_is_not_save_dialog(self):
+        self.backend.control_items = [
+            Control("Document", ""),
+            Control("Button", "close"),
+        ]
+        result = compact_dialog_summary(self.probe.observe())
+        self.assertEqual(result["state"], "blocked")
+        self.assertEqual(result["reason"], "save_dialog_filename_host_not_found")
+        self.assertEqual(result["next_step"], "verify_save_as_dialog_was_foreground")
+        self.assertTrue(result["read_only"])
+        self.assertNotIn("PERSONAL FILE NAME", str(result))
+
+    def test_compact_markers_are_not_limited_to_first_sixty_candidates(self):
+        # A save field late in the tree must not silently disappear from
+        # compact mode due to the presentation candidate cap.
+        self.backend.control_items = [
+            Control("Button", "button" + str(i)) for i in range(75)
+        ]
+        self.backend.control_items += [
+            Control("ComboBox", "FileNameControlHost"),
+            Control("Edit", ""),
+            Control("Button", "1", name="Save"),
+        ]
+        self.backend.control_items[-2].has_keyboard_focus = lambda: True
+        raw = self.probe.observe()
+        self.assertEqual(len(raw["candidates"]), 60)
+        compact = compact_dialog_summary(raw)
+        self.assertEqual(compact["state"], "observed")
+        self.assertEqual(len(compact["filename_host_controls"]), 1)
+        self.assertEqual(len(compact["focused_edit_controls"]), 1)
+        self.assertEqual(compact["numeric_button_ids"], ["1"])
+        self.assertTrue(compact["unique_save_button_label"])
+
+    def test_button_name_is_compared_to_exact_allowlisted_action_only(self):
+        self.backend.control_items = [
+            Control("ComboBox", "FileNameControlHost"),
+            Control("Button", "1", name="Save"),
+            Control("Button", "2", name="Cancel"),
+            Control("Button", "3", name="Save my secret note"),
+            Control("Button", "4", name="PRIVATE WORKFILE"),
+        ]
+        result = compact_dialog_summary(self.probe.observe())
+        self.assertEqual(result["state"], "observed")
+        self.assertEqual(
+            [(x["role"], x["automation_id"]) for x in result["recognized_button_roles"]],
+            [("save", "1"), ("cancel", "2")],
+        )
+        self.assertNotIn("Save my secret note", str(result))
+        self.assertNotIn("PRIVATE WORKFILE", str(result))
+        self.assertTrue(result["unique_save_button_label"])
+        self.assertTrue(result["button_ids_are_not_actions"])
+
+    def test_truncated_dialog_scan_cannot_be_qualified(self):
+        self.backend.control_items = [
+            Control("ComboBox", "FileNameControlHost")
+        ] + [Control("Button", "B" + str(i)) for i in range(MAX_CONTROLS)]
+        result = compact_dialog_summary(self.probe.observe())
+        self.assertEqual(result["state"], "blocked")
+        self.assertEqual(result["reason"], "dialog_control_inventory_truncated")
+
+    def test_ambiguous_filename_hosts_are_denied(self):
+        self.backend.control_items = [
+            Control("ComboBox", "FileNameControlHost"),
+            Control("ComboBox", "FileNameControlHost"),
+        ]
+        result = compact_dialog_summary(self.probe.observe())
+        self.assertEqual(result["state"], "blocked")
+        self.assertEqual(result["reason"], "ambiguous_save_dialog_filename_hosts")
 
     def test_inventory_is_bounded(self):
         result = summarize_dialog_controls(
