@@ -49,6 +49,36 @@ structure. With the intended Notepad test document still open:
    no attempt to attach to the unknown process. Do not repeat needlessly or
    disable the identity gate.
 
+## Observed Save As dialog — owner PC (2026-11-12)
+
+The owner provided a complete, read-only dialog report:
+
+- Foreground process family: `notepad`; observation state: `observed`
+- 114 controls examined; `truncated=false`
+- Filename host: visible enabled `ComboBox` with automation ID
+  `FileNameControlHost`, ValuePattern available
+- A visible `Edit` with no usable automation ID had keyboard focus and
+  ValuePattern available
+- Several visible buttons exposed InvokePattern, but the earlier
+  sanitization **redacted all numeric-only AutomationIds**. We therefore
+  cannot safely distinguish Save from Cancel or other buttons.
+
+A diagnostic fix now preserves **numeric-only, up to six-digit**
+AutomationIds for Button controls, without revealing titles, filenames,
+document text or field values. Use `--compact` to avoid another multi-page
+report:
+
+```powershell
+git pull --ff-only
+.venv\Scripts\python.exe -m tools.probe_uac02_save_dialog --delay 15 --compact
+```
+
+The result contains the `FileNameControlHost` metadata, the focused Edit
+metadata, numeric Button IDs and a count of still-unidentified buttons.
+It does **not** assume that Button ID `1` means Save, nor invoke any
+button. A further no-effect or human-confirmed qualification may still
+be necessary.
+
 ## Acceptance work still required
 
 - Confirm the dialog's OS process identity, ownership/parent relationship,
