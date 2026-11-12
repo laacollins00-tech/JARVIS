@@ -79,6 +79,30 @@ It does **not** assume that Button ID `1` means Save, nor invoke any
 button. A further no-effect or human-confirmed qualification may still
 be necessary.
 
+## Compact probe revealed an unqualified foreground state (2026-11-12)
+
+The owner's second read-only result was `state: observed` with only 74
+controls, no `FileNameControlHost`, no focused Edit, no numeric button IDs
+and 11 unidentified buttons. This is a valid **UIA snapshot of Notepad**,
+not evidence that the Save As dialog was open. The earlier 114-control
+snapshot contained the filename host. Never infer a Save button from either
+snapshot.
+
+**Diagnostic correction:** `--compact` now searches *all* examined UIA
+controls rather than the first 60 presentation candidates. It requires
+exactly one visible enabled `FileNameControlHost`; missing, duplicate or
+truncated inventories return `state: blocked` and a specific reason. It
+also checks only `Button` control names against the exact labels "Save" and
+"Cancel" locally, then outputs the generic `save`/`cancel` roles and
+safe AutomationIds; no raw button names, filenames or text are emitted.
+A matched label is an observation, **never permission to invoke**.
+
+If the next scan still returns
+`save_dialog_filename_host_not_found`, do not rerun blindly: inspect
+whether the actual Save As dialog is visible and in front. A screenshot
+showing the empty test dialog may help establish why that UIA tree is
+different. This stage remains strictly read-only.
+
 ## Acceptance work still required
 
 - Confirm the dialog's OS process identity, ownership/parent relationship,
