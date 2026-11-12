@@ -23,7 +23,14 @@ CANDIDATE_TYPES = frozenset({
 def safe_control_id(control):
     info = getattr(control, "element_info", None)
     value = getattr(info, "automation_id", None)
-    if type(value) is str and ID_PATTERN.fullmatch(value):
+    # Windows common-dialog buttons may use numeric AutomationIds ("1",
+    # "2"). Previous sanitization hid those legitimate structural IDs.
+    # Only expose numeric-only IDs for Button controls, never field values.
+    kind = getattr(info, "control_type", None)
+    if type(value) is str and (
+        ID_PATTERN.fullmatch(value)
+        or (kind == "Button" and NUMERIC_BUTTON_ID_PATTERN.fullmatch(value))
+    ):
         return value
     return "<empty-or-redacted>"
 
@@ -82,6 +89,46 @@ def summarize_dialog_controls(controls):
         "truncated": truncated,
         "visible_control_types": dict(sorted(counts.items())),
         "candidates": candidates,
+    }
+
+
+def compact_dialog_summary(observation):
+    """Produce a short structural report from an already sanitized result.
+
+    No additional UIA calls; does not infer that numeric id 1 is 'Save'.
+    """
+    if not isinstance(observation, dict) or observation.get("state") != "observed":
+        return observation
+    candidates = observation.get("candidates", [])
+    buttons = [c for c in candidates if c.get("control_type") == "Button"]
+    numeric_buttons = [
+        c["automation_id"] for c in buttons
+        if NUMERIC_BUTTON_ID_PATTERN.fullmatch(c.get("automation_id", ""))
+    ]
+    file_name_hosts = [
+        c for c in candidates
+        if c.get("control_type") == "ComboBox"
+        and c.get("automation_id") == "FileNameControlHost"
+    ]
+    focused_edits = [
+        c for c in candidates
+        if c.get("control_type") == "Edit"
+        and c.get("has_keyboard_focus") is True
+    ]
+    return {
+        "state": "observed",
+        "read_only": observation.get("read_only"),
+        "foreground_process_family": observation.get("foreground_process_family"),
+        "controls_examined": observation.get("controls_examined"),
+        "truncated": observation.get("truncated"),
+        "filename_host_controls": file_name_hosts,
+        "focused_edit_controls": focused_edits,
+        "numeric_button_ids": sorted(set(numeric_buttons)),
+        "numeric_button_count": len(numeric_buttons),
+        "unidentified_button_count": sum(
+            c.get("automation_id") == "<empty-or-redacted>" for c in buttons
+        ),
+        "button_ids_are_not_actions": True,
     }
 
 
