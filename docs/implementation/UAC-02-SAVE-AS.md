@@ -181,6 +181,25 @@ the new read-only preflight qualifies the exact current dialog and
 the remaining failure gates have been reviewed. A passing preflight
 is NOT authorization to save; it is only structural evidence.
 
+## Foreground control mismatch diagnostic (2026-11-15)
+
+The user's read-only selector preflight returned
+`state: blocked`, `reason: filename_host_missing_or_ambiguous`.
+The earlier compact structural scan DID identify a unique, visible,
+enabled `FileNameControlHost` in a 114-control Save As tree.
+
+The new preflight retains the exact same effectful selector gate, but
+when that particular field is missing it performs one additional
+**read-only** bounded UIA snapshot of the same enrolled foreground
+window. It reports only the total controls examined, visible ComboBox/
+Document counts, qualifying filename host count, and recognized
+Save/Cancel button role counts. It does NOT output window titles,
+filenames, other UIA names, control values, or modify any UI/file.
+
+Use these structural counts to distinguish a foreground Notepad editor
+tree from the intended Save As dialog, or a disabled/missing ComboBox.
+Any mismatch remains blocked, with no bypass or automatic retry.
+
 ## Acceptance work still required
 
 - Confirm the dialog's OS process identity, ownership/parent relationship,
