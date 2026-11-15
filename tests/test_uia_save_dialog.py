@@ -183,6 +183,30 @@ class SaveTests(unittest.TestCase):
         self.assertEqual(self.name.iface_value.writes, [])
         self.assertEqual(self.save.iface_invoke.calls, 0)
 
+    def test_valuepattern_echo_does_not_authorize_wrong_directory_save(self):
+        # Models the real owner-PC failure: UIA reports the approved path,
+        # while Notepad's actual Save handler would write to Documents.
+        alternate = self.root / "Documents"
+        alternate.mkdir()
+        wrong_target = alternate / "original-default-name.txt"
+        self.name.iface_value.CurrentValue = str(
+            self.folder / self.filename
+        )
+        self.save.iface_invoke.callback = lambda: wrong_target.write_bytes(
+            self.contents
+        )
+        result = self.runner().run()
+        self.assertEqual(result["state"], "blocked_unsafe_destination")
+        self.assertFalse(result["file_write_requested"])
+        self.assertEqual(self.save.iface_invoke.calls, 0)
+        self.assertFalse(wrong_target.exists())
+        self.assertFalse((self.folder / self.filename).exists())
+
+    def test_direct_filename_set_is_disabled(self):
+        with self.assertRaisesRegex(PermissionError, "unsafe_save_as_disabled"):
+            self.session.set_filename(str(self.folder / self.filename))
+        self.assertEqual(self.name.iface_value.writes, [])
+
     def test_direct_invoke_is_disabled_even_without_dispatch(self):
         with self.assertRaisesRegex(PermissionError, "unsafe_save_as_disabled"):
             self.session.invoke_save()
