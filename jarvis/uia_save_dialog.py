@@ -166,6 +166,10 @@ class BoundSaveDialog:
         self._filename_accepted = True
 
     def invoke_save(self):
+        # LIVE OWNER-PC FAILURE (2026-11-15): UIA ComboBox.CurrentValue
+        # matched an approved full path, but Notepad saved under Documents.
+        # No destination commitment proof exists. Never invoke Save.
+        raise PermissionError("unsafe_save_as_disabled")
         if not self._filename_accepted or self._save_invoked:
             raise PermissionError("filename not independently accepted or Save already used")
         if not self.filename_matches():
@@ -200,6 +204,9 @@ class GovernedSaveDialogDispatch:
             self.session._qualify()
             return {"state": "observed", "controls": [],
                     "truncated": False, "read_only": True}
+        if action.kind in (ComputerActionKind.UIA_SET_VALUE, ComputerActionKind.UIA_INVOKE):
+            # No UI changes while the target path cannot be guaranteed.
+            raise PermissionError("unsafe_save_as_disabled")
         if action.kind == ComputerActionKind.UIA_SET_VALUE:
             if action.metadata != self.session.scope.filename_selector:
                 raise PermissionError("unapproved filename selector")
@@ -231,6 +238,14 @@ class GovernedSaveDialogWorkflow:
     def run(self):
         if self.stop_requested():
             return {"state": "cancelled", "receipts": []}
+        # Fail CLOSED before issuing any permit or creating any temp file.
+        # ValuePattern readback is not a reliable destination commitment.
+        return {
+            "state": "blocked_unsafe_destination",
+            "receipts": [],
+            "file_write_requested": False,
+            "production_ready": False,
+        }
         try:
             self.session.evidence.arm()
         except Exception:
