@@ -1,6 +1,6 @@
 # UAC-02 / Stage 1 — supervised Notepad text action
 
-**Status:** development-only acceptance candidate. Not merged or enabled in normal JARVIS. No live-owner-PC result yet. This does **not** satisfy the UAC-02 production-authentication, autonomous planning or full Notepad save-file gates.
+**Status (2026-11-15):** The scoped Notepad Document text action was **verified live on the owner PC** on November 9, including after the reusable ValuePattern refactor. PR #24 remains **draft, unmerged and development-only**. An attempted *separate* Notepad Save As workflow subsequently wrote a file at an unapproved Documents location; all Save As effects are therefore permanently disabled in this development preview. The separate governed writer successfully created a scoped test file. Neither result establishes production authentication, autonomous planning or safe Notepad file saving. See [Save As incident](UAC-02-SAVE-AS.md) and [governed file writer](UAC-02-FILE-WRITER.md).
 
 ## Objective
 
@@ -161,9 +161,19 @@ path, authenticated principal/session grants, reliable Stop during COM calls,
 independent OS-level outcome evidence, and Save As scope/bytes checks are
 required for production. Notepad may persist its own unsaved-tab recovery data.
 
-## Stage 2 — next work once stage 1 is accepted
+## Stage 2 — superseded by the Save As safety hold
 
-Implement the exact Notepad **Save As** workflow on the observed app build. Every save target must be previewed and consented, bounded to a local test directory; every file must be independently checked for exact bytes and path before reporting success. Never claim full completion based only on a clicked Save button or driver success flag. UIA dialogs may not share the Notepad process identity; enrollment, distinct dialog scope and revoked consent need evaluation before enabling. Then connect a qualified natural-language planner and persistent action receipts, separately from the model.
+An actual, explicitly consented live Save As attempt demonstrated that a UIA
+filename-field readback and a unique Save button **did not prevent a write
+to Documents instead of the authorized TEMP destination**. See the
+[incident record](UAC-02-SAVE-AS.md). App-native file saving is now
+fail-closed and must not be reenabled without an enforceable OS boundary.
+
+A separately authorized exclusive-create file writer is now available as
+a **development-only** alternative for creating new, fixed-scope text
+artifacts (not saving the live Notepad tab). Its documented limitations
+and acceptance evidence are in
+[UAC-02-FILE-WRITER.md](UAC-02-FILE-WRITER.md).
 
 ## Hard boundaries
 
