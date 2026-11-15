@@ -1,5 +1,5 @@
 """Constrained CLI acceptance tests; all effects stay in test-owned temp dirs."""
-from contextlib import redirect_stdout
+from contextlib import redirect_stdout, redirect_stderr
 from io import StringIO
 import json
 from pathlib import Path
@@ -44,9 +44,10 @@ class GovernedWriterCLITests(unittest.TestCase):
         self.assertEqual((self.folder / FILENAME).read_bytes(), TEXT.encode("utf-8"))
 
     def test_argument_cannot_override_output_location_or_bytes(self):
-        with self.assertRaises(SystemExit):
-            with redirect_stdout(StringIO()):
-                main(["--output", "Documents"])
+        with redirect_stderr(StringIO()):
+            with self.assertRaises(SystemExit):
+                with redirect_stdout(StringIO()):
+                    main(["--output", "Documents"])
         self.assertFalse(self.folder.exists())
 
 
