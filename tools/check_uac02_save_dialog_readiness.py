@@ -34,8 +34,13 @@ def inspect_dialog(identity, ui_driver, evidence):
         session._qualify()
     except PermissionError as error:
         message = str(error)
-        if message == "Save As controls missing or ambiguous":
-            return {"state": "blocked", "reason": "dialog_controls_missing_or_ambiguous"}
+        error_codes = {
+            "filename host missing or ambiguous": "filename_host_missing_or_ambiguous",
+            "Save button missing or ambiguous": "save_button_missing_or_ambiguous",
+            "Cancel button missing or ambiguous": "cancel_button_missing_or_ambiguous",
+        }
+        if message in error_codes:
+            return {"state": "blocked", "reason": error_codes[message]}
         if message == "save dialog control tree truncated":
             return {"state": "blocked", "reason": "dialog_tree_truncated"}
         if message in {
