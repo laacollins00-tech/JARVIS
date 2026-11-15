@@ -1,20 +1,18 @@
 """Bounded, host-configured UIA Save As transaction for an enrolled app.
 
-Shared engine: exact foreground window, a unique filename ComboBox, uniquely
-qualified Save/Cancel buttons, one-use typed permits, independent disk bytes.
-No shell, keyboard fallback, model-defined target, overwrite or blind retry.
+Development-only, read-only Save As structure identification.
 
-Development-only; it cannot authenticate an OS principal or atomically
-prevent Windows focus/filesystem races during a COM call.
+SAFETY HOLD: Live Windows qualification proved that the filename ComboBox
+ValuePattern can return an approved absolute filename while the actual
+Notepad Save action commits the original suggested name under Documents.
+All Save As UI effects are disabled until destination commitment is proven.
+No Save As, filename changes, file creation, shell or keyboard fallback.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
 from hmac import compare_digest
-from pathlib import Path
-from time import monotonic, sleep
 
-from .app_workflow import AppWorkflowRunner, AppWorkflowStep
 from .computer_interaction import ComputerAction, ComputerActionKind
 from .file_save_verification import ApprovedFileSaveEvidence
 from .uia_app_driver import GovernedUIAutomationDriver
@@ -153,36 +151,14 @@ class BoundSaveDialog:
             return False
 
     def set_filename(self, value):
-        if self._filename_accepted or self._save_invoked:
-            raise PermissionError("filename already requested")
-        if not isinstance(value, str) or value != self.expected_path:
-            raise PermissionError("only preapproved absolute filename allowed")
-        if not self.evidence.ready_to_save():
-            raise PermissionError("save evidence or approved target no longer safe")
-        pattern = self._filename_pattern()
-        if self.driver._foreground(self.scope.app_id) != self.bound_window:
-            raise PermissionError("window changed before filename SetValue")
-        pattern.SetValue(value)
-        self._filename_accepted = True
+        # LIVE FAILURE: UIA displayed/returned the approved path but Notepad
+        # committed its preexisting suggested filename in Documents.
+        # Do not allow any filename UI effect until independent commitment
+        # semantics are established and reviewed.
+        raise PermissionError("unsafe_save_as_disabled")
 
     def invoke_save(self):
-        # LIVE OWNER-PC FAILURE (2026-11-15): UIA ComboBox.CurrentValue
-        # matched an approved full path, but Notepad saved under Documents.
-        # No destination commitment proof exists. Never invoke Save.
         raise PermissionError("unsafe_save_as_disabled")
-        if not self._filename_accepted or self._save_invoked:
-            raise PermissionError("filename not independently accepted or Save already used")
-        if not self.filename_matches():
-            raise PermissionError("filename changed since readback")
-        if not self.evidence.ready_to_save():
-            raise PermissionError("approved target no longer safe")
-        _, button = self._qualify()
-        if self.driver._foreground(self.scope.app_id) != self.bound_window:
-            raise PermissionError("window changed before Save Invoke")
-        # Mark before invoking. If COM raises, the effect may still have
-        # occurred. Never retry an uncertain Save.
-        self._save_invoked = True
-        button.iface_invoke.Invoke()
 
 
 class GovernedSaveDialogDispatch:
@@ -205,19 +181,7 @@ class GovernedSaveDialogDispatch:
             return {"state": "observed", "controls": [],
                     "truncated": False, "read_only": True}
         if action.kind in (ComputerActionKind.UIA_SET_VALUE, ComputerActionKind.UIA_INVOKE):
-            # No UI changes while the target path cannot be guaranteed.
             raise PermissionError("unsafe_save_as_disabled")
-        if action.kind == ComputerActionKind.UIA_SET_VALUE:
-            if action.metadata != self.session.scope.filename_selector:
-                raise PermissionError("unapproved filename selector")
-            self.session.set_filename(action.text)
-            return {"state": "requested", "observed": False}
-        if action.kind == ComputerActionKind.UIA_INVOKE:
-            if (action.metadata != self.session.scope.save_selector
-                    or action.text is not None):
-                raise PermissionError("unapproved Save button selector")
-            self.session.invoke_save()
-            return {"state": "requested", "observed": False}
         raise PermissionError("unsupported UIA dialog effect")
 
 
@@ -238,72 +202,9 @@ class GovernedSaveDialogWorkflow:
     def run(self):
         if self.stop_requested():
             return {"state": "cancelled", "receipts": []}
-        # Fail CLOSED before issuing any permit or creating any temp file.
-        # ValuePattern readback is not a reliable destination commitment.
         return {
             "state": "blocked_unsafe_destination",
             "receipts": [],
             "file_write_requested": False,
             "production_ready": False,
         }
-        try:
-            self.session.evidence.arm()
-        except Exception:
-            return {"state": "blocked_file_scope", "receipts": []}
-        if not self.session.bind():
-            return {"state": "blocked_identity", "receipts": []}
-        inspect = ComputerAction(
-            ComputerActionKind.UIA_INSPECT, target=self.session.scope.app_id
-        )
-        try:
-            permit = self.authorizations(0, inspect)
-            observed = self.computer.execute(inspect, authorization=permit)
-            if not isinstance(observed, dict) or observed.get("state") != "observed":
-                return {"state": "blocked_dialog", "receipts": []}
-        except Exception:
-            return {"state": "blocked_dialog", "receipts": []}
-        if self.stop_requested():
-            return {"state": "cancelled", "receipts": []}
-        filename = ComputerAction(
-            ComputerActionKind.UIA_SET_VALUE,
-            target=self.session.scope.app_id,
-            text=self.session.expected_path,
-            metadata=self.session.scope.filename_selector,
-        )
-        save = ComputerAction(
-            ComputerActionKind.UIA_INVOKE,
-            target=self.session.scope.app_id,
-            metadata=self.session.scope.save_selector,
-        )
-
-        def verify_effect(index, action, response):
-            if (not isinstance(response, dict)
-                    or response.get("state") != "requested"
-                    or response.get("observed") is not False):
-                return False
-            if index == 1 and action == filename:
-                return self.session.filename_matches()
-            if index == 2 and action == save:
-                # No second Save or replay; bounded read-only wait only.
-                deadline = monotonic() + 4.0
-                target = self.session.evidence.directory / self.session.evidence.filename
-                while monotonic() < deadline and not target.exists():
-                    if self.stop_requested():
-                        return False
-                    sleep(0.1)
-                return self.session.evidence.verify().get("state") == "verified"
-            return False
-
-        runner = AppWorkflowRunner(
-            self.computer,
-            authorizations=self.authorizations,
-            verify_effect=verify_effect,
-            stop_requested=self.stop_requested,
-        )
-        result = runner.execute([
-            AppWorkflowStep(filename, "Set exact approved Save As filename"),
-            AppWorkflowStep(save, "Invoke unique verified Save button"),
-        ], index_base=1)
-        result["file_write_requested"] = self.session._save_invoked
-        result["production_ready"] = False
-        return result
