@@ -170,6 +170,30 @@ class GovernedFileWriterTests(unittest.TestCase):
         self.assertTrue(self.target.exists())
         self.assertEqual(self.target.stat().st_size, 0)
 
+    def test_os_close_failure_cannot_claim_verified(self):
+        real_close = os.close
+        def fail_after_close(fd):
+            real_close(fd)
+            raise OSError("simulated close uncertainty")
+        with patch("jarvis.governed_file_writer.os.close", side_effect=fail_after_close):
+            result = self.writer.create(self.request, self.permit())
+        self.assertEqual(result["state"], "uncertain")
+        self.assertTrue(result["file_created"])
+        self.assertFalse(result["production_ready"])
+        self.assertEqual(self.target.read_bytes(), self.contents)
+
+    def test_emergency_stop_after_create_does_not_claim_verified(self):
+        original_fsync = os.fsync
+        def stop_after_sync(fd):
+            original_fsync(fd)
+            self.authority.stop()
+        with patch("jarvis.governed_file_writer.os.fsync", side_effect=stop_after_sync):
+            result = self.writer.create(self.request, self.permit())
+        self.assertEqual(result["state"], "uncertain")
+        self.assertTrue(result["file_created"])
+        self.assertFalse(result["production_ready"])
+        self.assertEqual(self.target.read_bytes(), self.contents)
+
     def test_corrupted_write_does_not_pass_independent_readback(self):
         real_write = os.write
         def corrupted(fd, data):
