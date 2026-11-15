@@ -152,6 +152,35 @@ between preflight and external Windows COM effects. The in-memory grant
 does not authenticate the Windows principal/session, and there is no
 automatic rollback or always-available Stop. No merge without approval.
 
+## Owner-PC Save As result: blocked before effect (2026-11-15)
+
+Owner-PC screenshot of `tools.run_uac02_save_as --delay 15` showed
+`state: blocked_dialog` and `receipts: []`. This is a PRE-EFFECT refusal:
+the filename was not set and the Save button was not invoked by JARVIS.
+The consented temporary folder may still have been created. The old
+workflow swallowed all inspection/qualification exceptions behind one
+`blocked_dialog` status, so that screenshot alone cannot distinguish
+wrong foreground window, missing controls, a stale button label or COM
+provider failure.
+
+A new command `tools.check_uac02_save_dialog_readiness` uses the SAME
+`BoundSaveDialog._qualify` method as the effectful Save As implementation,
+but never creates files/directories, issues authorization, reads filename
+values, sets values or invokes controls. It prints only a read-only
+`qualified` state or a bounded reason code. It has synthetic regression
+tests for each refusal case.
+
+On the already checked-out development branch:
+
+    git pull --ff-only
+    .venv\Scripts\python.exe -m tools.check_uac02_save_dialog_readiness --delay 15
+
+Open Notepad's **File > Save as** first and activate the actual dialog
+during the countdown. Do NOT repeat `tools.run_uac02_save_as` unless
+the new read-only preflight qualifies the exact current dialog and
+the remaining failure gates have been reviewed. A passing preflight
+is NOT authorization to save; it is only structural evidence.
+
 ## Acceptance work still required
 
 - Confirm the dialog's OS process identity, ownership/parent relationship,
