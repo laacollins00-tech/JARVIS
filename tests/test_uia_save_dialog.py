@@ -118,126 +118,98 @@ class SaveTests(unittest.TestCase):
         )
 
     def test_one_exactly_scoped_file_save_and_disk_readback(self):
+        # Historical fixture name remains for other synthetic preflight tests.
+        # Real-world Notepad created a file in Documents, not the approved
+        # TEMP folder, despite a matching filename ValuePattern readback.
         result = self.runner().run()
-        self.assertEqual(result["state"], "verified")
-        self.assertTrue(result["file_write_requested"])
-        self.assertFalse(result["production_ready"])
-        self.assertEqual([x["state"] for x in result["receipts"]],
-                         ["verified", "verified"])
-        self.assertEqual(self.name.iface_value.writes,
-                         [str(self.folder.resolve() / self.filename)])
-        self.assertEqual(self.save.iface_invoke.calls, 1)
-        self.assertEqual((self.folder / self.filename).read_bytes(),
-                         self.contents)
-        self.assertNotIn(self.contents.decode("utf-8"), str(result))
-        self.assertNotIn(str(self.folder), str(result))
-
-    def test_filename_field_read_only_denied_without_save(self):
-        self.name.iface_value.CurrentIsReadOnly = True
-        result = self.runner().run()
-        self.assertEqual(result["state"], "uncertain")
-        self.assertEqual(self.save.iface_invoke.calls, 0)
+        self.assertEqual(result, {
+            "state": "blocked_unsafe_destination",
+            "receipts": [],
+            "file_write_requested": False,
+            "production_ready": False,
+        })
+        self.assertFalse(self.evidence._armed)
         self.assertEqual(self.name.iface_value.writes, [])
-
-    def test_value_pattern_does_not_respond_no_save(self):
-        self.name.iface_value.ignore = True
-        result = self.runner().run()
-        self.assertEqual(result["state"], "uncertain")
         self.assertEqual(self.save.iface_invoke.calls, 0)
-        self.assertEqual(len(self.name.iface_value.writes), 1)
-
-    def test_cancel_and_other_buttons_are_never_invoked(self):
-        self.runner().run()
         self.assertEqual(self.cancel.iface_invoke.calls, 0)
+        self.assertFalse((self.folder / self.filename).exists())
 
-    def test_preexisting_target_refuses_before_any_ui_effect(self):
-        (self.folder / self.filename).write_bytes(b"precious")
-        result = self.runner().run()
-        self.assertEqual(result["state"], "blocked_file_scope")
-        self.assertEqual(self.name.iface_value.writes, [])
-        self.assertEqual(self.save.iface_invoke.calls, 0)
+    def test_all_previous_save_as_scenarios_remain_disabled(self):
+        for scenario in (
+            "ordinary", "existing_file", "read_only_control",
+            "wrong_save_label", "missing_filename", "revoked_permission",
+            "wrong_foreground",
+        ):
+            with self.subTest(scenario=scenario):
+                # Each instance should fail before any UI effects.
+                f = SaveTests("test_one_exactly_scoped_file_save_and_disk_readback")
+                f.setUp()
+                try:
+                    if scenario == "existing_file":
+                        (f.folder / f.filename).write_bytes(b"existing user bytes")
+                    elif scenario == "read_only_control":
+                        f.name.iface_value.CurrentIsReadOnly = True
+                    elif scenario == "wrong_save_label":
+                        f.save.element_info.name = "Other"
+                    elif scenario == "missing_filename":
+                        f.controls.remove(f.name)
+                    elif scenario == "revoked_permission":
+                        f.authority.revoke(f.secret, "notepad")
+                    elif scenario == "wrong_foreground":
+                        f.identity.hwnd += 1
+                    result = f.runner().run()
+                    self.assertEqual(result["state"], "blocked_unsafe_destination")
+                    self.assertEqual(result["receipts"], [])
+                    self.assertFalse(result["file_write_requested"])
+                    self.assertEqual(f.name.iface_value.writes, [])
+                    self.assertEqual(f.save.iface_invoke.calls, 0)
+                finally:
+                    f.doCleanups()
 
-    def test_save_incorrect_bytes_not_a_success_or_retry(self):
-        self.save.iface_invoke.callback = lambda: (
-            self.folder / self.filename
-        ).write_bytes(b"incorrect data")
-        result = self.runner().run()
-        self.assertEqual(result["state"], "uncertain")
-        self.assertEqual(self.save.iface_invoke.calls, 1)
-        self.assertTrue(result["file_write_requested"])
-        self.assertNotEqual((self.folder / self.filename).read_bytes(),
-                            self.contents)
-
-    def test_no_save_button_or_wrong_label_refuses(self):
-        self.save.element_info.name = "Open"
-        self.assertEqual(self.runner().run()["state"], "blocked_dialog")
-        self.assertEqual(self.save.iface_invoke.calls, 0)
-
-    def test_two_save_buttons_ambiguous(self):
-        self.controls.append(Control("Button", "43", "Save"))
-        self.assertEqual(self.runner().run()["state"], "blocked_dialog")
-        self.assertEqual(self.save.iface_invoke.calls, 0)
-
-    def test_no_filename_host_refuses(self):
-        self.controls.remove(self.name)
-        self.assertEqual(self.runner().run()["state"], "blocked_dialog")
-        self.assertEqual(self.save.iface_invoke.calls, 0)
-
-    def test_wrong_cancel_role_refuses(self):
-        self.cancel.element_info.name = "Delete"
-        self.assertEqual(self.runner().run()["state"], "blocked_dialog")
-
-    def test_wrong_foreground_window_refuses(self):
-        def shift(i, action):
-            if i == 1:
-                self.identity.hwnd += 1
-            return self.authority.issue(self.secret, action)
-        result = self.runner(authorize=shift).run()
-        self.assertEqual(result["state"], "uncertain")
-        self.assertEqual(self.save.iface_invoke.calls, 0)
-
-    def test_file_appears_between_filename_and_save(self):
-        def between(i, action):
-            if i == 2:
-                (self.folder / self.filename).write_bytes(b"someone else")
-            return self.authority.issue(self.secret, action)
-        result = self.runner(authorize=between).run()
-        self.assertEqual(result["state"], "uncertain")
-        self.assertEqual(self.save.iface_invoke.calls, 0)
-
-    def test_permit_revoked_before_save(self):
-        def between(i, action):
-            if i == 2:
-                self.authority.revoke(self.secret, "notepad")
-            return self.authority.issue(self.secret, action)
-        result = self.runner(authorize=between).run()
-        self.assertEqual(result["state"], "uncertain")
-        self.assertEqual(self.save.iface_invoke.calls, 0)
-
-    def test_no_grant_rejects_inspection(self):
-        self.authority.revoke(self.secret, "notepad")
-        self.assertEqual(self.runner().run()["state"], "blocked_dialog")
-        self.assertFalse(self.name.iface_value.writes)
-
-    def test_stop_before_save(self):
-        count = [0]
-        def stop():
-            count[0] += 1
-            return count[0] >= 4
-        result = self.runner(stop=stop).run()
-        self.assertEqual(result["state"], "cancelled")
-        self.assertEqual(self.save.iface_invoke.calls, 0)
-
-    def test_save_button_target_change_is_denied(self):
+    def test_permit_cannot_enable_set_filename_or_save_invoke(self):
         self.assertTrue(self.session.bind())
         self.evidence.arm()
-        action = ComputerAction(
-            ComputerActionKind.UIA_INVOKE, target="other",
-            metadata=self.scope.save_selector
-        )
-        with self.assertRaises(PermissionError):
-            self.dispatch.execute(action)
+        for action in (
+            ComputerAction(ComputerActionKind.UIA_SET_VALUE, target="notepad",
+                           text=str(self.folder / self.filename),
+                           metadata=self.scope.filename_selector),
+            ComputerAction(ComputerActionKind.UIA_INVOKE, target="notepad",
+                           metadata=self.scope.save_selector),
+        ):
+            with self.subTest(kind=action.kind):
+                permit = self.authority.issue(self.secret, action)
+                with self.assertRaises(PermissionError):
+                    self.service.execute(action, authorization=permit)
+        self.assertEqual(self.name.iface_value.writes, [])
         self.assertEqual(self.save.iface_invoke.calls, 0)
+
+    def test_direct_invoke_is_disabled_even_without_dispatch(self):
+        with self.assertRaisesRegex(PermissionError, "unsafe_save_as_disabled"):
+            self.session.invoke_save()
+        self.assertEqual(self.save.iface_invoke.calls, 0)
+
+    def test_dialog_structure_can_still_be_read_only_qualified(self):
+        self.assertTrue(self.session.bind())
+        field, save = self.session._qualify()
+        self.assertIs(field, self.name)
+        self.assertIs(save, self.save)
+        self.assertFalse(self.evidence._armed)
+        self.assertEqual(self.save.iface_invoke.calls, 0)
+
+    def test_no_grant_blocks_inspection(self):
+        self.assertTrue(self.session.bind())
+        self.authority.revoke(self.secret, "notepad")
+        action = ComputerAction(ComputerActionKind.UIA_INSPECT, target="notepad")
+        with self.assertRaises(Exception):
+            permit = self.authority.issue(self.secret, action)
+            self.service.execute(action, authorization=permit)
+        self.assertEqual(self.save.iface_invoke.calls, 0)
+
+    def test_stop_signal_takes_priority(self):
+        result = self.runner(stop=lambda: True).run()
+        self.assertEqual(result["state"], "cancelled")
+        self.assertEqual(result["receipts"], [])
+        self.assertEqual(self.name.iface_value.writes, [])
 
     def test_scope_rejects_same_save_and_cancel(self):
         with self.assertRaises(ValueError):
