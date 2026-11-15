@@ -182,6 +182,7 @@ class GovernedExclusiveFileWriter:
                  | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0))
         created = False
         descriptor = None
+        close_failed = False
         try:
             descriptor = os.open(target, flags, 0o600)
             created = True
@@ -203,7 +204,15 @@ class GovernedExclusiveFileWriter:
                     "production_ready": False}
         finally:
             if descriptor is not None:
-                os.close(descriptor)
+                try:
+                    os.close(descriptor)
+                except OSError:
+                    # Do not claim successful creation when the OS cannot
+                    # confirm the newly written handle was closed cleanly.
+                    close_failed = True
+        if close_failed:
+            return {"state": "uncertain", "file_created": created,
+                    "production_ready": False}
 
         # Effect already happened. Never rollback, overwrite or retry if the
         # user cancels or verification fails: preserve evidence for inspection.
