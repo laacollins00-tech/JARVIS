@@ -36,15 +36,27 @@ class SaveDialogReadinessTests(unittest.TestCase):
         f = self.fixture
         f.controls.remove(f.name)
         result = inspect_dialog(f.identity, f.ui, f.evidence)
-        self.assertEqual(result["reason"], "dialog_controls_missing_or_ambiguous")
+        self.assertEqual(result["reason"], "filename_host_missing_or_ambiguous")
         self.assert_no_effects()
 
     def test_changed_save_button_label_does_not_qualify(self):
         f = self.fixture
         f.save.element_info.name = "Delete everything private"
         result = inspect_dialog(f.identity, f.ui, f.evidence)
-        self.assertEqual(result["reason"], "dialog_controls_missing_or_ambiguous")
+        self.assertEqual(result["reason"], "filename_host_missing_or_ambiguous")
         self.assertNotIn("Delete", str(result))
+        self.assert_no_effects()
+
+    def test_missing_save_and_cancel_have_distinct_codes(self):
+        f = self.fixture
+        f.save.element_info.name = "Other"
+        result = inspect_dialog(f.identity, f.ui, f.evidence)
+        self.assertEqual(result["reason"], "save_button_missing_or_ambiguous")
+        self.assert_no_effects()
+        f.save.element_info.name = "Save"
+        f.cancel.element_info.name = "Other"
+        result = inspect_dialog(f.identity, f.ui, f.evidence)
+        self.assertEqual(result["reason"], "cancel_button_missing_or_ambiguous")
         self.assert_no_effects()
 
     def test_wrong_foreground_image_is_denied(self):
