@@ -43,7 +43,7 @@ class SaveDialogReadinessTests(unittest.TestCase):
         f = self.fixture
         f.save.element_info.name = "Delete everything private"
         result = inspect_dialog(f.identity, f.ui, f.evidence)
-        self.assertEqual(result["reason"], "filename_host_missing_or_ambiguous")
+        self.assertEqual(result["reason"], "save_button_missing_or_ambiguous")
         self.assertNotIn("Delete", str(result))
         self.assert_no_effects()
 
