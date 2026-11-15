@@ -21,6 +21,35 @@ from jarvis.uia_save_dialog import BoundSaveDialog, SaveDialogScope
 from tools.probe_uac02_notepad_controls import is_expected_notepad_image
 
 
+def _safe_structure_counts(session):
+    """No UI names or values: bounded shape of the exact guarded UIA tree.
+
+    This second observation is diagnostic only, not evidence the earlier
+    failed selection was safe to use. Never invoke or set a control.
+    """
+    try:
+        from jarvis.uia_dialog_observation import summarize_dialog_controls
+        info = summarize_dialog_controls(session._controls())
+        roles = info.get("dialog_markers", {}).get("recognized_button_roles", [])
+        return {
+            "controls_examined": info["controls_examined"],
+            "control_tree_truncated": info["truncated"],
+            "visible_combobox_count": info["visible_control_types"].get("ComboBox", 0),
+            "visible_document_count": info["visible_control_types"].get("Document", 0),
+            "filename_host_enabled_visible_count": len(
+                info["dialog_markers"]["filename_host_controls"]
+            ),
+            "recognized_save_button_count": sum(
+                x.get("role") == "save" for x in roles
+            ),
+            "recognized_cancel_button_count": sum(
+                x.get("role") == "cancel" for x in roles
+            ),
+        }
+    except Exception:
+        return {"structure_observation": "unavailable"}
+
+
 def inspect_dialog(identity, ui_driver, evidence):
     """Exercise the actual guarded control selector; return only status codes."""
     session = BoundSaveDialog(
@@ -40,7 +69,10 @@ def inspect_dialog(identity, ui_driver, evidence):
             "Cancel button missing or ambiguous": "cancel_button_missing_or_ambiguous",
         }
         if message in error_codes:
-            return {"state": "blocked", "reason": error_codes[message]}
+            result = {"state": "blocked", "reason": error_codes[message]}
+            if message == "filename host missing or ambiguous":
+                result["structure"] = _safe_structure_counts(session)
+            return result
         if message == "save dialog control tree truncated":
             return {"state": "blocked", "reason": "dialog_tree_truncated"}
         if message in {
