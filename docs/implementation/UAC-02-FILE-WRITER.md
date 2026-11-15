@@ -54,17 +54,55 @@ If an error occurs after exclusive creation, the outcome is
 **there is no retry or deletion**. User-supplied content, paths
 and operator credentials are omitted from receipt objects.
 
+## Owner-PC acceptance evidence (2026-11-15)
+
+The owner ran the supervised test after reading the target and typing the
+exact local confirmation `I AUTHORIZE NEW FILE`. The Windows terminal
+reported:
+
+- `state: verified`
+- `file_created: true`
+- `bytes: 47`
+- `independent_disk_readback: true`
+- `production_ready: false`
+
+The file was verified under a new randomly named TEMP directory. No
+Notepad Save As operation was involved. The owner had also run the
+focused offline test suite: **37 tests completed, OK (3 skipped because
+of local symlink restrictions)**. These results are historical evidence,
+not confirmation that a new branch head passes the full regression suite.
+
+The writer now treats an OS descriptor-close error as `uncertain`
+instead of allowing false success; negative tests cover that case and
+Stop immediately after writing.
+
 ## Qualification
 
-The reviewer first runs local tests on the branch:
+For the current PR, the complete offline premerge regression is now
+available through one command (Python syntax, all unittest contracts,
+full pytest regression, documentation consistency, JavaScript syntax,
+and voice/UI tests):
+
+```powershell
+git pull --ff-only
+.\.venv\Scripts\python.exe -m tools.qualify_uac02_pr
+```
+
+This command does not authorize desktop actions or an app-native Save As.
+It reports failure if Node.js, pytest, or any test runner is unavailable.
+It **cannot** turn failed GitHub Actions checks green and does **not**
+replace human security review.
+
+The earlier focused tests were:
 
 ```powershell
 git pull --ff-only
 .\.venv\Scripts\python.exe -m unittest -q tests.test_governed_file_writer tests.test_uac02_governed_writer_cli tests.test_file_save_verification tests.test_retired_uac02_save_as
 ```
 
-If green and the owner explicitly approves one new test file,
-this command offers the narrow acceptance workflow:
+The first supervised live file-creation test has **already
+passed**; the following command is retained for historical reference
+only. Do not create another test file simply to repeat this milestone:
 
 ```powershell
 .\.venv\Scripts\python.exe -m tools.run_uac02_governed_file_writer
