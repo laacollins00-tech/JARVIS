@@ -119,9 +119,12 @@ class BoundSaveDialog:
                         other_saves.append(control)
                 if role == "cancel" and aid == self.scope.cancel_button_id:
                     cancel_buttons.append(control)
-        if (len(filename_hosts) != 1 or len(save_buttons) != 1
-                or len(cancel_buttons) != 1 or other_saves):
-            raise PermissionError("Save As controls missing or ambiguous")
+        if len(filename_hosts) != 1:
+            raise PermissionError("filename host missing or ambiguous")
+        if len(save_buttons) != 1 or other_saves:
+            raise PermissionError("Save button missing or ambiguous")
+        if len(cancel_buttons) != 1:
+            raise PermissionError("Cancel button missing or ambiguous")
         button = save_buttons[0]
         if not callable(getattr(button.iface_invoke, "Invoke", None)):
             raise PermissionError("Save control cannot be invoked")
