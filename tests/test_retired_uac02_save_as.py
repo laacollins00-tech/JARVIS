@@ -1,5 +1,5 @@
 """The retired Save As entrypoint must not create directories or use UIA."""
-from contextlib import redirect_stdout
+from contextlib import redirect_stdout, redirect_stderr
 import io
 import json
 import unittest
@@ -20,10 +20,11 @@ class RetiredSaveAsCLITests(unittest.TestCase):
         self.assertNotIn("approved test target", out.getvalue().lower())
 
     def test_cli_rejects_unknown_effect_enabling_arguments(self):
-        with self.assertRaises(SystemExit):
-            main(["--enable-save"])
-        with self.assertRaises(SystemExit):
-            main(["--output", "C:/Users/example/Documents"])
+        with redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit):
+                main(["--enable-save"])
+            with self.assertRaises(SystemExit):
+                main(["--output", "C:/Users/example/Documents"])
 
 
 if __name__ == "__main__":
