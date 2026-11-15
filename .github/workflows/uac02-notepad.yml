@@ -1,4 +1,4 @@
-name: UAC-02 supervised Notepad draft contracts
+name: UAC-02 supervised preview qualification
 on:
   pull_request:
     paths:
@@ -27,10 +27,17 @@ on:
       - 'tools/check_uac02_save_dialog_readiness.py'
       - 'tests/test_uac02_save_dialog_readiness.py'
       - 'tests/test_retired_uac02_save_as.py'
+      - 'tests/test_uac02_qualification_cli.py'
       - 'tests/test_uac02_notepad_probe.py'
       - 'docs/implementation/UAC-02-NOTEPAD.md'
       - 'docs/implementation/UAC-02-SAVE-AS.md'
+      - 'docs/implementation/UAC-02-FILE-WRITER.md'
+      - 'tools/qualify_uac02_pr.py'
       - '.github/workflows/uac02-notepad.yml'
+  workflow_dispatch:
+concurrency:
+  group: uac02-preview-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -48,9 +55,9 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - name: Compile acceptance code
-        run: python -m py_compile jarvis/notepad_acceptance.py jarvis/notepad_document_acceptance.py jarvis/uia_value_control.py jarvis/uia_dialog_observation.py jarvis/uia_save_dialog.py jarvis/file_save_verification.py jarvis/governed_file_writer.py tools/run_uac02_notepad_draft.py tools/run_uac02_notepad_document.py tests/test_notepad_acceptance.py tests/test_uac02_notepad_document.py tests/test_uia_value_control.py tests/test_uia_dialog_observation.py tests/test_uia_save_dialog.py tests/test_file_save_verification.py tests/test_governed_file_writer.py tests/test_uac02_governed_writer_cli.py tools/probe_uac02_save_dialog.py tools/run_uac02_save_as.py tools/run_uac02_governed_file_writer.py tools/check_uac02_save_dialog_readiness.py tests/test_uac02_save_dialog_readiness.py tests/test_retired_uac02_save_as.py tools/probe_uac02_notepad_controls.py tests/test_uac02_notepad_probe.py
+        run: python -m py_compile jarvis/notepad_acceptance.py jarvis/notepad_document_acceptance.py jarvis/uia_value_control.py jarvis/uia_dialog_observation.py jarvis/uia_save_dialog.py jarvis/file_save_verification.py jarvis/governed_file_writer.py tools/run_uac02_notepad_draft.py tools/run_uac02_notepad_document.py tests/test_notepad_acceptance.py tests/test_uac02_notepad_document.py tests/test_uia_value_control.py tests/test_uia_dialog_observation.py tests/test_uia_save_dialog.py tests/test_file_save_verification.py tests/test_governed_file_writer.py tests/test_uac02_governed_writer_cli.py tools/probe_uac02_save_dialog.py tools/run_uac02_save_as.py tools/run_uac02_governed_file_writer.py tools/check_uac02_save_dialog_readiness.py tests/test_uac02_save_dialog_readiness.py tests/test_retired_uac02_save_as.py tools/qualify_uac02_pr.py tests/test_uac02_qualification_cli.py tools/probe_uac02_notepad_controls.py tests/test_uac02_notepad_probe.py
       - name: Run synthetic Notepad acceptance
-        run: python -m unittest -v tests.test_notepad_acceptance tests.test_uac02_notepad_probe tests.test_uac02_notepad_document tests.test_uia_value_control tests.test_uia_dialog_observation tests.test_uia_save_dialog tests.test_uac02_save_dialog_readiness tests.test_retired_uac02_save_as tests.test_file_save_verification tests.test_governed_file_writer tests.test_uac02_governed_writer_cli
+        run: python -m unittest -v tests.test_notepad_acceptance tests.test_uac02_notepad_probe tests.test_uac02_notepad_document tests.test_uia_value_control tests.test_uia_dialog_observation tests.test_uia_save_dialog tests.test_uac02_save_dialog_readiness tests.test_retired_uac02_save_as tests.test_uac02_qualification_cli tests.test_file_save_verification tests.test_governed_file_writer tests.test_uac02_governed_writer_cli
       - name: Verify runnable CLI modules
         run: |
           python -m tools.run_uac02_notepad_draft --help
