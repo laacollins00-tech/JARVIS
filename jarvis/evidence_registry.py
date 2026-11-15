@@ -68,6 +68,7 @@ IMPLEMENTATION_EVIDENCE = frozenset({
     "UAC-01-APP-LAUNCH.md",
     "UAC-02-NOTEPAD.md",
     "UAC-02-SAVE-AS.md",
+    "UAC-02-FILE-WRITER.md",
     "SEMANTIC_RESPONSE_CONTRACT_V1.md",
     "FULL_SYSTEM_QUALIFICATION_semantic_v1_2026-10-18.md",
     "BF-build-queue.md",
