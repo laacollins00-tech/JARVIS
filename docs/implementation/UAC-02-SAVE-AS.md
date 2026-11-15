@@ -1,5 +1,54 @@
 # UAC-02 — Shared Save As discovery and independent file verification
 
+## SAFETY HOLD — WRONG DESTINATION, 2026-11-15
+
+**Do not run an effectful Save As test.** In the first live owner-PC
+Save As attempt, the filename ComboBox ValuePattern echoed the approved
+absolute TEMP target and its action receipt was verified. The UIA Save
+Invoke was then requested, but the approved target was never created.
+The user independently found a newly created **53-byte .txt file in
+Documents** with Notepad's original suggested filename and the test's
+creation timestamp. The Notepad Save As dialog closed and its tab
+appeared saved.
+
+This is a **destination-authorization violation**, even though the
+test content was harmless. The old code wrongly assumed a ComboBox
+ValuePattern readback proved the app would honor the path; the underlying
+Save operation evidently used the original dialog value or directory.
+A filename field echo and post-save byte check are insufficient to
+prevent a misdirected write. Post-hoc verification can detect a failure
+but cannot stop a file being created elsewhere.
+
+The current development branch has **disabled both UIA filename mutation
+and Save Invoke** inside `GovernedSaveDialogDispatch`,
+`BoundSaveDialog`, and `GovernedSaveDialogWorkflow`. The previous
+`tools.run_uac02_save_as` entrypoint is retired and returns
+`blocked_unsafe_destination` without consent, UI or filesystem
+effects. The read-only preflight remains available. There is no
+runtime opt-in bypass.
+
+The unexpected Documents file has **not been automatically changed or
+deleted**. The user should review and dispose of the harmless test
+artifact manually when convenient. Never overwrite/delete it via agent.
+
+### Requirements before restoring file-save capability
+
+- Plain text artifacts should use a **governed filesystem writer** with
+  an absolute approved directory, strict filename/bytes scope, and
+  exclusive creation semantics, rather than Notepad's Save As dialog.
+- App-native Save As may be attempted only inside a separately confined
+  filesystem or with another enforceable mechanism that can prevent
+  writes outside the approved destination, not merely detect them
+  afterward.
+- New live tests must cover the specific ValuePattern echo / stale
+  default filename scenario, unexpected pre-existing Documents files,
+  no-overwrite guarantees, and independent disk verification.
+- Keep the existing UAC-02 task, draft PR and already qualified
+  Notepad Document text control; do not replace unrelated systems.
+- Production app control remains unavailable pending Windows principal
+  authorization, stop/cancellation, and more real-app acceptance.
+
+
 **Status:** unmerged development branch; read-only discovery and offline
 verification only. This is the next stage after the owner-PC (2026-11-09)
 successful live Notepad ValuePattern write **and successful live refactor
@@ -133,7 +182,7 @@ test directory, wait 15 seconds for Save As focus and attempt the governed
 Save As transaction. On success, the terminal reports state verified and
 production_ready false.
 
-Owner-PC command on the existing development branch, AFTER CI passes:
+RETIRED owner-PC command (historical only — DO NOT RUN):
 
     git pull --ff-only
     .venv\Scripts\python.exe -m tools.run_uac02_save_as --delay 15
