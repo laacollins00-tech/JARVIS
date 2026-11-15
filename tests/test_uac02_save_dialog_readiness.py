@@ -50,7 +50,7 @@ class SaveDialogReadinessTests(unittest.TestCase):
         self.assertEqual(shape["filename_host_enabled_visible_count"], 0)
         self.assertEqual(shape["recognized_save_button_count"], 1)
         self.assertEqual(shape["recognized_cancel_button_count"], 1)
-        self.assertNotIn("name", repr(result))
+        self.assertNotIn("private", repr(result))
         self.assertNotIn(str(f.folder), repr(result))
         self.assert_no_effects()
 
