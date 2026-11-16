@@ -85,7 +85,7 @@ and voice/UI tests):
 
 ```powershell
 git pull --ff-only
-.\.venv\Scripts\python.exe -m tools.qualify_uac02_pr
+.\.venv\Scripts\python.exe -m tools.check_uac02_pr
 ```
 
 This command does not authorize desktop actions or an app-native Save As.
