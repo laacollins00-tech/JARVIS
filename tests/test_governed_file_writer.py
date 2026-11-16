@@ -148,6 +148,26 @@ class GovernedFileWriterTests(unittest.TestCase):
         self.assertEqual(result["state"], "blocked_directory")
         self.assertFalse((root / "test.txt").exists())
 
+    def test_linked_parent_guard_is_exercised_even_without_symlink_privileges(self):
+        # Windows users without Developer Mode cannot create symlinks.
+        # Mock the guard so denial is still regression-tested everywhere.
+        with patch("jarvis.governed_file_writer._unlinked_directory_chain",
+                   return_value=False) as guard:
+            result = self.writer.create(self.request, self.permit())
+        self.assertEqual(result["state"], "blocked_directory")
+        self.assertFalse(result["file_created"])
+        self.assertFalse(self.target.exists())
+        guard.assert_called_once_with(self.folder)
+
+    def test_denied_preflight_never_reaches_exclusive_open(self):
+        with patch("jarvis.governed_file_writer.ApprovedFileSaveEvidence.arm",
+                   side_effect=OSError("linked parent")):
+            with patch("jarvis.governed_file_writer.os.open") as open_target:
+                result = self.writer.create(self.request, self.permit())
+        self.assertEqual(result["state"], "blocked_scope")
+        self.assertFalse(self.target.exists())
+        open_target.assert_not_called()
+
     def test_concurrent_existing_target_at_exclusive_open_denied(self):
         # Simulate another process creating the target AFTER arm/preflight.
         real_open = os.open
