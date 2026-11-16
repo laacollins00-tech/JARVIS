@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import subprocess
 import unittest
 
-from tools.qualify_uac02_pr import run_checks
+from tools.check_uac02_pr import run_checks
 
 
 class QualificationRunnerTests(unittest.TestCase):
