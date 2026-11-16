@@ -11,7 +11,6 @@ No Save As, filename changes, file creation, shell or keyboard fallback.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from hmac import compare_digest
 
 from .computer_interaction import ComputerAction, ComputerActionKind
 from .file_save_verification import ApprovedFileSaveEvidence
@@ -63,11 +62,6 @@ class BoundSaveDialog:
         self.scope = scope
         self.evidence = evidence
         self.bound_window = None
-        self._filename_accepted = False
-        self._save_invoked = False
-        self.expected_path = str(evidence.directory.resolve(strict=True) / evidence.filename)
-        if not 1 <= len(self.expected_path) <= 1024:
-            raise ValueError("bounded absolute target path required")
 
     def bind(self):
         if self.bound_window is not None:
@@ -127,28 +121,6 @@ class BoundSaveDialog:
         if not callable(getattr(button.iface_invoke, "Invoke", None)):
             raise PermissionError("Save control cannot be invoked")
         return filename_hosts[0], button
-
-    def _filename_pattern(self):
-        filename_host, _ = self._qualify()
-        pattern = filename_host.iface_value
-        read_only = pattern.CurrentIsReadOnly
-        if type(read_only) not in (bool, int) or read_only != 0:
-            raise PermissionError("filename ComboBox ValuePattern not writable")
-        if not callable(getattr(pattern, "SetValue", None)):
-            raise PermissionError("filename ComboBox has no ValuePattern setter")
-        return pattern
-
-    def filename_matches(self):
-        try:
-            value = self._filename_pattern().CurrentValue
-            return (
-                isinstance(value, str)
-                and compare_digest(value.encode("utf-8"),
-                                   self.expected_path.encode("utf-8"))
-                and self.driver._foreground(self.scope.app_id) == self.bound_window
-            )
-        except Exception:
-            return False
 
     def set_filename(self, value):
         # LIVE FAILURE: UIA displayed/returned the approved path but Notepad
