@@ -202,6 +202,13 @@ class SaveTests(unittest.TestCase):
         self.assertFalse(wrong_target.exists())
         self.assertFalse((self.folder / self.filename).exists())
 
+    def test_retired_dialog_does_not_expose_writable_valuepattern_helper(self):
+        self.assertFalse(hasattr(self.session, "_filename_pattern"))
+        self.assertFalse(hasattr(self.session, "filename_matches"))
+        self.assertFalse(hasattr(self.session, "expected_path"))
+        self.assertEqual(self.name.iface_value.writes, [])
+        self.assertEqual(self.save.iface_invoke.calls, 0)
+
     def test_direct_filename_set_is_disabled(self):
         with self.assertRaisesRegex(PermissionError, "unsafe_save_as_disabled"):
             self.session.set_filename(str(self.folder / self.filename))
