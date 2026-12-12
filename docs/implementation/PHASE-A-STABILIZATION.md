@@ -65,3 +65,11 @@ Open: full exposure scan including history/issues, main protection, reliable
 qualification gates, Windows worker and dashboard authentication acceptance, branch/owner-PC
 reconciliation, current-status consolidation. Preserve historical evidence.
 No PR until the stabilization batch is qualified and approved for integration.
+
+## Integration candidate
+
+Parents: stabilization 28aeaa54ad54eb3a02ce77eb14a490a6867f4171, UAC-02 draft d0bf5d88676da971880f53bcb15da4c76b9d2b80.
+Three-way tracked blob comparison against 4c7ff5ac38aa12b55e87a059001bc672cfdd79fe identified only one overlapping
+changed path: the evidence registry. Both sets of entries were retained. This
+candidate does not alter either input branch or main. Owner-PC-only changes,
+full regression, live qualification and hosted merge gates are still open.

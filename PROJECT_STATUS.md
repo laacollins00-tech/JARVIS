@@ -47,3 +47,11 @@ Resolve public exposure, hosted runner access and main protection. Reconcile
 the owner checkout and application-control draft before integration. Never
 restore revoked permissions, replay uncertain effects or enable new authority
 to make a test pass.
+
+## Integration candidate
+
+This separate integration branch combines the exact reviewed stabilization and
+UAC-02 draft trees. Both original branches remain unchanged. It is not approved
+for merge or production activation; owner-only changes and all runtime and
+hosted acceptance gates remain unresolved. The independent source changes
+conflicted only in the evidence registry, which preserves both sets of entries.
