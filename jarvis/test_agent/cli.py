@@ -31,7 +31,7 @@ def main(argv=None):
         if not token:
             print("GitHub Issues token is unavailable. Use Start Test Agent.cmd.")
             return 1
-        client = GithubIssueClient(token)
+        client = GithubIssueClient(token, allow_public_reports=config.get("allow_public_reports", False))
         with single_agent(ROOT):
             agent = Agent(root=ROOT, config=config, client=client)
             if agent.stopped():

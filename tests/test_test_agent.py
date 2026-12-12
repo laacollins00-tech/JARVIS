@@ -10,7 +10,8 @@ import unittest
 from unittest.mock import Mock, patch
 
 from jarvis.test_agent import protocol, service, tests_builtin
-from jarvis.test_agent.github_issues import GithubIssueClient, RESULT_MARKER
+from jarvis.test_agent.github_issues import GithubIssueClient, RESULT_MARKER, REPORT_PREFIX, REPORT_SUFFIX
+from jarvis.test_agent.report_contract import validate_measurements
 from jarvis.test_agent.memory_profile import summarize_processes, memory_breakdown
 from jarvis.test_agent.registry import TestSpec
 
@@ -82,8 +83,17 @@ class FakeIssues:
     def open_issues(self):
         return self.issues
 
-    def has_result_comment(self, number):
-        return number in self.comments
+    def verify_repository(self):
+        pass
+
+    def has_result_comment(self, number, *, expected=None, request=None):
+        report = self.comments.get(number)
+        if report is None:
+            return False
+        if expected is not None:
+            return report == expected
+        return (report.get("nonce") == request.nonce and report.get("test_id") == request.test_id
+                and report.get("agent_target") == request.target)
 
     def post_report(self, number, report):
         if self.fail_post_once:
@@ -104,7 +114,8 @@ class ServiceTests(unittest.TestCase):
         self._patch = patch.dict(service.SPECS, {
             "environment_health": TestSpec(
                 "environment_health", "mock health",
-                lambda ctx: {"ok": True}, 10),
+                lambda ctx: {"model_state": "ready", "pinned_model": tests_builtin.MODEL,
+                             "ram": {"available": False}}, 10),
         }, clear=False)
         self._patch.start()
         self.addCleanup(self._patch.stop)
@@ -120,7 +131,8 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(len(self.client.posts), 1)
         result = self.client.posts[0][1]
         self.assertEqual(result["result"]["status"], "completed")
-        self.assertEqual(result["result"]["measurements"], {"ok": True})
+        self.assertEqual(result["result"]["measurements"], {"model_state": "ready",
+                         "pinned_model": tests_builtin.MODEL, "ram": {"available": False}})
         self.assertFalse(result["automatic_retry"])
         self.assertEqual(self.agent.ledger.get(12)["state"], "reported")
 
@@ -164,6 +176,33 @@ class ServiceTests(unittest.TestCase):
         with patch.object(service, "policy_allows_model", return_value=False):
             self.agent.cycle()
         self.assertEqual(self.client.posts[0][1]["result"]["status"], "blocked")
+
+    def test_wrong_target_is_ignored(self):
+        body = json.loads(self.client.issues[0]["body"])
+        body["target"] = "windows-secondary"
+        self.client.issues[0]["body"] = json.dumps(body)
+        self.assertFalse(self.agent.cycle())
+        self.assertEqual(self.client.posts, [])
+        self.assertIsNone(self.agent.ledger.get(12))
+
+    def test_late_plugin_result_is_not_completed(self):
+        ticks = [0]
+        self.agent.clock = lambda: ticks[0]
+        def late(ctx):
+            ticks[0] = 11
+            return {"model_state": "ready", "pinned_model": tests_builtin.MODEL,
+                    "ram": {"available": False}}
+        with patch.dict(service.SPECS, {"environment_health": TestSpec(
+                "environment_health", "late", late, 10)}):
+            self.agent.cycle()
+        self.assertEqual(self.client.posts[0][1]["result"]["status"], "cancelled")
+
+    def test_unknown_measurement_is_rejected(self):
+        with patch.dict(service.SPECS, {"environment_health": TestSpec(
+                "environment_health", "bad", lambda ctx: {"private": "do-not-publish"}, 10)}):
+            self.agent.cycle()
+        self.assertEqual(self.client.posts[0][1]["result"],
+                         {"status": "failed", "error": "test_error"})
 
     def test_invalid_issue_is_rejected_not_executed(self):
         body = json.loads(self.client.issues[0]["body"])
@@ -243,6 +282,11 @@ class TransportTests(unittest.TestCase):
                 self.requests.append(request)
                 if request.full_url.endswith("/issues?state=open&per_page=100&page=1"):
                     return FakeReply([issue()])
+                if request.full_url == "https://api.github.com/user":
+                    return FakeReply({"id": 123})
+                if request.full_url == "https://api.github.com/repos/laacollins00-tech/JARVIS":
+                    return FakeReply({"full_name": "laacollins00-tech/JARVIS",
+                                      "private": True, "visibility": "private"})
                 if "/comments?per_page=" in request.full_url:
                     return FakeReply([])
                 return FakeReply({"id": 888})
@@ -250,9 +294,11 @@ class TransportTests(unittest.TestCase):
         client = GithubIssueClient("test-token-at-least-sixteen-characters",
                                    opener=opener)
         self.assertEqual(len(client.open_issues()), 1)
-        self.assertFalse(client.has_result_comment(12))
-        client.post_report(12, {"result": {"status": "completed",
-                                         "measurements": {"first_text_s": 1.2}}})
+        request = protocol.TestRequest(12, "environment_health", "a"*32, "windows-primary")
+        self.assertFalse(client.has_result_comment(12, request=request))
+        client.post_report(12, {"schema": 1, "issue_number": 12, "agent_target": "windows-primary",
+                                "automatic_retry": False, "result": {
+                                    "status": "rejected", "error": "invalid_body"}})
         posted = opener.requests[-1]
         self.assertEqual(posted.get_method(), "POST")
         self.assertIn("/issues/12/comments", posted.full_url)
@@ -261,6 +307,48 @@ class TransportTests(unittest.TestCase):
         self.assertTrue(payload["body"].startswith(RESULT_MARKER))
         self.assertIn("```json", payload["body"])
         self.assertNotIn("secret-token", payload["body"])
+
+    def test_result_author_and_request_binding(self):
+        client = GithubIssueClient("test-token-at-least-sixteen-characters", opener=Mock())
+        request = protocol.TestRequest(12, "environment_health", "a"*32, "windows-primary")
+        report = {"schema": 1, "issue_number": 12, "agent_target": request.target,
+                  "test_id": request.test_id, "nonce": request.nonce,
+                  "automatic_retry": False, "result": {"status": "rejected", "error": "duplicate_nonce"}}
+        def comment(user_id, value):
+            return {"user": {"id": user_id},
+                    "body": REPORT_PREFIX + json.dumps(value) + REPORT_SUFFIX}
+        for comments, expected in (
+            ([comment(456, report)], False),
+            ([comment(123, {**report, "nonce": "b"*32})], False),
+            ([comment(123, {**report, "agent_target": "windows-secondary"})], False),
+            ([comment(123, {**report, "extra": "not allowed"})], False),
+            ([comment(123, report)], True),
+        ):
+            client.call = Mock(side_effect=lambda method, path:
+                               {"id": 123} if path == "/user" else comments)
+            self.assertEqual(client.has_result_comment(12, request=request), expected)
+
+    def test_public_mailbox_requires_local_opt_in(self):
+        repo = {"full_name": "laacollins00-tech/JARVIS", "private": False, "visibility": "public"}
+        for allow in (False, True):
+            client = GithubIssueClient("test-token-at-least-sixteen-characters",
+                                       opener=Mock(), allow_public_reports=allow)
+            client.call = Mock(return_value=repo)
+            if allow:
+                client.verify_repository()
+            else:
+                with self.assertRaises(ValueError):
+                    client.verify_repository()
+
+    def test_publication_schema_rejects_private_fields(self):
+        safe = {"model_state": "ready", "pinned_model": tests_builtin.MODEL,
+                "ram": {"available": False}}
+        self.assertEqual(validate_measurements("environment_health", safe), safe)
+        for value in ({**safe, "ram": {"available": False, "path": "secret"}},
+                      {**safe, "model_state": "secret"},
+                      {**safe, "pinned_model": "secret"}):
+            with self.assertRaises(ValueError):
+                validate_measurements("environment_health", value)
 
     def test_deny_code_write_api(self):
         client = GithubIssueClient("test-token-at-least-sixteen-characters",

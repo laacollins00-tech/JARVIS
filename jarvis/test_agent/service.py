@@ -12,6 +12,7 @@ from time import monotonic, sleep
 from .ledger import Ledger
 from .protocol import RejectedRequest, candidate, parse_issue
 from .registry import SPECS
+from .report_contract import validate_measurements
 from .tests_builtin import Cancelled, TestContext
 
 
@@ -61,7 +62,7 @@ class Agent:
         record = self.ledger.get(number)
         if record["state"] != "report_pending":
             return
-        if not self.client.has_result_comment(number):
+        if not self.client.has_result_comment(number, expected=record["report"]):
             self.client.post_report(number, record["report"])
         self.ledger.set(number, {"state": "reported",
                                  "nonce": record.get("nonce"),
@@ -90,16 +91,20 @@ class Agent:
                 result = {"status": "blocked", "error": "jarvis_persistent_stop_or_unavailable"}
             else:
                 context = TestContext(self.root, disallowed, report=self.log)
-                result = {"status": "completed", "measurements": spec.run(context)}
+                measurements = spec.run(context)
+                if disallowed():
+                    raise Cancelled()
+                validate_measurements(request.test_id, measurements)
+                result = {"status": "completed", "measurements": measurements}
                 # Reject malformed/unbounded plugin reports rather than posting secrets.
                 serialized = json.dumps(result["measurements"], allow_nan=False)
                 if len(serialized) > 9000:
                     raise ValueError("Plugin report exceeded output limit")
         except Cancelled:
             result = {"status": "cancelled", "error": "local_agent_stopped_or_deadline"}
-        except Exception as exc:
+        except Exception:
             # No exception message or traceback crosses the GitHub boundary.
-            result = {"status": "failed", "error": type(exc).__name__[:64]}
+            result = {"status": "failed", "error": "test_error"}
         return {
             "schema": 1, "issue_number": request.issue_number,
             "test_id": request.test_id, "nonce": request.nonce,
@@ -115,6 +120,7 @@ class Agent:
         if self.stopped():
             self.log("Local STOP marker active. No tests or GitHub requests executed.")
             return False
+        self.client.verify_repository()
         for key, item in list(self.ledger.records.items()):
             if item["state"] == "started":
                 # Reboot/crash may have interrupted execution: never rerun.
@@ -138,26 +144,28 @@ class Agent:
             number = issue["number"]
             if self.ledger.get(number):
                 continue
-            # Remote comment is another replay guard if the local ledger is lost.
-            if self.client.has_result_comment(number):
-                self.ledger.set(number, {"state": "reported", "nonce": None,
-                                         "report": {"previous_result": True}})
-                continue
             try:
                 req = parse_issue(issue, authors=authors,
                                   target=self.config["target"],
                                   known_tests=SPECS)
             except RejectedRequest as exc:
                 code = str(exc)
+                if code == "wrong_target":
+                    continue
                 report = {"schema": 1, "issue_number": number,
                           "agent_target": self.config["target"],
                           "result": {"status": "rejected", "error": code},
                           "automatic_retry": False}
                 self._finalize(number, None, report)
                 return True
+            if self.client.has_result_comment(number, request=req):
+                self.ledger.set(number, {"state": "reported", "nonce": req.nonce,
+                                         "report": {"previous_result": True}})
+                continue
             if any(item.get("nonce") == req.nonce for item in self.ledger.records.values()):
                 report = {"schema": 1, "issue_number": number,
                           "agent_target": self.config["target"],
+                          "test_id": req.test_id, "nonce": req.nonce,
                           "result": {"status": "rejected", "error": "duplicate_nonce"},
                           "automatic_retry": False}
                 self._finalize(number, req.nonce, report)

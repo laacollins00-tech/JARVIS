@@ -8,7 +8,7 @@ are required before ChatGPT can request real on-PC tests.
 ## Architecture
 
 1. ChatGPT (or the trusted repository owner) creates an **issue** in the
-   private GitHub repository. A request has a precise title, bounded JSON
+   configured GitHub repository. A request has a precise title, bounded JSON
    body, expiration, target ID and one registered test ID.
 2. The agent, running under the **current Windows account**, polls GitHub
    Issues every 30 seconds with a fine-grained PAT. It never pulls Git code or
@@ -23,6 +23,25 @@ are required before ChatGPT can request real on-PC tests.
    can inspect that GitHub issue and evaluate the data. Generated model
    content, raw prompts, private conversations, filesystem contents, secret
    credentials and stack traces are not uploaded.
+
+## Publication boundary
+
+The source repository is public. Diagnostic issue titles, timestamps, target IDs,
+nonces, and reports are visible there. Existing configurations default to no
+public polling or reporting. Stop old agents manually before updating.
+
+The owner may explicitly authorize public diagnostic metadata publication by
+setting `"allow_public_reports": true` in the ignored local
+`.runtime/test-agent/config.json`. Setup and issue requests cannot enable this.
+Repository identity and visibility are checked before polling and posting.
+A later visibility change can expose earlier private reports.
+
+Results require the token account's numeric identity and matching request
+identity or exact pending report. Keep the durable ledger and same token
+account; changing accounts requires operator review. Every registered plugin
+must have an exact publication contract. Invalid historical pending records
+require review, not deletion or automatic replay. Hard deadlines remain open;
+late cooperative results are now rejected.
 
 ## Built-in tests
 

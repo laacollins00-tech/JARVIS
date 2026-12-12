@@ -90,7 +90,9 @@ def parse_issue(issue, *, authors, target, known_tests, now=None):
 
 
 def validate_configuration(config):
-    if type(config) is not dict or set(config) != {"repo", "target", "authors", "poll_seconds"}:
+    required = {"repo", "target", "authors", "poll_seconds"}
+    if (type(config) is not dict or not required <= set(config) <= required | {"allow_public_reports"}
+            or type(config.get("allow_public_reports", False)) is not bool):
         raise ValueError("Invalid agent configuration")
     if config["repo"] != "laacollins00-tech/JARVIS":
         raise ValueError("Agent repository is fixed to the JARVIS project")

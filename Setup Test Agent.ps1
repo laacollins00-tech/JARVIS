@@ -22,7 +22,7 @@ function Read-TrustedAuthor {
 }
 
 if (-not (Test-Path $configPath)) {
-    Write-Host 'JARVIS Test Agent — private repo: laacollins00-tech/JARVIS'
+    Write-Host 'JARVIS Test Agent — configured repo: laacollins00-tech/JARVIS'
     $target = Read-Host 'Agent target ID (Enter for windows-primary)'
     if (-not $target) { $target = 'windows-primary' }
     if ($target -cnotmatch '^[a-z][a-z0-9-]{2,47}$') {
@@ -53,7 +53,7 @@ if (-not (Test-Path $configPath)) {
 }
 
 if (-not (Test-Path $secretPath)) {
-    Write-Host 'Create a fine-grained GitHub PAT for this private repository.'
+    Write-Host 'Create a fine-grained GitHub PAT for this repository. Public reporting defaults to disabled.'
     Write-Host 'Grant Issues: Read and write. Do not grant Contents write or admin.'
     $token = Read-Host 'Enter PAT (hidden; encrypted for your Windows user)' -AsSecureString
     if ($token.Length -lt 16) { throw 'Token was not provided.' }

@@ -4,8 +4,7 @@ JARVIS is a Windows local assistant with an Edge app window and loopback dashboa
 It combines governed chat/tools, files, research, projects, explicit personal memory,
 finite tasks, optional voice and bounded orchestration foundations.
 
-The permanent development location is `C:\Users\dakur\Documents\GitHub\JARVIS`.
-This is the canonical GitHub-linked source checkout. Current feature status and limits are in
+Clone the repository into a directory you control. Launchers derive paths from the checkout. Current feature status and limits are in
 [PROJECT_STATUS.md](PROJECT_STATUS.md); earlier qualification records remain historical.
 
 Python 3.13, Microsoft Edge and Ollama are external prerequisites. Conversation uses
@@ -31,7 +30,7 @@ Sections 2–8 are qualified only for their documented bounded or synthetic scop
 Real browser/device/camera providers and physical effects still require separate
 setup and qualification. Section 9 is deferred; Section 10 has not started.
 Gemma 4 E4B is an opt-in CPU-based local development candidate. Historic model bake-offs and their results remain unchanged; real-laptop generation and user acceptance are required before declaring production capability.
-The private source remote is `https://github.com/laacollins00-tech/JARVIS.git`.
+The public source remote is `https://github.com/laacollins00-tech/JARVIS.git`.
 GitHub backs up committed, pushed source only; ignored runtime, deliverables,
 environments and backups need a separate recovery plan.
 
