@@ -14,6 +14,22 @@ and local Stop on uncertain termination. New regression cases exercise real
 child processes. No provider-side or general sandbox guarantee.
 Full repository and owner-PC Windows tests are pending.
 
+Batch 3 source changes: added a read-only local Git object indicator scanner.
+A targeted read of ten main-branch docs/evidence files found six developer-path
+indicators in four files and no matches for the five credential patterns.
+This does not establish absence of secrets. A temporary Git fixture demonstrated
+that the scanner detects an indicator removed from the current checkout but
+retained in history, without printing the matched value.
+
+On the owner's PC, from a complete checkout of the stabilization branch:
+    python tools/audit_repository_exposure.py
+
+Exit 0: no heuristic indicators; 1: review indicators; 2: incomplete scan.
+For private local investigation only, add --show-object-ids. Do not paste raw
+objects or upload scan output publicly. Review false positives, GitHub issues,
+comments, PRs, Actions artifacts and any remote history absent locally. Rotate
+confirmed exposed credentials; removing a current file is not history cleanup.
+
 Open: full exposure scan including history/issues, main protection, reliable
 qualification gates, Windows worker acceptance, dashboard authentication, branch/owner-PC
 reconciliation, current-status consolidation. Preserve historical evidence.
