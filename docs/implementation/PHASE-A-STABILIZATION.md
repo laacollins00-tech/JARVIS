@@ -73,3 +73,17 @@ Three-way tracked blob comparison against 4c7ff5ac38aa12b55e87a059001bc672cfdd79
 changed path: the evidence registry. Both sets of entries were retained. This
 candidate does not alter either input branch or main. Owner-PC-only changes,
 full regression, live qualification and hosted merge gates are still open.
+
+## Independent isolated verification
+
+Exact matching Git blobs were reconstructed locally for dashboard_auth.py,
+test_dashboard_auth.py, the exposure scanner and its tests, and worker_runner.py.
+Four authentication tests, three scanner unit tests, five supervisor checks
+(including real child termination and simulated uncertain termination), and one
+real temporary Git history fixture passed on Linux. These 13 checks are not
+the complete repository regression, real worker-plugin integration, browser
+acceptance, or Windows qualification. The inline PR review-comment list was
+empty; the public metadata scan still does not cover deleted material or
+commit history. Existing diagnostic/streaming HTTP fixtures were updated to
+authenticate; Issues transport was narrowed to exact read endpoints and comment
+publication only. Full candidate gate remains pending.

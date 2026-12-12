@@ -54,11 +54,12 @@ class Agent:
         self.log = log
         self.clock = clock
         self.runner = runner
+        self._worker_uncertain = False
         self.ledger = Ledger(root)
         self.stopfile = self.root / ".runtime" / "test-agent" / "STOP"
 
     def stopped(self):
-        return self.stopfile.exists()
+        return self._worker_uncertain or self.stopfile.exists()
 
     def _report(self, number):
         record = self.ledger.get(number)
@@ -104,7 +105,11 @@ class Agent:
                     raise ValueError("Plugin report exceeded output limit")
         except WorkerUncertain:
             # Do not accept another request until a local operator checks the worker.
-            self.stopfile.touch(exist_ok=True)
+            self._worker_uncertain = True
+            try:
+                self.stopfile.touch(exist_ok=True)
+            except OSError:
+                self.log("Unable to persist Stop marker; agent suspended for local review.")
             result = {"status": "uncertain", "error": "worker_termination_uncertain"}
         except (Cancelled, WorkerCancelled):
             result = {"status": "cancelled", "error": "local_agent_stopped_or_deadline"}
