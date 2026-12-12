@@ -11,7 +11,14 @@ form.addEventListener('submit', async (event) => {
       method: 'POST', headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({password: password.value}), cache: 'no-store'
     });
-    if (response.ok) { location.replace('/'); return; }
+    if (response.ok) {
+      const result = await response.json();
+      if (result.authenticated !== true || typeof result.token !== 'string'
+          || !/^[A-Za-z0-9_-]{43}$/.test(result.token)) throw Error('Invalid session');
+      sessionStorage.setItem('jarvis-operator-session', result.token);
+      location.replace('/');
+      return;
+    }
     status.textContent = 'Sign-in unavailable. Check enrollment and passphrase, or wait after repeated attempts.';
   } catch (_) { status.textContent = 'Local dashboard unavailable.'; }
   finally { password.value = ''; button.disabled = false; }

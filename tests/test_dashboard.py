@@ -24,13 +24,13 @@ class DashboardTests(unittest.TestCase):
         shutil.rmtree(self.root)
 
     def call(self, path, headers=None, method='GET', *, authenticated=True, body=None):
-        if authenticated and not hasattr(self, 'operator_cookie'):
+        if authenticated and not hasattr(self, 'operator_token'):
             auth = self.app.operator_sessions
             auth.enroll('synthetic fixture passphrase')
-            self.operator_cookie = auth.cookie(auth.login('synthetic fixture passphrase')).split(';', 1)[0]
+            self.operator_token = auth.login('synthetic fixture passphrase')
         request_headers = dict(headers or {})
         if authenticated:
-            request_headers.setdefault('Cookie', self.operator_cookie)
+            request_headers.setdefault('Authorization', 'Bearer ' + self.operator_token)
         # Request handled on this thread, preserving SQLite thread ownership.
         server = HTTPServer(('127.0.0.1', 0), Handler)
         server.app = self.app

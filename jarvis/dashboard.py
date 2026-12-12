@@ -366,7 +366,8 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
     def operator_authorized(self):
-        return self.server.app.operator_sessions.authorized(self.headers.get('Cookie', ''))
+        headers = self.headers.get_all('Authorization', [])
+        return len(headers) == 1 and self.server.app.operator_sessions.authorized(headers[0])
 
     def do_POST(self):
         if self.path not in {'/api/chat', '/api/chat-preview', '/api/chat-preview-stream', '/api/brain-diagnostic', '/api/session', '/api/artifact', '/api/schedule', '/api/research', '/api/voice', '/api/maintenance', '/api/workbench', '/api/personal-memory', '/api/operator/login', '/api/operator/logout'}:
@@ -399,15 +400,13 @@ class Handler(BaseHTTPRequestHandler):
                 if token is None:
                     self.reply(401, {'error': 'operator_sign_in_unavailable'})
                 else:
-                    self.reply(200, {'authenticated': True},
-                               cookie=app.operator_sessions.cookie(token))
+                    self.reply(200, {'authenticated': True, 'token': token})
                 return
             if self.path == '/api/operator/logout':
                 if data:
                     raise ValueError()
-                app.operator_sessions.logout(self.headers.get('Cookie', ''))
-                self.reply(200, {'authenticated': False},
-                           cookie=app.operator_sessions.expired_cookie())
+                app.operator_sessions.logout(self.headers.get('Authorization', ''))
+                self.reply(200, {'authenticated': False})
                 return
             if not self.operator_authorized():
                 self.reply(401, {'error': 'operator_sign_in_required'})
@@ -592,7 +591,7 @@ class Handler(BaseHTTPRequestHandler):
             except (BrokenPipeError, ConnectionError, OSError):
                 pass
 
-    def reply(self, code, body, mime='application/json', *, cookie=None):
+    def reply(self, code, body, mime='application/json'):
         if not isinstance(body, bytes):
             body = json.dumps(body).encode()
         self.send_response(code)
@@ -600,8 +599,6 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Content-Length', str(len(body)))
         self.send_header('Cache-Control', 'no-store')
         self.send_header('X-Content-Type-Options', 'nosniff')
-        if cookie is not None:
-            self.send_header('Set-Cookie', cookie)
         self.send_header('Referrer-Policy', 'no-referrer')
         self.send_header('Content-Security-Policy', "default-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self'; media-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
         self.end_headers()

@@ -3,7 +3,6 @@ from contextlib import closing
 import getpass
 import hashlib
 import hmac
-from http.cookies import SimpleCookie, CookieError
 import os
 from pathlib import Path
 import re
@@ -12,7 +11,6 @@ import sqlite3
 import sys
 from time import monotonic, time
 
-COOKIE = "jarvis_operator"
 SESSION_SECONDS = 8 * 60 * 60
 ITERATIONS = 600_000
 
@@ -81,20 +79,9 @@ class OperatorSessions:
 
     @staticmethod
     def token_digest(header):
-        if type(header) is not str or len(header) > 8192:
+        if type(header) is not str or not re.fullmatch(r"Bearer [A-Za-z0-9_-]{43}", header):
             return None
-        # Reject ambiguous duplicate credentials rather than picking one.
-        if sum(part.strip().split("=", 1)[0] == COOKIE for part in header.split(";")) != 1:
-            return None
-        try:
-            cookies = SimpleCookie()
-            cookies.load(header)
-            value = cookies[COOKIE].value
-        except (CookieError, KeyError, ValueError):
-            return None
-        if not re.fullmatch(r"[A-Za-z0-9_-]{43}", value):
-            return None
-        return hashlib.sha256(value.encode("ascii")).digest()
+        return hashlib.sha256(header[7:].encode("ascii")).digest()
 
     def authorized(self, header):
         key = self.token_digest(header)
@@ -106,15 +93,6 @@ class OperatorSessions:
         key = self.token_digest(header)
         if key is not None:
             self._sessions.pop(key, None)
-
-    @staticmethod
-    def cookie(token):
-        # Loopback HTTP is not TLS. Do not claim a Secure-cookie/TLS boundary.
-        return COOKIE + "=" + token + "; Path=/; HttpOnly; SameSite=Strict"
-
-    @staticmethod
-    def expired_cookie():
-        return COOKIE + "=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0"
 
 
 def main():

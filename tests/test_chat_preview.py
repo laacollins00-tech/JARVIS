@@ -151,16 +151,16 @@ class ConversationRecoveryTests(unittest.TestCase):
         self.assertEqual(self.app.chat_preview.view(token)["turns"][0]["user"], "Hi")
 
     def call(self, path, *, method="POST", data=None, token=None, origin=None, host=None):
-        if not hasattr(self, 'operator_cookie'):
+        if not hasattr(self, 'operator_token'):
             auth = self.app.operator_sessions
             auth.enroll('synthetic fixture passphrase')
-            self.operator_cookie = auth.cookie(auth.login('synthetic fixture passphrase')).split(';', 1)[0]
+            self.operator_token = auth.login('synthetic fixture passphrase')
         server = HTTPServer(("127.0.0.1", 0), Handler)
         server.app = self.app
         results = []
         def client():
             conn = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=8)
-            headers = {"Cookie": self.operator_cookie,
+            headers = {"Authorization": "Bearer " + self.operator_token,
                        "Host": host or "127.0.0.1:" + str(server.server_port),
                        "Origin": origin or "http://127.0.0.1:" + str(server.server_port)}
             payload = None

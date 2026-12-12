@@ -36,6 +36,9 @@ login/logout, minimal unauthenticated liveness and endpoint compatibility.
 No tool grants changed. HTTP login is loopback-only, not a sandbox against
 same-user malware; durable production authorization and Windows acceptance
 remain open. Existing browsers must sign in after installing this revision.
+The bearer is stored per browser origin/tab rather than in a host-wide cookie;
+protected evidence is downloaded through an authenticated fetch. Full browser
+and HTTP regression qualification remains pending.
 
 Open: full exposure scan including history/issues, main protection, reliable
 qualification gates, Windows worker and dashboard authentication acceptance, branch/owner-PC

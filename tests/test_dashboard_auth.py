@@ -3,7 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from jarvis.dashboard_auth import OperatorSessions, COOKIE, SESSION_SECONDS
+from jarvis.dashboard_auth import OperatorSessions, SESSION_SECONDS
 
 
 class DashboardAuthTests(unittest.TestCase):
@@ -24,15 +24,15 @@ class DashboardAuthTests(unittest.TestCase):
     def test_session_expiry_logout_and_restart(self):
         self.auth.enroll(self.password)
         token = self.auth.login(self.password)
-        cookie = COOKIE + '=' + token
-        self.assertTrue(self.auth.authorized(cookie))
-        self.assertFalse(self.auth.authorized(cookie + '; ' + cookie))
-        self.assertFalse(OperatorSessions(self.root).authorized(cookie))
-        self.auth.logout(cookie)
-        self.assertFalse(self.auth.authorized(cookie))
+        header = 'Bearer ' + token
+        self.assertTrue(self.auth.authorized(header))
+        self.assertFalse(self.auth.authorized(header + ', ' + header))
+        self.assertFalse(OperatorSessions(self.root).authorized(header))
+        self.auth.logout(header)
+        self.assertFalse(self.auth.authorized(header))
         token = self.auth.login(self.password)
         self.tick += SESSION_SECONDS
-        self.assertFalse(self.auth.authorized(COOKIE + '=' + token))
+        self.assertFalse(self.auth.authorized('Bearer ' + token))
 
     def test_throttle_persists_and_no_automatic_reenrollment(self):
         self.auth.enroll(self.password)
@@ -45,13 +45,13 @@ class DashboardAuthTests(unittest.TestCase):
         with self.assertRaises(FileExistsError):
             other.enroll('different fixture passphrase')
 
-    def test_new_login_revokes_previous_cookie(self):
+    def test_new_login_revokes_previous_token(self):
         self.auth.enroll(self.password)
         old = self.auth.login(self.password)
         new = self.auth.login(self.password)
-        self.assertFalse(self.auth.authorized(COOKIE + '=' + old))
-        self.assertTrue(self.auth.authorized(COOKIE + '=' + new))
-        self.assertIn('HttpOnly; SameSite=Strict', self.auth.cookie(new))
+        self.assertFalse(self.auth.authorized('Bearer ' + old))
+        self.assertTrue(self.auth.authorized('Bearer ' + new))
+        self.assertFalse(self.auth.authorized(new))
 
 
 if __name__ == '__main__':
