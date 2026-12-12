@@ -140,7 +140,18 @@ class SchedulerTests(unittest.TestCase):
         self.assertEqual(self.app.artifacts.reconcile(t['occurrences'][0]['plan'])['observed_now'],'matching_content')
 
 
-    def http(self,path,data,authorized=True):
+    def operator_token(self):
+        # One enrollment and login per test: a new login revokes the previous session.
+        if not hasattr(self,'_token'):
+            auth=self.app.operator_sessions
+            auth.enroll('synthetic fixture passphrase')
+            self._token=auth.login('synthetic fixture passphrase')
+            self.assertIsNotNone(self._token)
+        return self._token
+
+    def http(self,path,data,*,csrf=True,bearer=None):
+        # bearer: None sends the valid session, '' sends none, other text is sent as given.
+        token=self.operator_token() if bearer is None else bearer
         import http.client,json,threading
         from http.server import HTTPServer
         from jarvis.dashboard import Handler
@@ -149,8 +160,9 @@ class SchedulerTests(unittest.TestCase):
         def client():
             conn=http.client.HTTPConnection('127.0.0.1',server.server_port,timeout=5)
             headers={'Content-Type':'application/json','Origin':'http://127.0.0.1:'+str(server.server_port)}
-            if authorized:headers['X-Jarvis-Token']=self.app.csrf
-            conn.request('POST',path,json.dumps(data) if authorized else None,headers)
+            if token:headers['Authorization']='Bearer '+token
+            if csrf:headers['X-Jarvis-Token']=self.app.csrf
+            conn.request('POST',path,json.dumps(data),headers)
             r=conn.getresponse();results.append((r.status,json.loads(r.read())));conn.close()
         thread=threading.Thread(target=client);thread.start();server.handle_request();thread.join();server.server_close()
         return results[0]
@@ -162,7 +174,9 @@ class SchedulerTests(unittest.TestCase):
         self.assertEqual(self.http('/api/schedule',{'action':'cancel','id':t['id']})[1]['state'],'cancelled')
 
     def test_http_requires_csrf_and_exact_shape(self):
-        self.assertEqual(self.http('/api/schedule',{'action':'preview'},False)[0],403)
+        self.assertEqual(self.http('/api/schedule',{'action':'preview'},csrf=False)[0],403)
+        self.assertEqual(self.http('/api/schedule',{'action':'preview'},bearer='')[0],401)
+        self.assertEqual(self.http('/api/schedule',{'action':'preview'},bearer='x'*43)[0],401)
         self.assertEqual(self.http('/api/schedule',{'action':'preview','extra':1})[0],400)
 
     def test_expired_preview_cannot_confirm(self):
