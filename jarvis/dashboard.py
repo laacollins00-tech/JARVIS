@@ -45,6 +45,7 @@ from .orchestrator import Orchestrator
 from .unified_jarvis import UnifiedJarvis
 from .windows_capabilities import WindowsCapabilities
 from .evidence_registry import resolve_public_file
+from .dashboard_auth import OperatorSessions
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -85,6 +86,7 @@ class Dashboard:
             self.store.close()
             raise
         self.csrf = secrets.token_urlsafe(32)
+        self.operator_sessions = OperatorSessions(self.root)
         self.sessions = Sessions(runtime / 'conversations.sqlite3')
         # Separate, in-memory only; no synthetic permissions or private memory.
         self.preview_sessions = Sessions(':memory:')
@@ -363,19 +365,25 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
+    def operator_authorized(self):
+        return self.server.app.operator_sessions.authorized(self.headers.get('Cookie', ''))
+
     def do_POST(self):
-        if self.path not in {'/api/chat', '/api/chat-preview', '/api/chat-preview-stream', '/api/brain-diagnostic', '/api/session', '/api/artifact', '/api/schedule', '/api/research', '/api/voice', '/api/maintenance', '/api/workbench', '/api/personal-memory'}:
+        if self.path not in {'/api/chat', '/api/chat-preview', '/api/chat-preview-stream', '/api/brain-diagnostic', '/api/session', '/api/artifact', '/api/schedule', '/api/research', '/api/voice', '/api/maintenance', '/api/workbench', '/api/personal-memory', '/api/operator/login', '/api/operator/logout'}:
             self.reply(501, {'error': 'unsupported_operation'})
             return
         expected = '127.0.0.1:' + str(self.server.server_port)
         if (self.headers.get('Host') != expected or self.headers.get('Origin') != 'http://' + expected
                 or self.headers.get('Sec-Fetch-Site') == 'cross-site'
-                or self.headers.get('X-Jarvis-Token') != self.server.app.csrf):
+                or (self.path != '/api/operator/login' and self.headers.get('X-Jarvis-Token') != self.server.app.csrf)):
             self.reply(403, {'error': 'local_origin_required'})
+            return
+        if self.path != '/api/operator/login' and not self.operator_authorized():
+            self.reply(401, {'error': 'operator_sign_in_required'})
             return
         try:
             length = int(self.headers.get('Content-Length', '0'))
-            limit = 650000 if self.path == '/api/voice' else 20000 if self.path == '/api/workbench' else 12000
+            limit = 2048 if self.path.startswith('/api/operator/') else 650000 if self.path == '/api/voice' else 20000 if self.path == '/api/workbench' else 12000
             if not 0 < length <= limit or self.headers.get('Content-Type') != 'application/json':
                 raise ValueError()
             self.connection.settimeout(5)
@@ -384,6 +392,26 @@ class Handler(BaseHTTPRequestHandler):
             if type(data) is not dict:
                 raise ValueError()
             app = self.server.app
+            if self.path == '/api/operator/login':
+                if set(data) != {'password'}:
+                    raise ValueError()
+                token = app.operator_sessions.login(data['password'])
+                if token is None:
+                    self.reply(401, {'error': 'operator_sign_in_unavailable'})
+                else:
+                    self.reply(200, {'authenticated': True},
+                               cookie=app.operator_sessions.cookie(token))
+                return
+            if self.path == '/api/operator/logout':
+                if data:
+                    raise ValueError()
+                app.operator_sessions.logout(self.headers.get('Cookie', ''))
+                self.reply(200, {'authenticated': False},
+                           cookie=app.operator_sessions.expired_cookie())
+                return
+            if not self.operator_authorized():
+                self.reply(401, {'error': 'operator_sign_in_required'})
+                return
             if self.path == '/api/chat-preview-stream':
                 if set(data) != {'session', 'prompt'}:
                     raise ValueError()
@@ -535,7 +563,7 @@ class Handler(BaseHTTPRequestHandler):
         self.close_connection = True
 
         def emit(frame):
-            if self.disconnected():
+            if self.disconnected() or not self.operator_authorized():
                 raise ConnectionAbortedError("Browser disconnected")
             message = (canonical(frame) + '\n').encode('utf-8')
             self.wfile.write(message)
@@ -545,7 +573,7 @@ class Handler(BaseHTTPRequestHandler):
             result = self.server.app.chat_preview.send_stream(
                 data['prompt'], data['session'],
                 lambda part: emit({'type': 'delta', 'text': part}),
-                cancelled=self.disconnected,
+                cancelled=lambda: self.disconnected() or not self.operator_authorized(),
             )
             emit({'type': 'complete', 'result': result})
         except FoundationError as error:
@@ -564,7 +592,7 @@ class Handler(BaseHTTPRequestHandler):
             except (BrokenPipeError, ConnectionError, OSError):
                 pass
 
-    def reply(self, code, body, mime='application/json'):
+    def reply(self, code, body, mime='application/json', *, cookie=None):
         if not isinstance(body, bytes):
             body = json.dumps(body).encode()
         self.send_response(code)
@@ -572,7 +600,10 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Content-Length', str(len(body)))
         self.send_header('Cache-Control', 'no-store')
         self.send_header('X-Content-Type-Options', 'nosniff')
-        self.send_header('Content-Security-Policy', "default-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self'; media-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'")
+        if cookie is not None:
+            self.send_header('Set-Cookie', cookie)
+        self.send_header('Referrer-Policy', 'no-referrer')
+        self.send_header('Content-Security-Policy', "default-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self'; media-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
         self.end_headers()
         try:
             self.wfile.write(body)
@@ -588,6 +619,18 @@ class Handler(BaseHTTPRequestHandler):
             return
         url = urlsplit(self.path)
         app = self.server.app
+        # Static, source-controlled UI assets and liveness only are public.
+        # All runtime data and effects require the operator boundary.
+        static = {'/', '/login', '/login.js', '/operator-session.js', '/app.js',
+                  '/extensions.js', '/voice.js', '/research-workbench.js',
+                  '/workbench.js', '/research-review.js', '/style.css',
+                  '/projection.css', '/projection.js'}
+        if url.path == '/api/ping':
+            self.reply(200, {'service': 'jarvis', 'authentication': 'required'})
+            return
+        if url.path not in static and not self.operator_authorized():
+            self.reply(401, {'error': 'operator_sign_in_required'})
+            return
         try:
             if url.path == '/api/brain-diagnostic':
                 self.reply(200, app.brain_diagnostic.status())
@@ -636,9 +679,9 @@ class Handler(BaseHTTPRequestHandler):
                 if body.startswith((b'\xff\xfe', b'\xfe\xff')):
                     body = body.decode('utf-16').encode('utf-8')
                 self.reply(200, body, 'text/plain')
-            elif url.path in {'/', '/app.js', '/extensions.js', '/voice.js', '/research-workbench.js', '/workbench.js', '/research-review.js', '/style.css', '/projection.css', '/projection.js'}:
-                name = 'index.html' if url.path == '/' else url.path[1:]
-                mime = 'text/html' if name=='index.html' else 'text/css' if name.endswith('.css') else 'text/javascript'
+            elif url.path in static:
+                name = {'/': 'index.html', '/login': 'login.html'}.get(url.path, url.path[1:])
+                mime = 'text/html' if name.endswith('.html') else 'text/css' if name.endswith('.css') else 'text/javascript'
                 self.reply(200, (ROOT / 'jarvis/ui' / name).read_bytes(), mime)
             else:
                 self.reply(404, {'error': 'not_found'})

@@ -100,6 +100,7 @@
         '<button class="pj-btn" id="pj-analysis">ANALYSIS SETUP</button>' +
         '<button class="pj-btn" id="pj-build-setup">BUILD SETUP</button>' +
         '<button class="pj-btn" id="pj-operations-setup">OPERATIONS SETUP</button>' +
+        '<button class="pj-btn" id="pj-operator-logout">SIGN OUT</button>' +
       '</div></div>' +
       '<div class="pj-label">PROJECTION FIELD / EXPLICIT INSTRUMENT CONTROL</div>' +
       '<div class="pj-idle" id="pj-idle">' +

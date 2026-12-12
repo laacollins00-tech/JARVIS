@@ -30,7 +30,14 @@ objects or upload scan output publicly. Review false positives, GitHub issues,
 comments, PRs, Actions artifacts and any remote history absent locally. Rotate
 confirmed exposed credentials; removing a current file is not history cleanup.
 
+Batch 4: separate local password enrollment, persisted throttling, in-memory
+operator session expiry/revocation, all dynamic HTTP routes gated, browser
+login/logout, minimal unauthenticated liveness and endpoint compatibility.
+No tool grants changed. HTTP login is loopback-only, not a sandbox against
+same-user malware; durable production authorization and Windows acceptance
+remain open. Existing browsers must sign in after installing this revision.
+
 Open: full exposure scan including history/issues, main protection, reliable
-qualification gates, Windows worker acceptance, dashboard authentication, branch/owner-PC
+qualification gates, Windows worker and dashboard authentication acceptance, branch/owner-PC
 reconciliation, current-status consolidation. Preserve historical evidence.
 No PR until the stabilization batch is qualified and approved for integration.

@@ -6,8 +6,21 @@ const assert=require('node:assert/strict');
 const {spawn}=require('node:child_process');
 const {setTimeout:delay}=require('node:timers/promises');
 const {chromium}=require('playwright');
-const URL='http://127.0.0.1:8765';
-const server=spawn('python',['-c','from jarvis.dashboard import serve; serve(8765)'],{
+const URL='http://127.0.0.1:18765';
+// Isolated synthetic runtime; never enroll, reset or log into owner data.
+const server=spawn('python',['-c',[
+  'from tempfile import TemporaryDirectory',
+  'from pathlib import Path',
+  'from shutil import copyfile',
+  'from jarvis.dashboard import Dashboard, LocalDashboardServer, Handler, ROOT',
+  'with TemporaryDirectory() as directory:',
+  '    root = Path(directory)',
+  '    copyfile(ROOT / "project_status.json", root / "project_status.json")',
+  '    server = LocalDashboardServer(("127.0.0.1", 18765), Handler)',
+  '    server.app = Dashboard(root, persistent=False)',
+  '    server.app.operator_sessions.enroll("synthetic browser fixture passphrase")',
+  '    server.serve_forever()'
+].join('\n')],{
   cwd:process.cwd(),stdio:['ignore','pipe','pipe'],env:{...process.env,PYTHONUNBUFFERED:'1'}
 });
 let serverError='';
@@ -35,7 +48,10 @@ async function run(){
   const page=await browser.newPage({viewport:{width:1360,height:900}});
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
-  await page.goto(URL,{waitUntil:'domcontentloaded'});
+  await page.goto(URL+'/login',{waitUntil:'domcontentloaded'});
+  await page.locator('#operator-password').fill('synthetic browser fixture passphrase');
+  await page.locator('#operator-login button').click();
+  await page.waitForURL(URL+'/');
   await page.waitForSelector('html.jarvis-projection-ready',{timeout:15000});
   const comms=page.locator('.pj-projection[data-key="comms"]');
   const systems=page.locator('.pj-projection[data-key="systems"]');

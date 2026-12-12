@@ -35,11 +35,13 @@ class WindowsEndpointTests(unittest.TestCase):
     def test_health_is_bounded_and_reports_offline(self):
         offline=EndpointController(self.root,urlopen=Mock(side_effect=OSError('offline'))).health()
         self.assertFalse(offline['online']);self.assertEqual(offline['database'],'unavailable')
-        value={'ready':True,'version':'1.2','database':'ok','authority':'eligible','model':'local',
-               'control':{'stopped':False},'csrf':'must not be copied'}
-        online=EndpointController(self.root,urlopen=lambda *a,**k:Response(value)).health()
-        self.assertEqual(online,{'online':True,'ready':True,'version':'1.2','database':'ok',
-                                 'authority':'eligible','model':'local','stopped':False})
+        value={'service':'jarvis','authentication':'required'}
+        fetch=Mock(side_effect=lambda *a,**k:Response(value))
+        online=EndpointController(self.root,urlopen=fetch).health()
+        self.assertEqual(online,{'online':True,'ready':False,'version':'sign in required',
+                                 'database':'sign in required','authority':'sign in required',
+                                 'model':'sign in required','stopped':False})
+        fetch.assert_called_once_with(BASE_URL+'/api/ping',timeout=0.8)
 
     def test_opening_is_limited_to_fixed_loopback_views(self):
         browser=Mock(return_value=True);controller=EndpointController(self.root,browser=browser)

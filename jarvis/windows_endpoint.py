@@ -40,17 +40,15 @@ class EndpointController:
 
     def health(self):
         try:
-            with self.urlopen(BASE_URL+'/api/health',timeout=0.8) as response:
+            with self.urlopen(BASE_URL+'/api/ping',timeout=0.8) as response:
                 if getattr(response,'status',200)!=200:raise OSError('health_status')
                 raw=response.read(65537)
             if len(raw)>65536:raise OSError('health_limit')
             value=json.loads(raw.decode('utf-8'))
-            if type(value) is not dict or type(value.get('ready')) is not bool:raise OSError('health_format')
-            return {'online':True,'ready':value['ready'],'version':str(value.get('version','unknown'))[:80],
-                    'database':str(value.get('database','unknown'))[:80],
-                    'authority':str(value.get('authority','unknown'))[:80],
-                    'model':str(value.get('model','unknown'))[:120],
-                    'stopped':bool(value.get('control',{}).get('stopped',False))}
+            if value != {'service':'jarvis','authentication':'required'}:raise OSError('health_format')
+            return {'online':True,'ready':False,'version':'sign in required',
+                    'database':'sign in required','authority':'sign in required',
+                    'model':'sign in required','stopped':False}
         except (OSError,ValueError,UnicodeError,json.JSONDecodeError):
             return {'online':False,'ready':False,'version':'unavailable','database':'unavailable',
                     'authority':'unavailable','model':'unavailable','stopped':False}
@@ -198,7 +196,7 @@ class WindowsEndpointApp:
         if not online:headline,color='OFFLINE','#ff9c8e'
         elif stopped:headline,color='STOPPED BY LOCAL CONTROL','#ff9c8e'
         elif ready:headline,color='ONLINE // READY','#63efb0'
-        else:headline,color='ONLINE // ATTENTION NEEDED','#ffd77a'
+        else:headline,color='ONLINE // SIGN IN REQUIRED','#ffd77a'
         self.status.set(headline);self.status_label.configure(fg=color)
         self.detail.set('Loopback endpoint '+('is responding.' if online else 'is not responding. Select Start JARVIS.'))
         self.version.set('Version: '+value['version']);self.database.set('Database: '+value['database'])

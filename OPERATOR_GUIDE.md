@@ -19,10 +19,11 @@ Use `Stop Jarvis.cmd` when you intend to apply the persistent JARVIS Stop contro
 The endpoint does not start with Windows and does not add permissions or activate
 the microphone.
 
-Run Start Dashboard.cmd and open http://127.0.0.1:8765. Access on this PC is
-persistent: no recurring renewal or passphrase setup. The Windows account is
-
-the trust boundary; separate user login and private-data use are not included.
+Before using the dashboard, run Enroll Dashboard Operator.cmd once in a trusted
+local terminal. Sign in in the Edge app or browser. A new login replaces the
+previous browser session; sessions expire after eight hours or server restart.
+Sign out using the workspace toolbar. This authenticates dashboard requests
+only; it does not grant production permissions or enable private-data use.
 
 
 

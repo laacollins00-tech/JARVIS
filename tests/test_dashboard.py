@@ -23,14 +23,21 @@ class DashboardTests(unittest.TestCase):
         self.app.store.close()
         shutil.rmtree(self.root)
 
-    def call(self, path, headers=None, method='GET'):
+    def call(self, path, headers=None, method='GET', *, authenticated=True, body=None):
+        if authenticated and not hasattr(self, 'operator_cookie'):
+            auth = self.app.operator_sessions
+            auth.enroll('synthetic fixture passphrase')
+            self.operator_cookie = auth.cookie(auth.login('synthetic fixture passphrase')).split(';', 1)[0]
+        request_headers = dict(headers or {})
+        if authenticated:
+            request_headers.setdefault('Cookie', self.operator_cookie)
         # Request handled on this thread, preserving SQLite thread ownership.
         server = HTTPServer(('127.0.0.1', 0), Handler)
         server.app = self.app
         result = []
         def client():
             connection = http.client.HTTPConnection('127.0.0.1', server.server_port, timeout=5)
-            connection.request(method, path, headers=headers or {})
+            connection.request(method, path, body=body, headers=request_headers)
             response = connection.getresponse()
             result.append((response.status, response.read(), dict(response.getheaders())))
             connection.close()
@@ -40,6 +47,16 @@ class DashboardTests(unittest.TestCase):
         thread.join()
         server.server_close()
         return result[0]
+
+    def test_unauthenticated_runtime_routes_are_denied(self):
+        for path in ('/api/state', '/api/health', '/api/memory', '/api/orchestration',
+                     '/api/backups', '/api/chat-status', '/evidence/example.json'):
+            status, body, _ = self.call(path, authenticated=False)
+            self.assertEqual(status, 401)
+            self.assertNotIn(self.app.csrf.encode(), body)
+        status, body, _ = self.call('/api/ping', authenticated=False)
+        self.assertEqual(status, 200)
+        self.assertEqual(json.loads(body), {'service':'jarvis','authentication':'required'})
 
     def test_prepare_recovers_lost_temporary_session_without_model_call(self):
         token=self.app.sessions.create(False)

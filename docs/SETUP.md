@@ -1,6 +1,6 @@
 # Windows setup and verification
 
-The canonical checkout is `C:\Users\dakur\Documents\GitHub\JARVIS`, linked to
+Use a checkout directory you control, linked to
 the public `laacollins00-tech/JARVIS` repository. Read `PROJECT_STATUS.md` for
 current milestones; dated implementation records describe their original runs.
 Pushing source to GitHub does not back up ignored local data or backups.
@@ -25,9 +25,12 @@ Vosk assets installed by `tools/setup_voice.py`. Microphone/speaker acceptance o
 a fresh checkout requires operator checks; old acceptance is not copied. Voice UI
 and synthetic tests do not establish hardware qualification.
 
+First run `Enroll Dashboard Operator.cmd` from the checkout and choose a local passphrase.
 Run `Jarvis Windows Endpoint.cmd` for the Edge app window, or `Start Dashboard.cmd`
 for browser use at `http://127.0.0.1:8765/`. Launchers derive paths from their own
-location. Worker, Stop/resume, access and backup use their existing root launchers.
+location. Sign in using the enrolled passphrase. The native launcher detects
+listener liveness only; full health details require authentication. Worker,
+Stop/resume, access and backup use their existing root launchers.
 
 Install development dependencies with `.venv/Scripts/python.exe -m pip install -r requirements-dev.txt`.
 Run `.venv/Scripts/python.exe -m compileall -q jarvis tools tests`, then
