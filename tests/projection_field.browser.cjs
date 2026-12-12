@@ -3,6 +3,7 @@
    Requires Playwright Chromium and the Python dashboard server. */
 'use strict';
 const assert=require('node:assert/strict');
+const {setTimeout:delay}=require('node:timers/promises');
 const {chromium}=require('playwright');
 const {fixture}=require('./browser_fixture.cjs');
 const test=fixture(18765);
