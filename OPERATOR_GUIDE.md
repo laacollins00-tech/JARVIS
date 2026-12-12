@@ -27,7 +27,7 @@ only; it does not grant production permissions or enable private-data use.
 
 
 
-Chat uses the local qwen3.5:0.8b model and cannot execute tools. Saved chat is
+Text-only conversation uses the configured local Gemma development model and cannot execute tools. Saved chat is
 
 optional, limited to 24 hours, six turns and 6,000 bytes. Temporary chat is lost
 

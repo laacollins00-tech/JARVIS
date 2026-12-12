@@ -23,7 +23,7 @@ class DashboardTests(unittest.TestCase):
         self.app.store.close()
         shutil.rmtree(self.root)
 
-    def call(self, path, headers=None, method='GET', *, authenticated=True, body=None):
+    def call(self, path, headers=None, method='GET', *, authenticated=True, body=None, same_origin=False):
         if authenticated and not hasattr(self, 'operator_token'):
             auth = self.app.operator_sessions
             auth.enroll('synthetic fixture passphrase')
@@ -34,6 +34,8 @@ class DashboardTests(unittest.TestCase):
         # Request handled on this thread, preserving SQLite thread ownership.
         server = HTTPServer(('127.0.0.1', 0), Handler)
         server.app = self.app
+        if same_origin:
+            request_headers.setdefault('Origin', 'http://127.0.0.1:' + str(server.server_port))
         result = []
         def client():
             connection = http.client.HTTPConnection('127.0.0.1', server.server_port, timeout=5)
@@ -57,6 +59,32 @@ class DashboardTests(unittest.TestCase):
         status, body, _ = self.call('/api/ping', authenticated=False)
         self.assertEqual(status, 200)
         self.assertEqual(json.loads(body), {'service':'jarvis','authentication':'required'})
+
+    def test_http_login_csrf_logout_and_no_grant_changes(self):
+        password = 'synthetic HTTP fixture passphrase'
+        self.app.operator_sessions.enroll(password)
+        before = self.app.policy.status()
+        headers = {'Content-Type': 'application/json'}
+        status, _, _ = self.call('/api/operator/login', method='POST',
+                                 headers=headers, authenticated=False)
+        self.assertEqual(status, 403)
+        status, body, response_headers = self.call('/api/operator/login', method='POST',
+            headers=headers, body=json.dumps({'password': password}),
+            authenticated=False, same_origin=True)
+        self.assertEqual(status, 200)
+        self.assertNotIn('Set-Cookie', response_headers)
+        token = json.loads(body)['token']
+        auth = {'Authorization': 'Bearer ' + token}
+        self.assertEqual(self.call('/api/state', auth, authenticated=False)[0], 200)
+        self.assertEqual(self.call('/api/state', {'Authorization': 'Bearer ' + 'x'*43},
+                                   authenticated=False)[0], 401)
+        self.assertEqual(self.call('/api/operator/logout', auth, method='POST',
+                                   authenticated=False, same_origin=True)[0], 403)
+        logout = {**headers, **auth, 'X-Jarvis-Token': self.app.csrf}
+        self.assertEqual(self.call('/api/operator/logout', logout, method='POST',
+                                   authenticated=False, same_origin=True, body='{}')[0], 200)
+        self.assertEqual(self.call('/api/state', auth, authenticated=False)[0], 401)
+        self.assertEqual(self.app.policy.status(), before)
 
     def test_prepare_recovers_lost_temporary_session_without_model_call(self):
         token=self.app.sessions.create(False)

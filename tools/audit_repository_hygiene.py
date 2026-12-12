@@ -117,7 +117,7 @@ def audit(root: Path = ROOT):
             _duplicates_in_scope(tree.body, rel, duplicates)
             for d in duplicates:
                 duplicate_definitions.append({"file": rel, **d})
-        if rel == "jarvis/ui/index.html":
+        if rel.startswith("jarvis/ui/") and path.suffix == ".html":
             references.update(ASSET_RE.findall(text))
         if rel.startswith("jarvis/ui/") and path.suffix in {".js", ".cjs"}:
             references.update(JS_ASSET_RE.findall(text))

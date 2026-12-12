@@ -40,6 +40,20 @@ The bearer is stored per browser origin/tab rather than in a host-wide cookie;
 protected evidence is downloaded through an authenticated fetch. Full browser
 and HTTP regression qualification remains pending.
 
+Batch 5: current status and roadmap consolidated; historical build order,
+handoff and status remain available at the reviewed main commit. Evidence
+registry updated. Browser fixtures now start isolated synthetic dashboards
+and authenticate rather than accessing the owner runtime. HTTP login/logout
+regression added. The exact origin-scoped authentication module and its four
+unit tests were independently reconstructed with matching Git blob hashes;
+all four tests passed on Linux. Full repository regression remains pending.
+
+Public metadata scan: 42 issues, 48 issue comments, 14 pull requests were
+checked for the six indicator categories. Two personal-path indicators
+were found in PR #24 comments; no credential-pattern matches. The listed
+Actions artifact count was zero. This does not cover inline review comments,
+old/deleted material or a full Git object scan.
+
 Open: full exposure scan including history/issues, main protection, reliable
 qualification gates, Windows worker and dashboard authentication acceptance, branch/owner-PC
 reconciliation, current-status consolidation. Preserve historical evidence.

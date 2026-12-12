@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "current": "Semantic Response Contract v1 remains implemented with bounded qualification; Projection Field UI and Windows launcher are merged and locally reviewed. Gemma 4 E4B is configured but live generation remains unqualified. Next: local inference and conversation testing, then governed capability integration. Section 9 deferred.",
-  "scope": "Single-PC non-sensitive core; persistent local access; documented recovery limits",
+  "current": "Phase A stabilization candidate: governed application control remains the next milestone; dashboard login and diagnostic hardening implemented, full regression and live acceptance pending.",
+  "scope": "Single-owner non-sensitive development preview; no production app authority; current branch qualification pending.",
   "milestones": [
     {
       "id": "M00",
@@ -134,7 +134,7 @@
     },
     {
       "name": "Windows endpoint",
-      "state": "Simple shortcut home and focused capability workspaces hosted in a standalone local Edge app-mode window; one exclusive loopback server, no startup persistence or new authority"
+      "state": "Projection Field Edge launcher; prior live review; new login integration pending qualification"
     },
     {
       "name": "AI conversation",
@@ -142,7 +142,7 @@
     },
     {
       "name": "Real authentication / personal data",
-      "state": "Unavailable"
+      "state": "Dashboard login implemented on stabilization branch; production grants and personal-data qualification unavailable"
     },
     {
       "name": "Voice / Echo music",
@@ -238,6 +238,7 @@
     }
   ],
   "blockers": [
+    "Stabilization candidate is not qualified or deployed; public exposure audit, main protection, hosted CI and owner-PC acceptance remain open.",
     "Full personal-data use and multi-user authentication are excluded.",
     "Version-2 recovery restores allowed file, memory, saved-chat and project content into fresh controls; it does not restore authority or replay effects.",
     "No off-device backup exists; only C: was detected and the operator must choose local-only or provide a separate destination for disk-loss protection.",
@@ -678,7 +679,7 @@
     }
   ],
   "active_plan": {
-    "scope": "Only six user-authorized items in exact order; supersedes BF autopilot",
+    "scope": "Historical 2026-10-02 six-item plan; not the active development roadmap. See ROADMAP.md.",
     "active_item": 5,
     "items": [
       {
@@ -737,7 +738,8 @@
         "state": "not_started"
       }
     ],
-    "stop_after": 6
+    "stop_after": 6,
+    "historical": true
   },
   "batch_3": {
     "state": "complete_foundation_qualified_with_limitations",

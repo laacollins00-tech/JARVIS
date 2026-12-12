@@ -1,7 +1,6 @@
 # Repository layout
 
-The permanent working location is `C:\Users\dakur\Documents\GitHub\JARVIS`.
-This is the canonical GitHub-linked source checkout for
+Choose a working directory you control for
 `laacollins00-tech/JARVIS`. Git history exists on `main`; see `PROJECT_STATUS.md`
 for the observed baseline and current development sequence.
 
@@ -13,7 +12,7 @@ for the observed baseline and current development sequence.
 - `evidence/`: generated machine-readable qualification records. The explicit registry in `jarvis/evidence_registry.py` controls public dashboard routes and generators.
 - Root launchers: Windows app, dashboard, worker, Stop/resume, access management, backup and source verification.
 - Root JSON: safe synthetic foundation config and pinned local model/voice asset definitions.
-- `PROJECT_STATUS.md`, `project_status.json`, `CODEX_HANDOFF.md`, `BUILD_ORDER.md`: status, limits and handoff records. Read current status before historical handoff entries.
+- `PROJECT_STATUS.md` and `ROADMAP.md`: current status and priorities; `AGENTS.md`, `SECURITY.md`, `ARCHITECTURE.md` and `DECISIONS.md`: engineering boundaries. `project_status.json` retains historical UI checkpoint data. Older build and handoff contents are preserved in Git.
 - `requirements-voice.txt`: existing optional voice dependencies. `requirements-dev.txt`: test runner. Core Python uses the standard library.
 
 Quest remains deferred; no `quest_client/` source exists in this baseline.

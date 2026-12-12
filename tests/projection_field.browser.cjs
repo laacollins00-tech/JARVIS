@@ -3,38 +3,10 @@
    Requires Playwright Chromium and the Python dashboard server. */
 'use strict';
 const assert=require('node:assert/strict');
-const {spawn}=require('node:child_process');
-const {setTimeout:delay}=require('node:timers/promises');
 const {chromium}=require('playwright');
-const URL='http://127.0.0.1:18765';
-// Isolated synthetic runtime; never enroll, reset or log into owner data.
-const server=spawn('python',['-c',[
-  'from tempfile import TemporaryDirectory',
-  'from pathlib import Path',
-  'from shutil import copyfile',
-  'from jarvis.dashboard import Dashboard, LocalDashboardServer, Handler, ROOT',
-  'with TemporaryDirectory() as directory:',
-  '    root = Path(directory)',
-  '    copyfile(ROOT / "project_status.json", root / "project_status.json")',
-  '    server = LocalDashboardServer(("127.0.0.1", 18765), Handler)',
-  '    server.app = Dashboard(root, persistent=False)',
-  '    server.app.operator_sessions.enroll("synthetic browser fixture passphrase")',
-  '    server.serve_forever()'
-].join('\n')],{
-  cwd:process.cwd(),stdio:['ignore','pipe','pipe'],env:{...process.env,PYTHONUNBUFFERED:'1'}
-});
-let serverError='';
-server.stderr.on('data',d=>{serverError+=String(d)});
-server.stdout.on('data',d=>{process.stdout.write(String(d))});
-async function serverReady(){
- for(let i=0;i<80;i++){
-  try{const r=await fetch(URL);if(r.ok)return}
-  catch(_){}
-  if(server.exitCode!==null)break;
-  await delay(250);
- }
- throw Error('Dashboard did not start: '+serverError.slice(-2000));
-}
+const {fixture}=require('./browser_fixture.cjs');
+const test=fixture(18765);
+const server=test.server;
 function noOverlap(a,b){
  const gap=1;
  return a.x+a.width<=b.x+gap||b.x+b.width<=a.x+gap||
@@ -43,15 +15,12 @@ function noOverlap(a,b){
 async function run(){
  let browser;
  try{
-  await serverReady();
+  await test.ready;
   browser=await chromium.launch({headless:true});
   const page=await browser.newPage({viewport:{width:1360,height:900}});
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
-  await page.goto(URL+'/login',{waitUntil:'domcontentloaded'});
-  await page.locator('#operator-password').fill('synthetic browser fixture passphrase');
-  await page.locator('#operator-login button').click();
-  await page.waitForURL(URL+'/');
+  await test.login(page);
   await page.waitForSelector('html.jarvis-projection-ready',{timeout:15000});
   const comms=page.locator('.pj-projection[data-key="comms"]');
   const systems=page.locator('.pj-projection[data-key="systems"]');

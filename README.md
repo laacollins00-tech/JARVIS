@@ -9,7 +9,8 @@ Clone the repository into a directory you control. Launchers derive paths from t
 
 Python 3.13, Microsoft Edge and Ollama are external prerequisites. Conversation uses
 the pinned `gemma4:e4b-it-q4_K_M` on loopback port 11435. Run `Setup Jarvis.cmd`, then
-`Jarvis Windows Endpoint.cmd` or `Start Dashboard.cmd` (dashboard port 8765).
+`Enroll Dashboard Operator.cmd` once, then `Jarvis Windows Endpoint.cmd` or
+`Start Dashboard.cmd` (dashboard port 8765). Sign in locally.
 See [setup](docs/SETUP.md), [layout](docs/REPOSITORY_LAYOUT.md),
 [local data](docs/LOCAL_DATA.md) and [operator guide](OPERATOR_GUIDE.md).
 
@@ -34,6 +35,5 @@ The public source remote is `https://github.com/laacollins00-tech/JARVIS.git`.
 GitHub backs up committed, pushed source only; ignored runtime, deliverables,
 environments and backups need a separate recovery plan.
 
-The development sequence is baseline repair, Semantic Response Contract v1,
-model bake-off v3, production inference integration and qualification, then
-Section 10 personality development. Section 9 remains deferred.
+The current development order is [ROADMAP.md](ROADMAP.md). This branch is a
+stabilization candidate, not a production release. See [SECURITY.md](SECURITY.md).

@@ -1,29 +1,15 @@
 /* Browser acceptance: local diagnostic never starts without explicit click. */
 'use strict';
 const assert=require('node:assert/strict');
-const {spawn}=require('node:child_process');
-const {setTimeout:delay}=require('node:timers/promises');
 const {chromium}=require('playwright');
 
-const URL='http://127.0.0.1:8765';
-const server=spawn('python',['-c','from jarvis.dashboard import serve; serve(8765)'],{
-  cwd:process.cwd(),stdio:['ignore','pipe','pipe'],env:{...process.env,PYTHONUNBUFFERED:'1'}
-});
-let serverError='';
-server.stderr.on('data',d=>serverError+=String(d));
-async function ready(){
- for(let i=0;i<80;i++){
-   try{const r=await fetch(URL);if(r.ok)return}
-   catch(_){}
-   if(server.exitCode!==null)break;
-   await delay(250);
- }
- throw Error('Dashboard start failed: '+serverError.slice(-1200));
-}
+const {fixture}=require('./browser_fixture.cjs');
+const test=fixture(18766);
+const server=test.server;
 async function run(){
  let browser;
  try{
-   await ready();
+   await test.ready;
    browser=await chromium.launch({headless:true});
    const page=await browser.newPage({viewport:{width:1360,height:900}});
    const errors=[];let started=false,postCount=0,pollCount=0;
@@ -60,7 +46,7 @@ async function run(){
          production_qualified:false
        })});
    });
-   await page.goto(URL,{waitUntil:'domcontentloaded'});
+   await test.login(page);
    await page.waitForSelector('html.jarvis-projection-ready',{timeout:15000});
    const comms=page.locator('.pj-projection[data-key="comms"]');
    assert.equal(await comms.locator('#brain-diag-start').count(),1);

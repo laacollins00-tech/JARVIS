@@ -1,30 +1,15 @@
 /* Browser acceptance: Communications shows generated text, never tools. */
 'use strict';
 const assert=require('node:assert/strict');
-const {spawn}=require('node:child_process');
-const {setTimeout:delay}=require('node:timers/promises');
 const {chromium}=require('playwright');
 
-const URL='http://127.0.0.1:8765';
-const server=spawn('python',['-c','from jarvis.dashboard import serve; serve(8765)'],{
-  cwd:process.cwd(),stdio:['ignore','pipe','pipe'],
-  env:{...process.env,PYTHONUNBUFFERED:'1'}
-});
-let serverError='';
-server.stderr.on('data',d=>serverError+=String(d));
-async function ready(){
-  for(let i=0;i<80;i++){
-    try{const r=await fetch(URL);if(r.ok)return}
-    catch(_){}
-    if(server.exitCode!==null)break;
-    await delay(250);
-  }
-  throw Error('Dashboard start failed: '+serverError.slice(-1200));
-}
+const {fixture}=require('./browser_fixture.cjs');
+const test=fixture(18767);
+const URL=test.url, server=test.server;
 async function run(){
   let browser;
   try{
-    await ready();
+    await test.ready;
     browser=await chromium.launch({headless:true});
     const page=await browser.newPage({viewport:{width:1360,height:900}});
     const errors=[];let streamRequests=0;
@@ -51,7 +36,7 @@ async function run(){
       return route.fulfill({status:200,contentType:'application/x-ndjson',
         body:frames.map(x=>JSON.stringify(x)).join('\n')+'\n'});
     });
-    await page.goto(URL,{waitUntil:'domcontentloaded'});
+    await test.login(page);
     await page.waitForSelector('html.jarvis-projection-ready',{timeout:15000});
     assert.equal(streamRequests,0,'Opening the app must not start generation');
     await page.locator('[data-quick="comms"]').click();
