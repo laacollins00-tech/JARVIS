@@ -35,7 +35,9 @@ Stop/resume, access and backup use their existing root launchers.
 Install development dependencies with `.venv/Scripts/python.exe -m pip install -r requirements-dev.txt`.
 Run `.venv/Scripts/python.exe -m compileall -q jarvis tools tests`, then
 `.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider`.
-Full qualification: `.venv/Scripts/python.exe tools/qualify_full_system.py`.
+For the current stabilization candidate, use `Check Stabilization.cmd` or
+`python tools/check_stabilization.py --browser`; see [integration gate](INTEGRATION_GATE.md).
+Historical full qualification: `.venv/Scripts/python.exe tools/qualify_full_system.py`.
 Authority: `tools/check_authority_boundaries.py`; soak:
 `tools/soak_jarvis.py --iterations 2000 --json`; evidence:
 `tools/audit_evidence_architecture.py`, using the same interpreter.

@@ -5,7 +5,7 @@ const fixturePassword = 'synthetic browser fixture passphrase';
 
 function fixture(port) {
   const url = 'http://127.0.0.1:' + port;
-  const server = spawn('python', ['-c', [
+  const server = spawn(process.env.JARVIS_TEST_PYTHON || 'python', ['-c', [
     'from tempfile import TemporaryDirectory',
     'from pathlib import Path',
     'from shutil import copyfile',

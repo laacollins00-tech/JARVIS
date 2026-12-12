@@ -81,6 +81,9 @@ class DashboardTests(unittest.TestCase):
         self.assertEqual(self.call('/api/operator/logout', auth, method='POST',
                                    authenticated=False, same_origin=True)[0], 403)
         logout = {**headers, **auth, 'X-Jarvis-Token': self.app.csrf}
+        self.assertEqual(self.call('/api/operator/logout',
+            {'X-Jarvis-Token': self.app.csrf}, method='POST',
+            authenticated=False, same_origin=True)[0], 401)
         self.assertEqual(self.call('/api/operator/logout', logout, method='POST',
                                    authenticated=False, same_origin=True, body='{}')[0], 200)
         self.assertEqual(self.call('/api/state', auth, authenticated=False)[0], 401)

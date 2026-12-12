@@ -42,7 +42,7 @@ The machine status file retains explicitly labeled historical milestone records.
 
 ## Open release gates
 
-Run the commit-specific stabilization check and complete Windows acceptance.
+Run the commit-specific stabilization check in [docs/INTEGRATION_GATE.md](docs/INTEGRATION_GATE.md) and complete Windows acceptance.
 Resolve public exposure, hosted runner access and main protection. Reconcile
 the owner checkout and application-control draft before integration. Never
 restore revoked permissions, replay uncertain effects or enable new authority

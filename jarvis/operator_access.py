@@ -1,7 +1,8 @@
 """Local terminal management of existing preview access, not private-data enrollment.
 
 The signed-in OS user controls initial enrollment and can modify these files.
-The passphrase protects this management flow, not the running dashboard.
+The passphrase protects preview renewal only. Dashboard sign-in uses a separate
+locally enrolled verifier in dashboard_auth.py.
 """
 import hashlib
 import secrets
@@ -107,12 +108,12 @@ def main():
     app = Dashboard()
     try:
         if app.policy._get('grant', app.fixture.grant)['expires'] is None:
-            print('Access on this PC does not expire. No passphrase enrollment or renewal is needed.')
+            print('Existing preview grants do not expire; renewal is not needed. Dashboard login is separate.')
             print('Stop, revocations and action confirmations remain enforced.')
             return
         access = OperatorAccess(app)
         print('JARVIS local preview access setup')
-        print('This protects renewal only. The dashboard remains local and non-sensitive.')
+        print('This protects renewal only. Dashboard sign-in uses separate local enrollment.')
         print('It does not enable personal data, cloud access, new tools, or resume Stop.')
         expires = app.policy._get('grant', app.fixture.grant)['expires']
         print('Current access expires:', datetime.fromtimestamp(expires).astimezone().isoformat())

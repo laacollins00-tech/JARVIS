@@ -54,6 +54,13 @@ were found in PR #24 comments; no credential-pattern matches. The listed
 Actions artifact count was zero. This does not cover inline review comments,
 old/deleted material or a full Git object scan.
 
+Batch 6: shared duplicate Ollama generation transport (no model pin or
+permission change), commit-specific local regression gate, Windows launcher
+for the gate, integration-only hosted workflow and owner-side acceptance
+instructions. No hosted workflow was triggered by creating this development
+candidate. See docs/INTEGRATION_GATE.md. The gate itself has not run against
+the complete checkout; the actual Windows and hosted checks remain required.
+
 Open: full exposure scan including history/issues, main protection, reliable
 qualification gates, Windows worker and dashboard authentication acceptance, branch/owner-PC
 reconciliation, current-status consolidation. Preserve historical evidence.

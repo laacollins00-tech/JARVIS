@@ -67,17 +67,7 @@ class Ollama:
             messages.extend([{'role':'user','content':turn['user']},
                              {'role':'assistant','content':turn['assistant']}])
         messages.append({'role':'user','content':prompt})
-        result = local_request('/api/chat', {
-            'model': MODEL, 'stream': False, 'think': False, 'keep_alive': '5m',
-            'messages': messages,
-            'options': {'temperature': 0, 'num_ctx': CONTEXT_TOKENS, 'num_predict': max_tokens}}, timeout)
-        if result.get('model') != MODEL or result.get('done') is not True:
-            raise ValueError('Incomplete response')
-        message = result['message']
-        if message.get('role') != 'assistant' or message.get('tool_calls'):
-            raise ValueError('Unsupported response')
-        return {'text': message['content'], 'finish': result.get('done_reason'),
-                'input_tokens': result['prompt_eval_count'], 'output_tokens': result['eval_count']}
+        return self._request_generation(MODEL, messages, max_tokens, timeout)
 
     def generate_messages(self, messages, model_override=None, max_tokens=512, timeout=240):
         """Test/qualification entry for an already-built ordered message tuple."""
@@ -109,6 +99,11 @@ class Ollama:
             ordered.append({'role': role, 'content': content})
         if not isinstance(max_tokens, int) or isinstance(max_tokens, bool) or not 1 <= max_tokens <= 512:
             raise ValueError('Invalid generation limit')
+        return self._request_generation(model, ordered, max_tokens, timeout)
+
+    @staticmethod
+    def _request_generation(model, ordered, max_tokens, timeout):
+        """Shared transport after the caller's model and input checks."""
         result = local_request('/api/chat', {
             'model': model, 'stream': False, 'think': False, 'keep_alive': '5m',
             'messages': ordered,
