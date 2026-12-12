@@ -40,8 +40,13 @@ Results require the token account's numeric identity and matching request
 identity or exact pending report. Keep the durable ledger and same token
 account; changing accounts requires operator review. Every registered plugin
 must have an exact publication contract. Invalid historical pending records
-require review, not deletion or automatic replay. Hard deadlines remain open;
-late cooperative results are now rejected.
+require review, not deletion or automatic replay. Registered diagnostics run in a separate supervised Python process with a
+restricted environment and no GitHub token. The supervisor terminates the
+worker on Stop or deadline and the child watches its parent pipe. If termination
+cannot be confirmed, the local Stop marker is set, further tests are blocked,
+and the uncertain receipt is retained until operator review. This is not a
+general OS sandbox or a guarantee that an external Ollama computation has
+stopped. Windows end-to-end qualification is still required.
 
 ## Built-in tests
 

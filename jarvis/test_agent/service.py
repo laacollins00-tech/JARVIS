@@ -14,6 +14,7 @@ from .protocol import RejectedRequest, candidate, parse_issue
 from .registry import SPECS
 from .report_contract import validate_measurements
 from .tests_builtin import Cancelled, TestContext
+from .worker_runner import run_worker, WorkerCancelled, WorkerUncertain
 
 
 def policy_allows_model(root):
@@ -46,12 +47,13 @@ def iso_now():
 
 
 class Agent:
-    def __init__(self, *, root, config, client, log=print, clock=monotonic):
+    def __init__(self, *, root, config, client, log=print, clock=monotonic, runner=run_worker):
         self.root = Path(root)
         self.config = config
         self.client = client
         self.log = log
         self.clock = clock
+        self.runner = runner
         self.ledger = Ledger(root)
         self.stopfile = self.root / ".runtime" / "test-agent" / "STOP"
 
@@ -60,7 +62,7 @@ class Agent:
 
     def _report(self, number):
         record = self.ledger.get(number)
-        if record["state"] != "report_pending":
+        if record["state"] != "report_pending" or self.stopped():
             return
         if not self.client.has_result_comment(number, expected=record["report"]):
             self.client.post_report(number, record["report"])
@@ -91,7 +93,7 @@ class Agent:
                 result = {"status": "blocked", "error": "jarvis_persistent_stop_or_unavailable"}
             else:
                 context = TestContext(self.root, disallowed, report=self.log)
-                measurements = spec.run(context)
+                measurements = self.runner(self.root, spec, context)
                 if disallowed():
                     raise Cancelled()
                 validate_measurements(request.test_id, measurements)
@@ -100,7 +102,11 @@ class Agent:
                 serialized = json.dumps(result["measurements"], allow_nan=False)
                 if len(serialized) > 9000:
                     raise ValueError("Plugin report exceeded output limit")
-        except Cancelled:
+        except WorkerUncertain:
+            # Do not accept another request until a local operator checks the worker.
+            self.stopfile.touch(exist_ok=True)
+            result = {"status": "uncertain", "error": "worker_termination_uncertain"}
+        except (Cancelled, WorkerCancelled):
             result = {"status": "cancelled", "error": "local_agent_stopped_or_deadline"}
         except Exception:
             # No exception message or traceback crosses the GitHub boundary.
@@ -136,9 +142,13 @@ class Agent:
                     "report": report})
             if self.ledger.get(int(key))["state"] == "report_pending":
                 self._report(int(key))
+            if self.stopped():
+                return False
         candidates = self.client.open_issues()
         authors = {a.lower() for a in self.config["authors"]}
         for issue in sorted(candidates, key=lambda entry: entry.get("number", 0)):
+            if self.stopped():
+                return False
             if not candidate(issue, authors):
                 continue
             number = issue["number"]

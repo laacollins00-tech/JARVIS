@@ -11,5 +11,5 @@ protect diagnostic execution. These changes require local qualification.
 
 Outstanding gates: full content/history exposure review, branch protection,
 CI qualification, real operator authentication, durable production grants,
-hard worker deadlines and live Windows acceptance. Do not expand authority
+Windows qualification of supervised worker deadlines and live acceptance. Do not expand authority
 until the relevant gates pass.

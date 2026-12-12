@@ -3,6 +3,8 @@ from contextlib import closing
 from datetime import datetime, timedelta, timezone
 import json
 import sqlite3
+import subprocess
+from time import monotonic
 import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -14,6 +16,8 @@ from jarvis.test_agent.github_issues import GithubIssueClient, RESULT_MARKER, RE
 from jarvis.test_agent.report_contract import validate_measurements
 from jarvis.test_agent.memory_profile import summarize_processes, memory_breakdown
 from jarvis.test_agent.registry import TestSpec
+from jarvis.test_agent.worker_runner import (WorkerCancelled, WorkerUncertain,
+                                            wait_for_worker, worker_environment)
 
 
 NOW = datetime(2026, 11, 5, 12, 0, tzinfo=timezone.utc)
@@ -110,7 +114,8 @@ class ServiceTests(unittest.TestCase):
         self.root = Path(self.tmp.name)
         self.client = FakeIssues([issue()])
         self.agent = service.Agent(root=self.root, config=CONFIG,
-                                   client=self.client, log=lambda _: None)
+                                   client=self.client, log=lambda _: None,
+                                   runner=lambda root, spec, ctx: spec.run(ctx))
         self._patch = patch.dict(service.SPECS, {
             "environment_health": TestSpec(
                 "environment_health", "mock health",
@@ -204,12 +209,63 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(self.client.posts[0][1]["result"],
                          {"status": "failed", "error": "test_error"})
 
+    def test_uncertain_worker_stops_queue_and_defers_publication(self):
+        self.agent.runner = Mock(side_effect=WorkerUncertain("unconfirmed"))
+        self.assertTrue(self.agent.cycle())
+        self.assertTrue(self.agent.stopped())
+        self.assertEqual(self.client.posts, [])
+        record = self.agent.ledger.get(12)
+        self.assertEqual(record["state"], "report_pending")
+        self.assertEqual(record["report"]["result"],
+                         {"status": "uncertain", "error": "worker_termination_uncertain"})
+        self.assertFalse(self.agent.cycle())
+        self.agent.runner.assert_called_once()
+
     def test_invalid_issue_is_rejected_not_executed(self):
         body = json.loads(self.client.issues[0]["body"])
         body["parameters"] = {"shell": "never"}
         self.client.issues[0]["body"] = json.dumps(body)
         self.agent.cycle()
         self.assertEqual(self.client.posts[0][1]["result"]["error"], "parameters_not_supported")
+
+
+class WorkerSupervisorTests(unittest.TestCase):
+    def test_environment_is_allowlisted(self):
+        self.assertEqual(worker_environment({"PATH": "test", "JARVIS_TEST_AGENT_TOKEN": "private",
+                                             "OPENAI_API_KEY": "private"}), {"PATH": "test"})
+
+    def test_real_unresponsive_process_is_terminated_at_deadline(self):
+        process = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"])
+        try:
+            with self.assertRaises(WorkerCancelled):
+                wait_for_worker(process, lambda: False, monotonic() + 0.25)
+            self.assertIsNotNone(process.poll())
+        finally:
+            if process.poll() is None:
+                process.kill()
+                process.wait(timeout=3)
+
+    def test_real_stop_terminates_process(self):
+        process = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"])
+        try:
+            with self.assertRaises(WorkerCancelled):
+                wait_for_worker(process, lambda: True, monotonic() + 10)
+            self.assertIsNotNone(process.poll())
+        finally:
+            if process.poll() is None:
+                process.kill()
+                process.wait(timeout=3)
+
+    def test_normal_exit_is_preserved(self):
+        process = subprocess.Popen([sys.executable, "-c", "pass"])
+        self.assertEqual(wait_for_worker(process, lambda: False, monotonic() + 5), 0)
+
+    def test_unconfirmed_termination_is_uncertain(self):
+        process = Mock()
+        process.poll.return_value = None
+        process.wait.side_effect = subprocess.TimeoutExpired("worker", 3)
+        with self.assertRaises(WorkerUncertain):
+            wait_for_worker(process, lambda: True, monotonic() + 10)
 
 
 class BuiltinTests(unittest.TestCase):
