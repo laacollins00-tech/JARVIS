@@ -65,3 +65,17 @@ Open: full exposure scan including history/issues, main protection, reliable
 qualification gates, Windows worker and dashboard authentication acceptance, branch/owner-PC
 reconciliation, current-status consolidation. Preserve historical evidence.
 No PR until the stabilization batch is qualified and approved for integration.
+
+## Independent isolated verification
+
+Exact matching Git blobs were reconstructed locally for dashboard_auth.py,
+test_dashboard_auth.py, the exposure scanner and its tests, and worker_runner.py.
+Four authentication tests, three scanner unit tests, five supervisor checks
+(including real child termination and simulated uncertain termination), and one
+real temporary Git history fixture passed on Linux. These 13 checks are not
+the complete repository regression, real worker-plugin integration, browser
+acceptance, or Windows qualification. The inline PR review-comment list was
+empty; the public metadata scan still does not cover deleted material or
+commit history. Existing diagnostic/streaming HTTP fixtures were updated to
+authenticate; Issues transport was narrowed to exact read endpoints and comment
+publication only. Full candidate gate remains pending.

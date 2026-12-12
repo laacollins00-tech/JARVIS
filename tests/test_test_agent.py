@@ -411,6 +411,9 @@ class TransportTests(unittest.TestCase):
                                    opener=Mock())
         for method, path in (
             ("POST", "/contents/README.md"),
+            ("POST", "/issues"),
+            ("POST", "/issues/1/comments?unexpected=1"),
+            ("GET", "/issues?state=all"),
             ("DELETE", "/issues"),
             ("POST", "/issues/1/comments/2"),
             ("GET", "/git/refs/heads/main"),

@@ -41,7 +41,10 @@ class GithubIssueClient:
             url = "https://api.github.com/user"
         elif method == "GET" and path == "":
             url = API
-        elif re.fullmatch(r"/(?:issues(?:\?[^ ]{0,128})?|issues/[0-9]+/comments(?:\?[^ ]{0,128})?)", path):
+        elif method == "GET" and re.fullmatch(
+                r"/(?:issues\?state=open&per_page=100&page=[1-5]|issues/[1-9][0-9]*/comments\?per_page=100&page=[1-5])", path):
+            url = API + path
+        elif method == "POST" and re.fullmatch(r"/issues/[1-9][0-9]*/comments", path):
             url = API + path
         else:
             raise ValueError("Unsupported GitHub API endpoint")

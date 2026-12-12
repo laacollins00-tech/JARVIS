@@ -203,12 +203,16 @@ class StreamingHttpTests(unittest.TestCase):
         shutil.rmtree(self.root)
 
     def call(self, data, *, csrf=True, origin=True):
+        if not hasattr(self, "operator_token"):
+            self.app.operator_sessions.enroll("synthetic fixture passphrase")
+            self.operator_token = self.app.operator_sessions.login("synthetic fixture passphrase")
         server = HTTPServer(("127.0.0.1", 0), Handler)
         server.app = self.app
         result = []
         def client():
             conn = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=8)
             headers = {"Content-Type": "application/json",
+                       "Authorization": "Bearer " + self.operator_token,
                        "Host": "127.0.0.1:" + str(server.server_port),
                        "Origin": ("http://127.0.0.1:" + str(server.server_port)
                                   if origin else "https://untrusted.invalid"),

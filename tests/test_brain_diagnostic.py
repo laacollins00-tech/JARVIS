@@ -167,11 +167,14 @@ class BrainDiagnosticHTTPTests(TestCase):
         shutil.rmtree(self.root)
 
     def request(self, path, *, data=None, origin=True, token=True, method=None):
+        if not hasattr(self, "operator_token"):
+            self.app.operator_sessions.enroll("synthetic fixture passphrase")
+            self.operator_token = self.app.operator_sessions.login("synthetic fixture passphrase")
         server = HTTPServer(("127.0.0.1", 0), Handler)
         server.app = self.app
         replies = []
         host = "127.0.0.1:" + str(server.server_port)
-        headers = {"Host": host}
+        headers = {"Host": host, "Authorization": "Bearer " + self.operator_token}
         if origin:
             headers["Origin"] = "http://" + host
         if token:
