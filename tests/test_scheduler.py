@@ -162,7 +162,9 @@ class SchedulerTests(unittest.TestCase):
             headers={'Content-Type':'application/json','Origin':'http://127.0.0.1:'+str(server.server_port)}
             if token:headers['Authorization']='Bearer '+token
             if csrf:headers['X-Jarvis-Token']=self.app.csrf
-            conn.request('POST',path,json.dumps(data),headers)
+            # Rejected requests send no body: the server never reads it, which resets the socket on Windows.
+            body=json.dumps(data) if csrf and bearer is None else None
+            conn.request('POST',path,body,headers)
             r=conn.getresponse();results.append((r.status,json.loads(r.read())));conn.close()
         thread=threading.Thread(target=client);thread.start();server.handle_request();thread.join();server.server_close()
         return results[0]
