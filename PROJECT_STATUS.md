@@ -55,3 +55,20 @@ UAC-02 draft trees. Both original branches remain unchanged. It is not approved
 for merge or production activation; owner-only changes and all runtime and
 hosted acceptance gates remain unresolved. The independent source changes
 conflicted only in the evidence registry, which preserves both sets of entries.
+
+## Computer-operation integration candidate (2026-12-16)
+
+Development line: `integration/computer-operation`, based on Claude's
+`e9efb5a` fix-gate commit. Relevant integration/stabilization/UAC-02 branches
+are ancestors; preserve them and main. The candidate addresses a dashboard
+initialization concurrency race and adds read-only registered-app discovery,
+window-bound observation/dispatch, limited safe pre-effect replanning and
+host-scoped sequential multi-app orchestration. A separate local,
+consent-gated synthetic blank-editor acceptance harness is included.
+
+See [computer operation contract](docs/COMPUTER_OPERATION_CONTRACT.md).
+No production grants, dashboard app-agent activation, live Windows
+qualification or merge are implied. Existing owner checkout, unresolved
+runtime changes, public exposure review, hosted qualification and branch
+protection remain owner-side release requirements. Phase A stays active
+until those are satisfied.

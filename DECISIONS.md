@@ -11,3 +11,8 @@
   sandbox or permission to execute real applications.
 - Retain historical evidence via Git and the evidence registry; do not delete
   unqualified foundations without a dependency and scope decision.
+
+- Use `integration/computer-operation` as the single current development
+  candidate from the existing integrated fix-gate baseline; preserve earlier
+  branches and main. Adopt the computer operation contract and a separate,
+  supervised local acceptance entry point. No automatic production activation.

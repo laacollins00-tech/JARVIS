@@ -1,6 +1,8 @@
 """Loopback-only, read-only dashboard over the synthetic governed memory API."""
 import argparse
 import json
+import os
+import tempfile
 import secrets
 from dataclasses import asdict
 import select
@@ -54,14 +56,40 @@ class LocalDashboardServer(HTTPServer):
     allow_reuse_address = False
 
 
+def _publish_initial_json(path, value):
+    """Publish a complete initialization file once, without replacing controls.
+
+    Hard-link publication makes concurrent readers see either absence or the
+    complete file. The temporary file lives on the same local filesystem.
+    An existing invalid file must fail validation rather than be overwritten.
+    """
+    if path.exists():
+        return
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8",
+                                         dir=path.parent, delete=False) as stream:
+            temporary = Path(stream.name)
+            json.dump(value, stream)
+            stream.flush()
+            os.fsync(stream.fileno())
+        try:
+            os.link(temporary, path)
+        except FileExistsError:
+            pass
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+
+
 class Dashboard:
     def __init__(self, root=ROOT, *, persistent=True):
         self.root = Path(root)
         runtime = self.root / '.runtime' / 'dashboard'
         runtime.mkdir(parents=True, exist_ok=True)
         config = runtime / 'config.json'
-        config.write_text(json.dumps({'schema_version': 1, 'environment': 'synthetic',
-                                      'database': '.runtime/foundation.sqlite3'}))
+        _publish_initial_json(config, {'schema_version': 1, 'environment': 'synthetic',
+                                       'database': '.runtime/foundation.sqlite3'})
         configuration = Configuration.load(config)
         self.control_marker = runtime / 'initialized.json'
         if self.control_marker.exists() and not configuration.database.exists():
@@ -72,13 +100,10 @@ class Dashboard:
         self.backend = configured_backend(self.root)
         try:
             created = self._load_demo()
-            if self.control_marker.exists():
-                marker = strict_json(self.control_marker.read_text(encoding='utf-8'))
-                if marker != {'resource':self.fixture.resource}:
-                    raise FoundationError('controls_changed', 'Stored control identity differs from the initialization marker.')
-            else:
-                with self.control_marker.open('x',encoding='utf-8') as marker:
-                    json.dump({'resource':self.fixture.resource},marker)
+            _publish_initial_json(self.control_marker, {'resource': self.fixture.resource})
+            marker = strict_json(self.control_marker.read_text(encoding='utf-8'))
+            if marker != {'resource':self.fixture.resource}:
+                raise FoundationError('controls_changed', 'Stored control identity differs from the initialization marker.')
             if created and persistent:
                 from .local_access import make_persistent
                 make_persistent(self)
@@ -178,6 +203,15 @@ class Dashboard:
         # A durable marker prevents an interrupted setup from silently issuing
         # fresh authority on the next launch. Existing controls are never renewed.
         with self.policy.transaction():
+            # Another process may have initialized since the earlier read.
+            row = self.policy.db.execute("SELECT body FROM policy_objects WHERE kind='dashboard' AND id='bootstrap'").fetchone()
+            if row:
+                state = strict_json(row[0])
+                if state.get('state') != 'ready':
+                    raise FoundationError('startup_incomplete', 'Demo setup was interrupted or is in progress; automatic reseeding is disabled.')
+                self.fixture = Fixture(**state['fixture'])
+                self.samples = state['samples']
+                return False
             expires = self.policy.clock()+86400
             self.policy._put('dashboard', 'bootstrap', {'state': 'initializing'})
         self.fixture = seed_memory(self.policy)

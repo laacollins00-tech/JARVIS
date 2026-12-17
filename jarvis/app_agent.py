@@ -57,8 +57,11 @@ class GovernedAppAgent:
         else:
             raise AppAgentProtocolError("unsupported model action")
         aid, control = proposal.get("automation_id"), proposal.get("control_type")
-        if not isinstance(aid, str) or not 1 <= len(aid) <= 160:
+        if not isinstance(aid, str) or len(aid) > 160:
             raise AppAgentProtocolError("invalid automation id")
+        if not aid and not (operation == ComputerActionKind.UIA_SET_VALUE
+                            and control in ("Edit", "Document")):
+            raise AppAgentProtocolError("missing automation id")
         if not isinstance(control, str) or not 1 <= len(control) <= 80:
             raise AppAgentProtocolError("invalid control type")
         return ComputerAction(
@@ -66,7 +69,19 @@ class GovernedAppAgent:
             metadata={"automation_id": aid, "control_type": control},
         )
 
-    def run(self, goal, app_id, *, max_steps=10, launch=False):
+    @staticmethod
+    def observed_action(action, controls):
+        """Check the actual inventory even for a non-StructuredAppProposer."""
+        if action is None:
+            return True
+        selector = action.metadata
+        matches = [control for control in controls if isinstance(control, dict)
+                   and control.get("automation_id") == selector["automation_id"]
+                   and control.get("control_type") == selector["control_type"]]
+        return (len(matches) == 1 and matches[0].get("visible") is True
+                and matches[0].get("enabled") is True)
+
+    def run(self, goal, app_id, *, max_steps=10, launch=False, index_base=0, max_replans=0):
         if not isinstance(goal, str) or not 1 <= len(goal) <= 1500:
             raise ValueError("bounded goal required")
         if not isinstance(app_id, str) or not app_id:
@@ -75,6 +90,11 @@ class GovernedAppAgent:
             raise ValueError("max_steps outside bounds")
         if type(launch) is not bool:
             raise ValueError("launch must be explicit boolean")
+        if type(index_base) is not int or not 0 <= index_base <= 900:
+            raise ValueError("bounded authorization index required")
+        if type(max_replans) is not int or not 0 <= max_replans <= 2:
+            raise ValueError("bounded pre-effect replan allowance required")
+        from .app_proposer import AppProposalError
         receipts = []
         if launch:
             launch_action = ComputerAction(
@@ -87,7 +107,7 @@ class GovernedAppAgent:
             )
             result = launcher.execute([
                 AppWorkflowStep(launch_action, "Open enrolled application"),
-            ])
+            ], index_base=index_base)
             receipts.extend(result["receipts"])
             if result["state"] != "verified":
                 return {"state": result["state"], "steps": 0, "receipts": receipts}
@@ -96,12 +116,14 @@ class GovernedAppAgent:
                 return {"state": "cancelled", "steps": index, "receipts": receipts}
             inspect = ComputerAction(ComputerActionKind.UIA_INSPECT, target=app_id)
             try:
-                read_permit = self.authorizations(2 * index + int(launch), inspect)
+                read_permit = self.authorizations(index_base + 2 * index + int(launch), inspect)
                 observation = self.computer.execute(inspect, authorization=read_permit)
                 if not isinstance(observation, dict) or observation.get("state") != "observed":
                     return {"state": "blocked_observation", "steps": index, "receipts": receipts}
                 controls = observation.get("controls")
-                if not isinstance(controls, list) or len(controls) > 120:
+                if (not isinstance(controls, list) or len(controls) > 120
+                        or observation.get("truncated") is True
+                        or any(not isinstance(c, dict) for c in controls)):
                     return {"state": "blocked_observation", "steps": index, "receipts": receipts}
             except Exception:
                 return {"state": "blocked_observation", "steps": index, "receipts": receipts}
@@ -112,9 +134,20 @@ class GovernedAppAgent:
                 proposal = self.propose(goal, app_id, tuple(controls),
                                         tuple(receipts))
                 action = self.parse_proposal(proposal, app_id)
+                if not self.observed_action(action, controls):
+                    raise AppAgentProtocolError("control not uniquely observed and available")
+            except (AppAgentProtocolError, AppProposalError):
+                # Only rejected proposals may re-observe; no effect was sent.
+                if max_replans and index + 1 < max_steps:
+                    max_replans -= 1
+                    receipts.append({"state": "proposal_rejected_no_effect"})
+                    continue
+                return {"state": "invalid_proposal", "steps": index, "receipts": receipts}
             except Exception:
                 return {"state": "invalid_proposal", "steps": index, "receipts": receipts}
 
+            if self.stop_requested():
+                return {"state": "cancelled", "steps": index, "receipts": receipts}
             if action is None:
                 try:
                     completed = self.verify_completion(goal, app_id, observation,
@@ -135,7 +168,7 @@ class GovernedAppAgent:
             )
             outcome = runner.execute(
                 [AppWorkflowStep(action, "model proposal")],
-                index_base=2 * index + int(launch) + 1,
+                index_base=index_base + 2 * index + int(launch) + 1,
             )
             receipts.extend(outcome["receipts"])
             if outcome["state"] != "verified":

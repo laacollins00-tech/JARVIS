@@ -26,6 +26,7 @@ class ValueControlScope:
     control_type: str
     automation_id: str = ""
     max_visible_tabs: int = 1
+    require_non_password: bool = False
 
     def __post_init__(self):
         if (not isinstance(self.app_id, str)
@@ -38,6 +39,8 @@ class ValueControlScope:
             raise ValueError("bounded automation ID required")
         if type(self.max_visible_tabs) is not int or self.max_visible_tabs < 0 or self.max_visible_tabs > 10:
             raise ValueError("bounded tab allowance required")
+        if type(self.require_non_password) is not bool:
+            raise ValueError("explicit password-control policy required")
 
     @property
     def selector(self):
@@ -107,6 +110,11 @@ class BoundUIAValueSession:
                 or visible_tabs > self.scope.max_visible_tabs):
             raise PermissionError("ambiguous UIA editor selection")
         control = selected[0]
+        if self.scope.require_non_password:
+            element = getattr(control.element_info, "element", None)
+            flag = getattr(element, "CurrentIsPassword", None)
+            if type(flag) not in (bool, int) or flag != 0:
+                raise PermissionError("password property unknown or sensitive")
         if control.is_keyboard_focusable() is not True:
             raise PermissionError("target not keyboard focusable")
         if control.has_keyboard_focus() is not True:

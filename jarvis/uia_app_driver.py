@@ -112,7 +112,7 @@ class GovernedUIAutomationDriver:
             raise ValueError("selector out of range")
         return aid, kind
 
-    def execute(self, action):
+    def execute(self, action, *, expected_window=None):
         if not isinstance(action, ComputerAction) or action.kind not in self.SUPPORTED:
             raise ValueError("unsupported UI Automation action")
         if any(x is not None for x in (action.x, action.y, action.key)):
@@ -126,17 +126,24 @@ class GovernedUIAutomationDriver:
         if action.kind == ComputerActionKind.UIA_INSPECT and action.metadata is not None:
             raise ValueError("inspect does not accept a selector")
         pid, hwnd = self._foreground(action.target)
+        if expected_window is not None and (pid, hwnd) != expected_window:
+            raise PermissionError("bound application window changed")
         controls = self._controls(hwnd, pid)
+        if self._foreground(action.target) != (pid, hwnd):
+            raise PermissionError("foreground changed while observing controls")
         if action.kind == ComputerActionKind.UIA_INSPECT:
             return {
                 "state": "observed",
                 "kind": action.kind.value,
                 "app_id": action.target,
                 "window_pid": pid,
+                "window_handle": hwnd,
                 "controls": [self._metadata(c) for c in controls],
                 "truncated": len(controls) >= self.MAX_CONTROLS,
                 "verification": "accessibility_tree_only",
             }
+        if len(controls) >= self.MAX_CONTROLS:
+            raise UIAutomationAmbiguous("control inventory truncated; uniqueness cannot be established")
         matches = [
             c for c in controls
             if (self._field(c, "automation_id"), self._field(c, "control_type")) == selector

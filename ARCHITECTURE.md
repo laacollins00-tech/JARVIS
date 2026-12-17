@@ -19,3 +19,10 @@ commands or remote grants.
 
 See SECURITY.md for trust boundaries and PROJECT_STATUS.md for actual
 capability classifications. Preserve original blueprints and historical evidence.
+
+The development computer operator composes existing proposal, app permissions,
+UIA and workflow primitives; see [computer operation contract](docs/COMPUTER_OPERATION_CONTRACT.md).
+Host-scoped sequential app sessions bind the actual foreground window and
+require a verified completion before transitioning. The current local
+acceptance runner only permits synthetic writes into independently verified
+blank editors. It is not activated by the dashboard.
