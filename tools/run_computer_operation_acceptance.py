@@ -103,7 +103,7 @@ def main(argv=None):
             computer, propose=proposer, authorizations=authorize,
             verify_effect=lambda index, action, result: result.get("state") == "requested" and driver.verified(),
             verify_completion=lambda goal, app_id, observation, receipts: driver.verified(),
-            stop_requested=stopped,
+            stop_requested=stopped, max_effects=1,
         )
     try:
         result = GovernedComputerOperator(session_for=session_for, stop_requested=stopped).run(tasks)

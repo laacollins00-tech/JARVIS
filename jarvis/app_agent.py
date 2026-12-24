@@ -3,6 +3,8 @@
 Models may propose typed UIA steps, but they never issue authorization.
 Each read and effect goes through the existing computer service gate.
 Unverified effects stop the run without retries. No shell or arbitrary code.
+Completion is judged by the host on a fresh authorized observation, after
+a verified effect or a model completion claim; the model cannot overrule it.
 """
 from __future__ import annotations
 
@@ -20,7 +22,7 @@ class GovernedAppAgent:
     MAX_STEPS = 20
 
     def __init__(self, computer, *, propose, authorizations, verify_effect,
-                 verify_completion, stop_requested=lambda: False):
+                 verify_completion, stop_requested=lambda: False, max_effects=None):
         for callback in (propose, authorizations, verify_effect,
                          verify_completion, stop_requested):
             if not callable(callback):
@@ -31,6 +33,12 @@ class GovernedAppAgent:
         self.verify_effect = verify_effect
         self.verify_completion = verify_completion
         self.stop_requested = stop_requested
+        # Host-only budget: counts verified model effects, not the optional
+        # separately authorized launch or read-only observations.
+        if max_effects is not None and (type(max_effects) is not int
+                                      or not 1 <= max_effects <= self.MAX_STEPS):
+            raise ValueError("bounded host effect allowance required")
+        self.max_effects = max_effects
 
     @staticmethod
     def parse_proposal(proposal, app_id):
@@ -81,6 +89,64 @@ class GovernedAppAgent:
         return (len(matches) == 1 and matches[0].get("visible") is True
                 and matches[0].get("enabled") is True)
 
+    @staticmethod
+    def _outcome(state, steps, receipts, *, reason=None):
+        result = {"state": state, "steps": steps, "receipts": receipts}
+        if reason is not None:
+            result["reason"] = reason
+        return result
+
+    def _observe(self, app_id, authorization_index, steps, receipts):
+        """Fresh, authorized, fully validated read; use only fixed diagnostics."""
+        if self.stop_requested():
+            return None, self._outcome("cancelled", steps, receipts)
+        inspect = ComputerAction(ComputerActionKind.UIA_INSPECT, target=app_id)
+        try:
+            permit = self.authorizations(authorization_index, inspect)
+            if self.stop_requested():
+                return None, self._outcome("cancelled", steps, receipts)
+            observation = self.computer.execute(inspect, authorization=permit)
+        except PermissionError:
+            if self.stop_requested():
+                return None, self._outcome("cancelled", steps, receipts)
+            return None, self._outcome("blocked_observation", steps, receipts,
+                                       reason="observation_permission_denied")
+        except Exception:
+            if self.stop_requested():
+                return None, self._outcome("cancelled", steps, receipts)
+            return None, self._outcome("blocked_observation", steps, receipts,
+                                       reason="observation_failed")
+        if self.stop_requested():
+            return None, self._outcome("cancelled", steps, receipts)
+        if not isinstance(observation, dict) or observation.get("state") != "observed":
+            return None, self._outcome("blocked_observation", steps, receipts,
+                                       reason="observation_not_confirmed")
+        controls = observation.get("controls")
+        if observation.get("truncated", False) is not False:
+            return None, self._outcome("blocked_observation", steps, receipts,
+                                       reason="observation_truncated")
+        if (not isinstance(controls, list) or len(controls) > 120
+                or any(not isinstance(c, dict) for c in controls)):
+            return None, self._outcome("blocked_observation", steps, receipts,
+                                       reason="invalid_control_inventory")
+        return observation, None
+
+    def _confirm_completion(self, goal, app_id, observation, steps, receipts):
+        """Only the trusted whole-task postcondition can report completion."""
+        if self.stop_requested():
+            return self._outcome("cancelled", steps, receipts)
+        try:
+            completed = self.verify_completion(goal, app_id, observation, tuple(receipts))
+        except Exception:
+            completed = None
+        if self.stop_requested():
+            return self._outcome("cancelled", steps, receipts)
+        if completed is True:
+            return self._outcome("verified", steps, receipts)
+        return self._outcome("unverified_completion", steps, receipts,
+                             reason=("postcondition_not_satisfied" if completed is False
+                                     else "completion_verification_failed"))
+
     def run(self, goal, app_id, *, max_steps=10, launch=False, index_base=0, max_replans=0):
         if not isinstance(goal, str) or not 1 <= len(goal) <= 1500:
             raise ValueError("bounded goal required")
@@ -111,22 +177,34 @@ class GovernedAppAgent:
             receipts.extend(result["receipts"])
             if result["state"] != "verified":
                 return {"state": result["state"], "steps": 0, "receipts": receipts}
-        for index in range(max_steps):
-            if self.stop_requested():
-                return {"state": "cancelled", "steps": index, "receipts": receipts}
-            inspect = ComputerAction(ComputerActionKind.UIA_INSPECT, target=app_id)
-            try:
-                read_permit = self.authorizations(index_base + 2 * index + int(launch), inspect)
-                observation = self.computer.execute(inspect, authorization=read_permit)
-                if not isinstance(observation, dict) or observation.get("state") != "observed":
-                    return {"state": "blocked_observation", "steps": index, "receipts": receipts}
-                controls = observation.get("controls")
-                if (not isinstance(controls, list) or len(controls) > 120
-                        or observation.get("truncated") is True
-                        or any(not isinstance(c, dict) for c in controls)):
-                    return {"state": "blocked_observation", "steps": index, "receipts": receipts}
-            except Exception:
-                return {"state": "blocked_observation", "steps": index, "receipts": receipts}
+        # The final iteration is read-only and reserved for verification of
+        # the final allowed effect. A replan never consumes an effect budget.
+        effects = 0
+        pending_completion = False
+        for index in range(max_steps + 1):
+            if index == max_steps and not pending_completion:
+                return self._outcome("step_limit", index, receipts)
+
+            authorization_index = index_base + 2 * index + int(launch)
+            observation, failure = self._observe(app_id, authorization_index, index, receipts)
+            if failure is not None:
+                return failure
+            controls = observation["controls"]
+
+            if pending_completion:
+                completion = self._confirm_completion(goal, app_id, observation, index, receipts)
+                if (completion["state"] != "unverified_completion"
+                        or completion.get("reason") != "postcondition_not_satisfied"):
+                    return completion
+                # A negative whole-task postcondition may permit further
+                # independently authorized actions, but only within host
+                # budgets: never ask a one-write fixture for another write.
+                if self.max_effects is not None and effects >= self.max_effects:
+                    return completion
+                if index == max_steps:
+                    return self._outcome("step_limit", index, receipts,
+                                         reason="postcondition_not_satisfied")
+                pending_completion = False
 
             # Privacy gating of accessibility names belongs to the trusted
             # proposer installation. No raw screenshot or credentials pass here.
@@ -137,30 +215,43 @@ class GovernedAppAgent:
                 if not self.observed_action(action, controls):
                     raise AppAgentProtocolError("control not uniquely observed and available")
             except (AppAgentProtocolError, AppProposalError):
+                if self.stop_requested():
+                    return self._outcome("cancelled", index, receipts)
                 # Only rejected proposals may re-observe; no effect was sent.
                 if max_replans and index + 1 < max_steps:
                     max_replans -= 1
-                    receipts.append({"state": "proposal_rejected_no_effect"})
+                    receipts.append({"state": "proposal_rejected_no_effect",
+                                     "reason": "proposal_rejected"})
                     continue
-                return {"state": "invalid_proposal", "steps": index, "receipts": receipts}
+                return self._outcome("invalid_proposal", index, receipts,
+                                     reason="proposal_rejected")
+            except TimeoutError:
+                if self.stop_requested():
+                    return self._outcome("cancelled", index, receipts)
+                return self._outcome("invalid_proposal", index, receipts,
+                                     reason="proposal_timeout")
+            except PermissionError:
+                if self.stop_requested():
+                    return self._outcome("cancelled", index, receipts)
+                return self._outcome("invalid_proposal", index, receipts,
+                                     reason="proposal_permission_denied")
             except Exception:
-                return {"state": "invalid_proposal", "steps": index, "receipts": receipts}
+                if self.stop_requested():
+                    return self._outcome("cancelled", index, receipts)
+                return self._outcome("invalid_proposal", index, receipts,
+                                     reason="proposal_failed")
 
             if self.stop_requested():
-                return {"state": "cancelled", "steps": index, "receipts": receipts}
+                return self._outcome("cancelled", index, receipts)
             if action is None:
-                try:
-                    completed = self.verify_completion(goal, app_id, observation,
-                                                       tuple(receipts)) is True
-                except Exception:
-                    completed = False
-                return {
-                    "state": "verified" if completed else "unverified_completion",
-                    "steps": index, "receipts": receipts,
-                }
+                # The proposal observation may have changed during inference.
+                # This unused effect index instead authorizes a fresh read.
+                fresh, failure = self._observe(app_id, authorization_index + 1,
+                                               index, receipts)
+                if failure is not None:
+                    return failure
+                return self._confirm_completion(goal, app_id, fresh, index, receipts)
 
-            # Each effect is independently authorized by the host policy and
-            # separately verified. There is intentionally no automatic retry.
             runner = AppWorkflowRunner(
                 self.computer, authorizations=self.authorizations,
                 verify_effect=self.verify_effect,
@@ -168,9 +259,11 @@ class GovernedAppAgent:
             )
             outcome = runner.execute(
                 [AppWorkflowStep(action, "model proposal")],
-                index_base=index_base + 2 * index + int(launch) + 1,
+                index_base=authorization_index + 1,
             )
             receipts.extend(outcome["receipts"])
             if outcome["state"] != "verified":
-                return {"state": outcome["state"], "steps": index + 1, "receipts": receipts}
-        return {"state": "step_limit", "steps": max_steps, "receipts": receipts}
+                return self._outcome(outcome["state"], index + 1, receipts)
+            effects += 1
+            pending_completion = True
+        return self._outcome("step_limit", max_steps, receipts)

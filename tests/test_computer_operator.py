@@ -143,7 +143,7 @@ class ComputerOperatorTests(unittest.TestCase):
                                           stop_requested=self.stopped).run([task])
         self.assertEqual(result["state"], "verified")
         self.assertEqual(self.effects[task.app_id].clicked, 1)
-        self.assertEqual(model.calls, 3)
+        self.assertEqual(model.calls, 2)
         self.assertEqual(result["tasks"][0]["outcome"]["receipts"][0]["state"], "proposal_rejected_no_effect")
 
     def test_uncertain_effect_blocks_next_app_and_never_replays(self):

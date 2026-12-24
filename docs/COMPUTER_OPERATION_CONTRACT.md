@@ -103,3 +103,19 @@ real unfamiliar-app tests meet the accepted scope. Broader independent
 planning across apps, durable real authority, verified arbitrary multi-step
 effects, visual fallback and production wiring still need implementation and
 qualification. See the project status and integration gate.
+
+### Completion verification refinement (development candidate)
+
+A verified model effect triggers a new authorized observation and host
+whole-task postcondition check before any further model proposal. The model's
+`done` claim also triggers a fresh authorized observation. Both paths use
+the same observation guards, session authorization index range and Stop
+checks. The last allowed effect has a reserved read-only completion check.
+A verifier exception or non-boolean result is not evidence of completion.
+A confirmed negative postcondition can continue only within the remaining
+host-approved step and effect budgets; the disposable-editor acceptance
+harness allows exactly one model effect and cannot request a second write.
+New observation/proposal/completion reason codes are fixed strings and carry
+no raw UI content, model response, path or exception text. Uncertain effects
+remain terminal and are not replayed. This does not broaden UIA selectors,
+change permissions or establish Word compatibility.
